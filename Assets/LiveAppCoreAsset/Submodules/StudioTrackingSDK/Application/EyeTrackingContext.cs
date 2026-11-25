@@ -1,10 +1,15 @@
 using StudioTrackingSDK.Domain;
 using System;
+using UniRx;
 namespace StudioTrackingSDK.Application
 {
-    public class EyeTrackingContext : IEyeTrackingContext
+    public class EyeTrackingContext : IEyeTrackingContext, IDisposable
     {
+        /// <summary> eye에 맞게 원본frame데이터 가공하는 domain</summary>
         private IEyeTrackingDomain _eyeTrackingDomain;
+        /// <summary> 한 frame의 원본 데이터를 가져오는 domain </summary>
+        private IFaceFrameSourceDomain _frameSourceDomain;
+        private CompositeDisposable _disposables = new CompositeDisposable();
 
         public IObservable<float> OnEyeBallAngleX => _eyeTrackingDomain.OnEyeBallAngleX;
 
@@ -17,9 +22,26 @@ namespace StudioTrackingSDK.Application
 
         public bool IsActive => _eyeTrackingDomain.IsActive;
 
-        public EyeTrackingContext(IEyeTrackingDomain eyeTrackingDomain)
+        public EyeTrackingContext(
+            IEyeTrackingDomain eyeTrackingDomain,
+            IFaceFrameSourceDomain frameSourceDomain)
         {
             _eyeTrackingDomain = eyeTrackingDomain;
+            _frameSourceDomain = frameSourceDomain;
+
+            _frameSourceDomain.OnFrame
+                .Subscribe(OnFrame)
+                .AddTo(_disposables);
+        }
+
+        private void OnFrame(FaceTrackingFrame frame)
+        {
+            if (_eyeTrackingDomain.IsActive == false)
+            {
+                return;
+            }
+
+            _eyeTrackingDomain.Process(frame);
         }
 
         public void SetIsActive( bool isValue )
@@ -34,5 +56,10 @@ namespace StudioTrackingSDK.Application
 
         public void ResetTracking()
             => _eyeTrackingDomain.ResetTracking();
+
+        public void Dispose()
+        {
+            _disposables.Dispose();
+        }
     }
 }

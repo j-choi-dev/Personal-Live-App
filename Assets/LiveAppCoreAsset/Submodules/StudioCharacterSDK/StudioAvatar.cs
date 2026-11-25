@@ -211,7 +211,7 @@ namespace StudioCharacterSDK.Infrastructure
         /// <remarks>Init 실패 시 Transform만 작동 안 하고 다른 곳엔 실패 위험이 퍼지지 않도록 분리</remarks>
         private void InitTransform()
         {
-            if(CanTransform)
+            if(CanTransform == false)
             {
                 Debug.LogWarning($"[StudioAvatar]_transformPivot이 연결되지 않아서 Transform조작 불가 Name={name}", this);
             }

@@ -11,5 +11,8 @@ namespace StudioTrackingSDK.Domain
         bool IsActive { get; }
         void SetIsActive(bool isValue);
         void ResetTracking();
+
+        /// <summary>원본 프레임 1개를 가공</summary>
+        void Process(FaceTrackingFrame frame);
     }
 }

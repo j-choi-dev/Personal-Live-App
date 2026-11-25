@@ -3,7 +3,7 @@
 namespace StudioTrackingSDK.Domain
 {
     /// <summary>
-    /// Face tracking 원본 프레임 소스(데이터를 얻은 곳)
+    /// Face tracking 원본 프레임을 메인 스레드에서 발행한다는 약속 정의
     /// </summary>
     /// <remarks>
     /// 현재 예상 중인 구현체는 ARKit(mobile), UDP(pc-mobile), 추후 웹캠등.
@@ -12,7 +12,7 @@ namespace StudioTrackingSDK.Domain
     public interface IFaceFrameSourceDomain
     {
 
-        /// <summary>원본 frame 수신</summary>
+        /// <summary>원본 frame (측정 1회에 대한 데이터)수신</summary>
         /// <remarks>
         /// OnFrame은 메인 스레드에서 발행되어야 함.
         /// 얼굴 놓친 경우에도 IsTracked=false인 frame은 발행되어야 함. 발행 안하면 이전 frame이 계속 재사용됨.

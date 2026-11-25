@@ -7,6 +7,9 @@ namespace StudioTrackingSDK.Domain
     /// FaceTracking 원본 프레임.
     /// 소스 -> 적용 측으로 전달되는 가공 전 데이터
     /// </summary>
+    /// <remarks>
+    /// Frame은 한 순간 측정한 얼굴 데이터를 나타내는 의미로 사용하였음. Sample, Snapshot같은 의미.
+    /// </remarks>
     public readonly struct FaceTrackingFrame
     {
         /// <summary><see cref="FaceBlendShape"/>의 개수와 동일해야 함"/></summary>
@@ -35,10 +38,7 @@ namespace StudioTrackingSDK.Domain
 
         public Vector3 HeadPosition { get; }
 
-        /// <summary>FaceBlendShape순서에 맞춰진 52개의 blendShape 값 </summary>
-        /// <remarks>
-        /// 배열을 복사하지 않고 보관하므로 호출한 쪽은 넘긴 뒤 이 배열을 다시 사용하면 안됨
-        /// </remarks>
+        /// <summary>배열을 복사하지 않고 보관하므로 호출한 쪽은 넘긴 뒤 이 배열을 다시 사용하면 안됨 </summary>
         public FaceTrackingFrame(
             bool isTracking,
             int faceId,

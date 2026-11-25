@@ -24,13 +24,13 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7835912479085264640}
+  serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_RootOrder: 0
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &7835912479085264654
 MonoBehaviour:
@@ -41,8 +41,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 7835912479085264640}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3819f1edeffd145469856d3b5784bb2c, type: 3}
+  m_Script: {fileID: 11500000, guid: 7878236f2886723469696c2cfde94e54, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _arFaceTracking: {fileID: 0}
-  _arEyeTracking: {fileID: 0}
+  _faceTracker: {fileID: 0}
+  _eyeTracker: {fileID: 0}
+  _bodyTracker: {fileID: 0}
+  _ovrLipsync: {fileID: 0}
+  _arkitFrameSource: {fileID: 0}
+  _debugFrameSource: {fileID: 0}
+  _useDebugFrameSource: 0
