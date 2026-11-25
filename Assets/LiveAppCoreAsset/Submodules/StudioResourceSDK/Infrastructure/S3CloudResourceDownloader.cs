@@ -26,7 +26,7 @@ namespace StudioResourceSDK.Domain
         private string _regionSystemName = "ap-northeast-2";
         private string _bucketName = "weavr-liveapp-assetbundle";
 
-        private string RootPath => "AssetBundles/";
+        private string RootPath => "AssetBundles";
         private string TargetPath => $"{AssetBundleVersion}/{GetPlatformFolder()}/";
         private string _cloudFrontBaseUrl = "https://d2vg1d2gp7bnqk.cloudfront.net/";
 
