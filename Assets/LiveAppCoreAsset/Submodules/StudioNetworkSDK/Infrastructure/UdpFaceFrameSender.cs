@@ -17,7 +17,7 @@ namespace StudioNetworkSDK.Infrastructure
     {
         /// <summary> 패킷을 쓸 버퍼 </summary>
         /// <remarks>해당 버퍼를 계속 재사용하므로 GC 부담 없음</remarks>
-        private readonly byte[] _buffer = new byte[FaceLinkPacketCodec.FramePacketSize];
+        private readonly byte[] _buffer = new byte[FaceLinkFrameCodec.FramePacketSize];
         private UdpClient _client;
         private IPEndPoint _target;
         private uint _sessionKey;
@@ -82,7 +82,7 @@ namespace StudioNetworkSDK.Infrastructure
                 return false;
             }
 
-            var length = FaceLinkPacketCodec.WriteFrame(_buffer, _sessionKey, _sequence, frame);
+            var length = FaceLinkFrameCodec.WriteFrame(_buffer, _sessionKey, _sequence, frame);
             _sequence++; //최댓값 다음에는 0으로 돌아감
 
             try
