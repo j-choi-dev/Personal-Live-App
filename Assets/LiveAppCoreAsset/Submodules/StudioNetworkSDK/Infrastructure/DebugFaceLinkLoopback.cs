@@ -1,5 +1,5 @@
 ﻿using StudioTrackingSDK.Domain;
-using StudioTrackingSDK.Infrastructure;
+using StudioNetworkSDK.Domain;
 using System;
 using UniRx;
 using UnityEngine;
@@ -49,6 +49,23 @@ namespace StudioNetworkSDK.Infrastructure
             _sender = null;
 
             _udpSource.StopReceiving();
+        }
+
+        [ContextMenu("제어 코덱 왕복 테스트")]
+        private void TestControlCodec()
+        {
+            var buffer = new byte[FaceLinkControlCodec.MaxMessageSize];
+            var sent = new FaceLinkHello(4213, Guid.NewGuid(), "승빈의 iPhone 테스트용 기기입니다");
+            int length = FaceLinkControlCodec.WriteHello(buffer, in sent);
+
+            ReadOnlySpan<byte> span = buffer.AsSpan(0, length);
+            FaceLinkControlCodec.TryReadPayloadSize(span, out int payloadSize);
+            ReadOnlySpan<byte> payload = span.Slice(FaceLinkControlCodec.LengthPrefixSize, payloadSize);
+            FaceLinkPacketHeader.TryRead(payload, out var header);
+            bool ok = FaceLinkControlCodec.TryReadHello(payload, in header, out var received);
+
+            Debug.Log($"ok={ok}, 전체 {length}B, 코드={received.Code:D6}, " +
+                       $"ID 일치={received.DeviceId == sent.DeviceId}, 이름=\"{received.DeviceName}\"");
         }
     }
 }
