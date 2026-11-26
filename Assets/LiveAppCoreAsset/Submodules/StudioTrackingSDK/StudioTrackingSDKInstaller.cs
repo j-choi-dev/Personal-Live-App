@@ -1,3 +1,4 @@
+using StudioNetworkSDK.Infrastructure;
 using StudioTrackingSDK.Application;
 using StudioTrackingSDK.Domain;
 using StudioTrackingSDK.Infrastructure;
@@ -15,9 +16,18 @@ namespace StudioResourceSDK.Application
         [SerializeField] private OVRLipSyncVowelSource _ovrLipsync = null;
         [SerializeField] private ARKitFaceFrameSource _arkitFrameSource = null;
 
-        //임시 테스트용 삭제 예정 @OH 26.11.25
+        //<test>임시 테스트용 삭제 예정 @OH 26.11.25
         [SerializeField] private DebugFaceFrameSource _debugFrameSource = null;
-        [SerializeField] private bool _useDebugFrameSource = false;
+        [SerializeField] private UdpFaceFrameSource _udpFrameSource = null;
+        [SerializeField] private EditorFrameSource _editorFrameSource = EditorFrameSource.ARKit;
+        private enum EditorFrameSource
+        {
+            ARKit,
+            Debug,
+            UdpLoopback,
+        }
+        // </test>
+
         public override void InstallBindings()
         {
             Container
@@ -37,9 +47,11 @@ namespace StudioResourceSDK.Application
                 .To<LipSyncContext>()
                 .AsSingle();
 
+            //<test> @OH 테스트용 추후 삭제 예정
             Container
                 .Bind<IFaceFrameSourceDomain>()
                 .FromInstance(SelectFrameSource());
+            //</test>
 
             Container
                 .Bind<IFaceTrackingDomain>()
@@ -56,25 +68,37 @@ namespace StudioResourceSDK.Application
         }
 
 
+        //<test> @OH 테스트용 이후 삭제 예정
         private IFaceFrameSourceDomain SelectFrameSource()
         {
 #if UNITY_EDITOR
-            if(_useDebugFrameSource)
+            switch (_editorFrameSource)
             {
-                if(_debugFrameSource == null)
-                {
-                    Debug.LogError("[StudioTrackingSDKInstaller] 더미 소스 사용이 켜져 있지만 _debugFrameSource가 비어 있습니다.");
-                }
-
-                return _debugFrameSource;
+                case EditorFrameSource.Debug:
+                    {
+                        if(_debugFrameSource == null)
+                        {
+                            Debug.LogWarning($"[StudioTrackingInstaller]_debugFrameSource == null 입니다.");
+                        }
+                        return _debugFrameSource;
+                    }
+                case EditorFrameSource.UdpLoopback:
+                    {
+                        if(_udpFrameSource == null)
+                        {
+                            Debug.LogWarning($"[StudioTrackingInstaller]_udpFrameSource == null 입니다.");
+                        }
+                        return _udpFrameSource;
+                    }
             }
 #endif
-            if(_arkitFrameSource == null)
+            if (_arkitFrameSource == null)
             {
                 Debug.LogError("[StudioTrackingSDKInstaller] _arkitFrameSource가 비어 있습니다.");
             }
 
             return _arkitFrameSource;
         }
+        //</test>
     }
 }
