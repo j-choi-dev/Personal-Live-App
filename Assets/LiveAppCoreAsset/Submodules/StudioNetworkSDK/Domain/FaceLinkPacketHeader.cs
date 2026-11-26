@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers.Binary;
 
 namespace StudioNetworkSDK.Domain
 {
@@ -22,9 +23,10 @@ namespace StudioNetworkSDK.Domain
         FaceTracking = 1 << 0, // 0번 bit 사용
     }
 
-    /// <summary>FaceLink 패킷 헤더</summary>
+    /// <summary>FaceLink 공통 헤더 16바이트</summary>
+    /// <remarks>UDP frame, TCP control message에서 모두 사용 가능</remarks>
     // 바이트 배치(리틀 엔디안 방식)
-    // [0~3] magic - Magic 상수, 전송되지만 필드로 들고 있지 않음.
+    // [0~3] magic - Magic 상수
     // [4] version
     // [5] message type
     // [6~7] flags
@@ -45,7 +47,7 @@ namespace StudioNetworkSDK.Domain
         public readonly uint SessionKey;
         public readonly uint Sequence;
 
-        public FaceLinkPacketHeader(
+        private FaceLinkPacketHeader(
             byte version,
             FaceLinkMessageType messageType,
             FaceLinkPacketFlags flags,
@@ -59,19 +61,48 @@ namespace StudioNetworkSDK.Domain
             Sequence = seq;
         }
 
-        /// <summary>현재 버젼 헤더 생성</summary>
-        /// <remarks> 보내는 쪽에서 사용</remarks>
+        /// <summary>보낼 헤더 생성</summary>
+        /// <remarks>버젼은 항상 현재 버젼</remarks>
         public static FaceLinkPacketHeader Create(FaceLinkMessageType messageType, FaceLinkPacketFlags flags,
             uint sessionKey, uint seq)
         {
             return new FaceLinkPacketHeader(CurrentVersion, messageType, flags, sessionKey, seq);
         }
 
-        public bool HasFlag(FaceLinkPacketFlags flag)
+
+        /// <summary> flag 일치 여부 확인 </summary>
+        public bool HasFlag(FaceLinkPacketFlags flag) => (Flags & flag) == flag;
+
+        /// <summary> dest 앞 16바이트에 header를 씀 </summary>
+        public void Write(Span<byte> dest)
         {
-            return (Flags & flag) == flag;
+            BinaryPrimitives.WriteUInt32LittleEndian(dest.Slice(0, 4), Magic);
+            dest[4] = Version;
+            dest[5] = (byte)MessageType;
+            BinaryPrimitives.WriteUInt16LittleEndian(dest.Slice(6, 2), (ushort)Flags);
+            BinaryPrimitives.WriteUInt32LittleEndian(dest.Slice(8, 4), SessionKey);
+            BinaryPrimitives.WriteUInt32LittleEndian(dest.Slice(12, 4), Sequence);
         }
-    
+
+
+        /// <summary> source 앞 16바이트에서 header를 읽음 </summary>
+        /// <remarks>
+        /// 길이, magic만 검사하고 버젼은 그대로 보냄
+        /// </remarks>
+        public static bool TryRead(ReadOnlySpan<byte> source, out FaceLinkPacketHeader header)
+        {
+            header = default;
+            if (source.Length < Size) return false;
+            if (BinaryPrimitives.ReadUInt32LittleEndian(source.Slice(0, 4)) != Magic) return false;
+
+            header = new FaceLinkPacketHeader(
+                source[4],
+                (FaceLinkMessageType)source[5],
+                (FaceLinkPacketFlags)BinaryPrimitives.ReadUInt16LittleEndian(source.Slice(6, 2)),
+                BinaryPrimitives.ReadUInt32LittleEndian(source.Slice(8, 4)),
+                BinaryPrimitives.ReadUInt32LittleEndian(source.Slice(12, 4)));
+            return true;
+        }
     }
 
 

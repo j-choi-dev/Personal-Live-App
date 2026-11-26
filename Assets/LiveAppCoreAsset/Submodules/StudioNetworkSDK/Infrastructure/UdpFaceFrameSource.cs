@@ -153,7 +153,7 @@ namespace StudioNetworkSDK.Infrastructure
             CancellationToken token )
         {
             //우리 패킷이 아니면 버림
-            if(FaceLinkPacketCodec.TryReadHeader(packet, out var header) == false)
+            if(FaceLinkPacketHeader.TryRead(packet, out var header) == false)
             {
                 return;
             }
@@ -169,7 +169,7 @@ namespace StudioNetworkSDK.Infrastructure
                 return;
             }
 
-            if(FaceLinkPacketCodec.TryReadFrame(packet, header, out var frame) == false)
+            if(FaceLinkFrameCodec.TryReadFrame(packet, header, out var frame) == false)
             {
                 return;
             }
