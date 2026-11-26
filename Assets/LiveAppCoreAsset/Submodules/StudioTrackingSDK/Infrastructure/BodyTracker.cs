@@ -2,14 +2,12 @@ using StudioTrackingSDK.Domain;
 using System;
 using UniRx;
 using UnityEngine;
-using UnityEngine.XR.ARFoundation;
-using UnityEngine.XR.ARSubsystems;
 
 namespace StudioTrackingSDK.Infrastructure
 {
-    public class ARKitBodyTracker : MonoBehaviour, IBodyTrackingDomain
+    public class BodyTracker : MonoBehaviour, IBodyTrackingDomain
     {
-        [SerializeField] private ARFaceManager _faceManager;
+
         [SerializeField, Min(0f)] private float _bodyRollGain = 1f;
         [SerializeField, Min(0f)] private float _maximumBodyRoll = 10f;
         [SerializeField, Min(0f)] private float _rollDeadZone = 0.5f;
@@ -31,91 +29,23 @@ namespace StudioTrackingSDK.Infrastructure
         private bool _hasReferenceRotation = false;
 
         private Quaternion _referenceRotation = Quaternion.identity;
-        private TrackableId _referenceTrackableId;
-
-        private void OnEnable()
-        {
-            _faceManager.trackablesChanged.AddListener(OnBodyChanged);
-        }
-
-        private void OnDisable()
-        {
-            _faceManager.trackablesChanged.RemoveListener(OnBodyChanged);
-        }
-
-
-        /// <summary>
-        /// 얼굴 정보 변경 이벤트
-        /// </summary>
-        /// <param name="eventArgs">발생한 이벤트 값</param>
-        private void OnBodyChanged(ARTrackablesChangedEventArgs<ARFace> eventArgs)
-        {
-            if ( IsActive == false )
-            {
-                return;
-            }
-
-            if (ARSession.state != ARSessionState.SessionTracking)
-            {
-                return;
-            }
-
-            // 기존 얼굴의 갱신 데이터를 먼저 처리.
-            foreach (ARFace face in eventArgs.updated)
-            {
-                if (TryUpdateBody(face))
-                {
-                    return;
-                }
-            }
-
-            // 얼굴이 최초 검출된 프레임도 처리.
-            foreach (ARFace face in eventArgs.added)
-            {
-                if (TryUpdateBody(face))
-                {
-                    return;
-                }
-            }
-
-            Debug.Log("OnBodyChanged ignored: No trackable ARFace found.");
-        }
-
-        private bool TryUpdateBody(ARFace face)
-        {
-            if (face == null)
-            {
-                return false;
-            }
-
-            if (face.trackingState != TrackingState.Tracking)
-            {
-                Debug.Log($"Face tracking unavailable: {face.trackingState}");
-                return false;
-            }
-
-            UpdateBodyTransform(face);
-            return true;
-        }
+        private int _referenceFaceId;
 
         /// <summary>
         /// 몸 회전값을 변경
         /// </summary>
         /// <param name="arFace">ARFace 정보</param>
-        private void UpdateBodyTransform(ARFace arFace)
+        private void UpdateBodyTransform(FaceTrackingFrame frame)
         {
-            if (IsActive == false || arFace == null)
-            {
-                return;
-            }
 
-            var currentRotation = arFace.transform.rotation;
+            var currentRotation = frame.HeadRotation;
 
+            // face, eye와 달리 기준이 없으면 첫 프레임을 자동으로 기준으로 잡음
             if (_resetRequested ||
-                (_hasReferenceRotation == false || _referenceTrackableId != arFace.trackableId))
+                (_hasReferenceRotation == false || _referenceFaceId != frame.FaceId) )
             {
                 _referenceRotation = currentRotation;
-                _referenceTrackableId = arFace.trackableId;
+                _referenceFaceId = frame.FaceId;
 
                 _hasReferenceRotation = true;
                 _resetRequested = false;
@@ -151,6 +81,16 @@ namespace StudioTrackingSDK.Infrastructure
             var angle = 2f * Mathf.Atan2(z, w) * Mathf.Rad2Deg;
 
             return Mathf.DeltaAngle(0f, angle);
+        }
+
+        public void Process(FaceTrackingFrame frame)
+        {
+            if (frame.IsTracking == false)
+            {
+                return;
+            }
+
+            UpdateBodyTransform(frame);
         }
 
         public void SetIsActive(bool isValue)
