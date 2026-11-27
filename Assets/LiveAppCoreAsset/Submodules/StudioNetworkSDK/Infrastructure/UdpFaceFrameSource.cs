@@ -11,13 +11,13 @@ using UnityEngine;
 namespace StudioNetworkSDK.Infrastructure
 {
     /// <summary>
-    /// UDP로 받은 faceframe 원본 소스를 발행하는 구현체 (보내는 쪽 : <see cref="UdpFaceFrameSender"/>)
+    /// UDP로 받은 faceframe 원본 소스를 발행하는 구현체.  (보내는 쪽 <see cref="UdpFaceFrameSender"/>)
     /// </summary>
     /// <remarks>
     /// 수신, 해석, 필터링은 백그라운드 스레드, OnNext로 발행은 메인스레드(update)에서 처리
-    /// 여러 개 도착 시 가장 최신 1개만 발행
+    /// 현재 세션 키에 맞는 frame만 받고 아닌 건 버림
     /// </remarks>
-    public class UdpFaceFrameSource : MonoBehaviour, IFaceFrameSourceDomain
+    public class UdpFaceFrameSource : MonoBehaviour, IFaceFrameSourceDomain, IFaceFrameReceiverDomain
     {
 
         private readonly Subject<FaceTrackingFrame> _onFrame = new Subject<FaceTrackingFrame>();
@@ -27,20 +27,34 @@ namespace StudioNetworkSDK.Infrastructure
         private UdpClient _client;
         private CancellationTokenSource _cts;
 
-        // 두 스레드가 함께 쓰는 공유 영역으로 반드시 _lock 안에서만 접근할 것.
-        private readonly object _lock = new object();
+        //두 스레드(메인, 백그라운드 수신)가 함께 쓰는 공유 자원------_lock 공유 영역 설정 후 내부에서만 접근할 것
+        private object _lock = new object();
+        private FaceLinkSequenceFilter _seqFilter = new FaceLinkSequenceFilter();
+        private uint _sessionKey = FaceLinkSessionKey.None;
         private FaceTrackingFrame _lastestFrame;
         private bool _hasLatestFrame;
+        //-------------------------------------------------------------
 
         public bool IsReceiving => _client != null;
 
+        //--------------------------------------------------------<implement>
         /// <summary>
         /// 수신 시작. 이미 받는 중이면 멈춘 후 다시 시작.
         /// </summary>
         /// <returns>port 열기 성공 시 true</returns>
-        public bool StartReceiving(int port, uint sessionKey)
+        public bool StartReceiving(int port)
         {
-            StopReceiving();
+            if(IsReceiving)
+            {
+                Debug.LogWarning("[UdpFaceFrameSource] 이미 수신 중입니다. 먼저 StopReceiving을 호출하세요.");
+                return false;
+            }
+            if(port < IPEndPoint.MinPort 
+            || port > IPEndPoint.MaxPort)
+            {
+                Debug.LogWarning($"[UdpFaceFrameSource] 잘못된 범위의 포트: {port}");
+                return false;
+            }
 
             try
             {
@@ -48,49 +62,73 @@ namespace StudioNetworkSDK.Infrastructure
             }
             catch(SocketException e)
             {
-                Debug.LogError($"[UdpFaceFrameSource] {port}포트를 열지 못했습니다. 다른 프로그램이 사용 중일 수 있습니다. {e.Message}");
+                Debug.LogWarning($"[UdpFaceFrameSource] 포트 {port} 열기 실패: {e.SocketErrorCode}");
                 _client = null;
                 return false;
             }
 
             _cts = new CancellationTokenSource();
-
-            ReceiveLoop(_client, sessionKey, new FaceLinkSequenceFilter(), _cts.Token).Forget();
+            ReceiveLoop(_client, _cts.Token).Forget();
             return true;
         }
 
-        /// <summary>수신 정지</summary>
         public void StopReceiving()
         {
-            if(_client == null)
+            if(IsReceiving == false)
             {
                 return;
             }
 
-            //취소 표시 -> 소켓 닫기(대기 중인 ReceiveAsyn가 예외로 풀림) -> 최신 frame 보관한 데이터 초기화
             _cts.Cancel();
+            _cts.Dispose();
+            _cts = null;
+
             _client.Dispose();
+            _client = null;
+
+            ClearSession();
+        }
+
+        public void SetSession(uint sessionKey)
+        {
+            if(sessionKey == FaceLinkSessionKey.None)
+            {
+                ClearSession();
+                return;
+            }
 
             lock(_lock)
             {
-                _hasLatestFrame = false;
-                _lastestFrame = default;
-                _client = null;
+                ResetSessionLocked(sessionKey);
             }
         }
 
-        private void OnDisable()
+        public void ClearSession()
         {
-            StopReceiving();
+            lock(_lock)
+            {
+                ResetSessionLocked(FaceLinkSessionKey.None);
+            }
         }
+
+        /// <summary>
+        /// 세션 키를 바꾸고 순서 기록과 보관 중인 frame 초기화
+        /// </summary>
+        /// <remarks>
+        /// _lock 안에서만 호출할 것
+        /// </remarks>
+        private void ResetSessionLocked(uint sessionKey)
+        {
+            _sessionKey = sessionKey;
+            _seqFilter.Reset();
+            _hasLatestFrame = false;
+            _lastestFrame = default;
+        }
+        //--------------------------------------------------------</implement>
+
 
         private void Update()
         {
-            if(_client == null)
-            {
-                return;
-            }
-
             FaceTrackingFrame frame;
 
             lock(_lock)
@@ -102,18 +140,18 @@ namespace StudioNetworkSDK.Infrastructure
 
                 frame = _lastestFrame;
                 _hasLatestFrame = false;
+                _lastestFrame = default;
             }
 
             //lock 밖에서 발행하여 구독자 처리 중에 수신 스레드를 막지 않도록 함
             _onFrame.OnNext(frame);
         }
+        private void OnDisable()
+        {
+            StopReceiving();
+        }
 
-
-        private async UniTaskVoid ReceiveLoop(
-            UdpClient client,
-            uint sessionKey,
-            FaceLinkSequenceFilter seqFilter,
-            CancellationToken token )
+        private async UniTaskVoid ReceiveLoop( UdpClient client, CancellationToken token )
         {
             await UniTask.SwitchToThreadPool();
 
@@ -131,26 +169,23 @@ namespace StudioNetworkSDK.Infrastructure
                 }
                 catch(SocketException)when(token.IsCancellationRequested)
                 {
-                    break; // IsCancellationRequested 예외 -> 정상 종료
+                    break; // 닫는 도중 발생한 예외 -> 정상 종료로 처리
                 }
                 catch(SocketException e)when(e.SocketErrorCode == SocketError.ConnectionReset)
                 {
-                    continue; // Windows 연결 재설정 알림 -> 무시하고 계속 받음
+                    continue; // Windows환경에서 보낸 상대가 없을 때 나는 예외 -> 무시
                 }
                 catch(Exception e)
                 {
                     Debug.LogException(e); // 예상치 못한 예외는 기록하고 루프 종료
+                    break;
                 }
 
-                HandlePacket(result.Buffer, sessionKey, seqFilter, token);
+                HandlePacket(result.Buffer, token);
             }
         }
 
-        private void HandlePacket(
-            byte[] packet,
-            uint sessionKey,
-            FaceLinkSequenceFilter seqFilter,
-            CancellationToken token )
+        private void HandlePacket(byte[] packet, CancellationToken token )
         {
             //우리 패킷이 아니면 버림
             if(FaceLinkPacketHeader.TryRead(packet, out var header) == false)
@@ -163,26 +198,26 @@ namespace StudioNetworkSDK.Infrastructure
                 return;
             }
 
-            //승인되지 않은 세션은 버림
-            if(header.SessionKey != sessionKey)
-            {
-                return;
-            }
-
-            if(FaceLinkFrameCodec.TryReadFrame(packet, header, out var frame) == false)
-            {
-                return;
-            }
-
-            //오래된 패킷 or 중복 패킷이면 버리고 해석 성공한 패킷만 번호를 갱신
-            if(seqFilter.TryAccept(header.Sequence) == false)
+            if(FaceLinkFrameCodec.TryReadFrame(packet, in header, out var frame) == false)
             {
                 return;
             }
 
             lock(_lock)
             {
-                if(token.IsCancellationRequested)
+                if (token.IsCancellationRequested)
+                { 
+                    return;
+                }
+                if (_sessionKey == FaceLinkSessionKey.None)
+                {
+                    return;
+                }
+                if (header.SessionKey != _sessionKey)
+                {
+                    return;
+                }
+                if (_seqFilter.TryAccept(header.Sequence) == false)
                 {
                     return;
                 }
@@ -191,5 +226,7 @@ namespace StudioNetworkSDK.Infrastructure
                 _hasLatestFrame = true;
             }
         }
+
+
     }
 }

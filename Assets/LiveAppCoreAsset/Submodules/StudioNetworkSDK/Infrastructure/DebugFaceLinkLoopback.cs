@@ -24,10 +24,11 @@ namespace StudioNetworkSDK.Infrastructure
 
         private void OnEnable()
         {
-            if (_udpSource.StartReceiving(_port, _sessionKey) == false)
+            if (_udpSource.StartReceiving(_port) == false)
             {
                 return;
             }
+            _udpSource.SetSession(_sessionKey);
 
             _sender = new UdpFaceFrameSender();
             if (_sender.Open("127.0.0.1", _port, _sessionKey) == false)
@@ -66,6 +67,45 @@ namespace StudioNetworkSDK.Infrastructure
 
             Debug.Log($"ok={ok}, 전체 {length}B, 코드={received.Code:D6}, " +
                        $"ID 일치={received.DeviceId == sent.DeviceId}, 이름=\"{received.DeviceName}\"");
+        }
+
+        [ContextMenu("연결 코드 규칙 테스트")]
+        private void TestPairingCode()
+        {
+            var pairing = new FaceLinkPairingCode();
+            uint first = pairing.Current;
+            Debug.Log($"처음 코드: {first:D6}");
+
+            uint wrong = (first + 1) % 1000000;
+            for (int i = 1; i <= FaceLinkPairingCode.MaxFailures; i++)
+            {
+                var result = pairing.Check(wrong);
+                Debug.Log($"{i}번째 틀림 → {result}, 현재 코드 {pairing.Current:D6}");
+            }
+
+            Debug.Log($"새 코드로 검사 → {pairing.Check(pairing.Current)}");
+            Debug.Log($"세션 키 예: {FaceLinkSessionKey.Create()}, {FaceLinkSessionKey.Create()}");
+        }
+
+        [ContextMenu("세션 해제")]
+        private void TestClearSession()
+        {
+            _udpSource.ClearSession();
+            Debug.Log("[Loopback] 세션 해제 → 캐릭터가 멈춰야 함");
+        }
+
+        [ContextMenu("다른 세션 키 설정")]
+        private void TestWrongSession()
+        {
+            _udpSource.SetSession(_sessionKey + 1);
+            Debug.Log("[Loopback] 보내는 쪽과 다른 키 → 캐릭터가 멈춰야 함");
+        }
+
+        [ContextMenu("원래 세션 키 설정")]
+        private void TestRestoreSession()
+        {
+            _udpSource.SetSession(_sessionKey);
+            Debug.Log("[Loopback] 원래 키 → 다시 움직여야 함 (시퀀스 기록도 초기화됨)");
         }
     }
 }
