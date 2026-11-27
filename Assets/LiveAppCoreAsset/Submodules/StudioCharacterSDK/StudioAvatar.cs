@@ -245,38 +245,38 @@ namespace StudioCharacterSDK.Infrastructure
         public void SetFaceAngleX( float value )
         {
             _updateFaceAngleX = value;
-            UnityEngine.Debug.Log( $"SetFaceAngleX :: _updateFaceAngleX = {_updateFaceAngleX}" );
+            //UnityEngine.Debug.Log( $"SetFaceAngleX :: _updateFaceAngleX = {_updateFaceAngleX}" );
         }
         public void SetFaceAngleY( float value )
         {
             _updateFaceAngleY = value;
-            UnityEngine.Debug.Log( $"SetFaceAngleY :: _updateFaceAngleY = {_updateFaceAngleY}" );
+            //UnityEngine.Debug.Log( $"SetFaceAngleY :: _updateFaceAngleY = {_updateFaceAngleY}" );
         }
         public void SetFaceAngleZ( float value )
         {
             _updateFaceAngleZ = value;
-            UnityEngine.Debug.Log( $"SetFaceAngleZ :: _updateFaceAngleZ = {_updateFaceAngleZ}" );
+            //UnityEngine.Debug.Log( $"SetFaceAngleZ :: _updateFaceAngleZ = {_updateFaceAngleZ}" );
         }
 
         public void SetEyeBlinkLeft( float value )
         {
             _updateLeftEye = value;
-            UnityEngine.Debug.Log( $"SetEyeBlinkLeft :: _updateLeftEye = {_updateLeftEye}" );
+            //UnityEngine.Debug.Log( $"SetEyeBlinkLeft :: _updateLeftEye = {_updateLeftEye}" );
         }
         public void SetEyeBlinkRight( float value )
         {
             _updateRightEye = value;
-            UnityEngine.Debug.Log( $"SetEyeBlinkRight :: _updateRightEye = {_updateRightEye}" );
+            //UnityEngine.Debug.Log( $"SetEyeBlinkRight :: _updateRightEye = {_updateRightEye}" );
         }
         public void SetEyeBallAngleX( float value )
         {
             _updateEyeballX = value;
-            UnityEngine.Debug.Log( $"SetEyeBallAngleX :: _updateEyeballX = {_updateEyeballX}" );
+            //UnityEngine.Debug.Log( $"SetEyeBallAngleX :: _updateEyeballX = {_updateEyeballX}" );
         }
         public void SetEyeBallAngleY( float value )
         {
             _updateEyeballY = value;
-            UnityEngine.Debug.Log( $"SetEyeBallAngleY :: _updateEyeballY = {_updateEyeballY}" );
+            //UnityEngine.Debug.Log( $"SetEyeBallAngleY :: _updateEyeballY = {_updateEyeballY}" );
         }
         public void SetMouthForm( float value )
         {

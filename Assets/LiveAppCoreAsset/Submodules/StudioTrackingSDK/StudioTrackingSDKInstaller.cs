@@ -24,7 +24,7 @@ namespace StudioResourceSDK.Application
         {
             ARKit,
             Debug,
-            UdpLoopback,
+            Udp,
         }
         // </test>
 
@@ -72,32 +72,24 @@ namespace StudioResourceSDK.Application
         private IFaceFrameSourceDomain SelectFrameSource()
         {
 #if UNITY_EDITOR
-            switch (_editorFrameSource)
+            MonoBehaviour source = _editorFrameSource switch
             {
-                case EditorFrameSource.Debug:
-                    {
-                        if(_debugFrameSource == null)
-                        {
-                            Debug.LogWarning($"[StudioTrackingInstaller]_debugFrameSource == null 입니다.");
-                        }
-                        return _debugFrameSource;
-                    }
-                case EditorFrameSource.UdpLoopback:
-                    {
-                        if(_udpFrameSource == null)
-                        {
-                            Debug.LogWarning($"[StudioTrackingInstaller]_udpFrameSource == null 입니다.");
-                        }
-                        return _udpFrameSource;
-                    }
-            }
+                EditorFrameSource.Debug => _debugFrameSource,
+                EditorFrameSource.Udp => _udpFrameSource,
+                _ => _arkitFrameSource,
+            };
+#elif UNITY_STANDALONE
+    MonoBehaviour source = _udpFrameSource;
+#else
+    MonoBehaviour source = _arkitFrameSource;
 #endif
-            if (_arkitFrameSource == null)
+            if (source == null)
             {
-                Debug.LogError("[StudioTrackingSDKInstaller] _arkitFrameSource가 비어 있습니다.");
+                Debug.LogError("[StudioTrackingSDKInstaller] 선택된 얼굴 원본 소스가 Inspector에서 비어 있어요.");
+                return null;
             }
 
-            return _arkitFrameSource;
+            return (IFaceFrameSourceDomain)source;
         }
         //</test>
     }

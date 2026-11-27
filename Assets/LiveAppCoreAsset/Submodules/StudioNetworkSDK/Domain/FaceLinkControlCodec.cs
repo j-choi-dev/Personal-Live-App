@@ -159,7 +159,7 @@ namespace StudioNetworkSDK.Domain
             int payloadSize = FaceLinkPacketHeader.Size + bodySize;
             BinaryPrimitives.WriteUInt16LittleEndian(buffer.Slice(0, LengthPrefixSize), (ushort)payloadSize);
 
-            var header = FaceLinkPacketHeader.Create(type, FaceLinkPacketFlags.None, 0, 0);
+            var header = FaceLinkPacketHeader.Create(type, FaceLinkPacketFlags.None, FaceLinkSessionKey.None, 0);
             header.Write(buffer.Slice(LengthPrefixSize, FaceLinkPacketHeader.Size));
 
             return buffer.Slice(LengthPrefixSize + FaceLinkPacketHeader.Size, bodySize);

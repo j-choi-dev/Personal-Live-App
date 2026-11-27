@@ -2,11 +2,17 @@ using StudioNetworkSDK.Application;
 using StudioNetworkSDK.Domain;
 using StudioNetworkSDK.Infrastructure;
 using Zenject;
+using UnityEngine;
 
 namespace LiveAppCore.Installer
 {
     public class NetworkSDKInstaller : MonoInstaller
     {
+        //테스트용 임시 필드 @OH 26.11.27
+        [Header("FaceLink")]
+        [SerializeField] private TcpFaceLinkHost _faceLinkHost = null;
+        [SerializeField] private UdpFaceFrameSource _faceFrameSource = null;
+
         public override void InstallBindings()
         {
             Container
@@ -28,6 +34,23 @@ namespace LiveAppCore.Installer
                 .Bind<IMqTTServerConfigDomain>()
                 .To<ServerConfigData>()
                 .AsSingle();
+
+            //현재 inspector에서 지정하는 방식인데 추후 변경 가능성 있음 @OH 26.11.27
+            Container
+                .Bind(typeof(IFaceLinkControlReceiverDomain),
+                      typeof(IFaceLinkControlSenderDomain))
+                .FromInstance(_faceLinkHost);
+
+            // 같은 UdpFaceFrameSource가 Tracking Installer에서는 IFaceFrameSourceDomain으로도 바인딩됨
+            Container
+                .Bind<IFaceFrameReceiverDomain>()
+                .FromInstance(_faceFrameSource);
+
+            Container
+                .Bind<IFaceLinkHostContext>()
+                .To<FaceLinkHostContext>()
+                .AsSingle();
         }
+
     }
 }
