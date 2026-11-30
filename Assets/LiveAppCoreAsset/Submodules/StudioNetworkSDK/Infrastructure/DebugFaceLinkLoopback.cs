@@ -107,5 +107,18 @@ namespace StudioNetworkSDK.Infrastructure
             _udpSource.SetSession(_sessionKey);
             Debug.Log("[Loopback] 원래 키 → 다시 움직여야 함 (시퀀스 기록도 초기화됨)");
         }
+
+        [ContextMenu("QR 텍스트 왕복 테스트")]
+        private void TestQrPayload()
+        {
+            var sent = new FaceLinkQRPayLoad(new[] { "172.30.1.99", "192.168.0.5" }, 18830, 4213);
+            string text = sent.ToText();
+            bool ok = FaceLinkQRPayLoad.TryParse(text, out var received);
+
+            Debug.Log($"텍스트: {text}");
+            Debug.Log($"ok={ok}, IP={string.Join(" / ", received.Hosts)}, 포트={received.ControlPort}, 코드={received.Code:D6}");
+            Debug.Log($"다른 QR → {FaceLinkQRPayLoad.TryParse("https://example.com", out _)}");
+            Debug.Log($"잘못된 IP → {FaceLinkQRPayLoad.TryParse("facelink://v1?h=abc&p=18830&c=004213", out _)}");
+        }
     }
 }
