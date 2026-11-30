@@ -44,6 +44,10 @@ namespace LiveApp
             _context.IsFaceDetected
                 .Subscribe(detected => Log(detected ? "얼굴 감지" : "얼굴 없음"))
                 .AddTo(this);
+
+            _context.HostAddresses
+                .Subscribe(list => Log(list.Count == 0 ? "주소 없음" : $"주소: {string.Join(", ", list)}"))
+                .AddTo(this);
         }
 
         private void Start()

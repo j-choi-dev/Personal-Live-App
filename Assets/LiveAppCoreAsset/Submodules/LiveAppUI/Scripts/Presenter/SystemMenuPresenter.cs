@@ -33,15 +33,15 @@ namespace LiveAppUI.Presenter
                 .AddTo( this );
             _systemMenuView.OnClickRec
                 .Subscribe( _ => Debug.Log( $"Rec : {_}" ) )
-                .AddTo( this );
+                .AddTo( this);
             _systemMenuView.OnClickCalibration
                 .Subscribe(_ =>
                 {
                     _facialTrackingModel.ResetTracking();
-                    _bodyTrackingModel.ResetTracking(); 
+                    _bodyTrackingModel.ResetTracking();
                     _bodyTrackingModel.SetAbleTracking(true);
                 })
-                .AddTo(this);
+                .AddTo(this); 
         }
     }
 }

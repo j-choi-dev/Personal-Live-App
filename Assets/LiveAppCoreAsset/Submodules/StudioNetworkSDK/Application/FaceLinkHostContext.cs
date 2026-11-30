@@ -1,6 +1,7 @@
 ﻿using ModestTree;
 using StudioNetworkSDK.Domain;
 using StudioTrackingSDK.Domain;
+using System.Collections.Generic;
 using System;
 using UniRx;
 using UnityEditor.MemoryProfiler;
@@ -20,6 +21,7 @@ namespace StudioNetworkSDK.Application
         private IFaceLinkControlReceiverDomain _controlReceiver;
         private IFaceLinkControlSenderDomain _controlSender;
         private IFaceFrameReceiverDomain _frameReceiver;
+        private ILocalNetworkAddressDomain _addressProvider;
 
         private FaceLinkPairingCode _pairingCode = new FaceLinkPairingCode();
         private CompositeDisposable _disposables = new CompositeDisposable();
@@ -45,6 +47,10 @@ namespace StudioNetworkSDK.Application
         private ReactiveProperty<bool> _isFaceDetected = new ReactiveProperty<bool>(false);
         public IReadOnlyReactiveProperty<bool> IsFaceDetected => _isFaceDetected;
 
+        private readonly ReactiveProperty<IReadOnlyList<string>> _hostAddresses
+            = new ReactiveProperty<IReadOnlyList<string>>(Array.Empty<string>());
+        public IReadOnlyReactiveProperty<IReadOnlyList<string>> HostAddresses => _hostAddresses;
+
         public bool IsConnected => _state.Value == FaceLinkConnectionState.Connected;
 
         private ushort _dataport;
@@ -57,12 +63,14 @@ namespace StudioNetworkSDK.Application
             IFaceLinkControlReceiverDomain controlReceiver,
             IFaceLinkControlSenderDomain controlSender,
             IFaceFrameReceiverDomain frameReceiver,
-            IFaceFrameSourceDomain frameSource)
+            IFaceFrameSourceDomain frameSource,
+            ILocalNetworkAddressDomain adressProvider)
         {
             _controlReceiver = controlReceiver;
             _controlSender = controlSender;
             _frameReceiver = frameReceiver;
             _code.Value = _pairingCode.Current;
+            _addressProvider = adressProvider;
 
             _controlReceiver.OnEvent
                 .Subscribe(OnControlEvent)
@@ -96,6 +104,7 @@ namespace StudioNetworkSDK.Application
             }
 
             _dataport = (ushort)dataPort;
+            _hostAddresses.Value = _addressProvider.GetLocalAddresses();
             RegenerateCode();
             _state.Value = FaceLinkConnectionState.Hosting;
             return true;
@@ -111,6 +120,7 @@ namespace StudioNetworkSDK.Application
             _controlReceiver.StopListening(); // 이후 control 이벤트 없음
             _frameReceiver.StopReceiving();   // 세션도 함께 비워짐
             ClearActiveConnection();
+            _hostAddresses.Value = Array.Empty<string>();
             _state.Value = FaceLinkConnectionState.Idle;
         }
 
