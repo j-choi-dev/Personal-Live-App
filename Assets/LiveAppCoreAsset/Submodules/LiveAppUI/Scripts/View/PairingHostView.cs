@@ -6,6 +6,7 @@ using UniRx;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using LiveAppUI.Model;
 
 namespace LiveAppUI.View
 {
@@ -64,27 +65,37 @@ namespace LiveAppUI.View
         {
             _code.text = text;
         }
-        public void SetConnectionState(PairingStateSIgnType type, string text)
+        public void SetState(PairingHostStatus status)
         {
-            _stateSignImage.color = type switch
+            switch (status)
             {
-                PairingStateSIgnType.Active => _activeColor,
-                PairingStateSIgnType.Waiting => _waitingColor,
-                _ => _offColor,
-            };
-            _connectionState.text = text;
+                case PairingHostStatus.Hosting:
+                    SetStateSign(_waitingColor, "Waiting for Device");
+                    break;
+                case PairingHostStatus.ConnectedButNoData:
+                    SetStateSign(_waitingColor, "Connected but no data");
+                    break;
+                case PairingHostStatus.ConnectedButNoFace:
+                    SetStateSign(_activeColor, "Connected but no face");
+                    break;
+                case PairingHostStatus.ConnectedButNoTracking:
+                    SetStateSign(_activeColor, "Connected");
+                    break;
+                default: //Idle, 그 외 case
+                    SetStateSign(_offColor, "Stopped");
+                    break;
+            }
+
         }
         public void SetDeviceName(string text)
         {
             _deviceName.text = text;
         }
 
-        public void SetButtonStates(bool canStart, bool canStop, bool canDisconnect, bool canRegenerate)
+        private void SetStateSign(Color color, string text)
         {
-            _startButton.Interactable = canStart;
-            _stopButton.Interactable = canStop;
-            _disconnectButton.Interactable = canDisconnect;
-            _regenerateButton.Interactable = canRegenerate;
+            _stateSignImage.color = color;
+            _connectionState.text = text;
         }
 
     }
