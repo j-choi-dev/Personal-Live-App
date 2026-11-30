@@ -10,5 +10,6 @@ namespace LiveAppUI.Presenter
         IObservable<bool> OnClickLock { get; }
         IObservable<bool> OnClickRec { get; }
         IObservable<Unit> OnClickCalibration { get; }
+        IObservable<Unit> OnClickPairing { get; }
     }
 }

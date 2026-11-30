@@ -47,6 +47,11 @@ namespace LiveAppCore.Installer
                 .FromInstance(_faceFrameSource);
 
             Container
+                .Bind<ILocalNetworkAddressDomain>()
+                .To<LocalNetworkAddressProvider>()
+                .AsSingle();
+
+            Container
                 .Bind<IFaceLinkHostContext>()
                 .To<FaceLinkHostContext>()
                 .AsSingle();
