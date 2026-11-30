@@ -1,10 +1,8 @@
-﻿using ModestTree;
-using StudioNetworkSDK.Domain;
+﻿using StudioNetworkSDK.Domain;
 using StudioTrackingSDK.Domain;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
 using UniRx;
-using UnityEditor.MemoryProfiler;
 
 namespace StudioNetworkSDK.Application
 {
