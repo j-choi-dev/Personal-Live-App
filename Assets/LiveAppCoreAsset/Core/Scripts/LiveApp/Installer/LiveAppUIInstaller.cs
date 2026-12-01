@@ -26,6 +26,7 @@ namespace LiveAppUI.Installer
         [SerializeField] private ResourceGimmickView _gimmickControlView;
         [SerializeField] private SystemMenuView _systemMenuView;
         [SerializeField] private PickableAreaView _playAreaView;
+        [SerializeField] private PairingHostView _pairingHostView;
 
         public override void InstallBindings()
         {
@@ -77,6 +78,9 @@ namespace LiveAppUI.Installer
             Container
                 .Bind<IPickableAreaView>()
                 .FromInstance(_playAreaView);
+            Container
+                .Bind<IPairingHostView>()
+                .FromInstance(_pairingHostView);
         }
 
         private void ModelBinding()
@@ -129,9 +133,14 @@ namespace LiveAppUI.Installer
                 .To<ResourcePickModel>()
                 .AsSingle();
 
-            Container.
-                Bind<ITransformInspectorModel>()
+            Container
+                .Bind<ITransformInspectorModel>()
                 .To<TransformInspectorModel>()
+                .AsSingle();
+
+            Container
+                .Bind<IPairingHostModel>()
+                .To<PairingHostModel>()
                 .AsSingle();
 
         }

@@ -78,7 +78,7 @@ namespace LiveAppUI.View
                 case PairingHostStatus.ConnectedButNoFace:
                     SetStateSign(_activeColor, "Connected but no face");
                     break;
-                case PairingHostStatus.ConnectedButNoTracking:
+                case PairingHostStatus.ConnectedTracking:
                     SetStateSign(_activeColor, "Connected");
                     break;
                 default: //Idle, 그 외 case
