@@ -1,7 +1,11 @@
-﻿using UnityEngine;
+﻿// //ARKit 패키지는 iOS빌드와 에디터에서만 컴파일되도록 함. windows빌드, 에셋번들 빌드에는 없음
+// 이 파일은 사용하지 않는 초기 프로토타입이라, ARKit이 없는 빌드에서는 통째로 제외
+#if ( UNITY_IOS || UNITY_EDITOR ) && !LIVEAPP_ASSETBUNDLE_STANDALONE
+
+using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ( UNITY_IOS || UNITY_EDITOR ) && !LIVEAPP_ASSETBUNDLE_STANDALONE
 using UnityEngine.XR.ARKit;
 #endif
 using Unity.Collections;
@@ -17,9 +21,9 @@ namespace StudioTrackingSDK.Infrastructure
         [SerializeField] private TMP_Text _logHeader;
         [SerializeField] private TMP_Text _logDetail;
         [SerializeField] private TMP_Text _logResult;
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ( UNITY_IOS || UNITY_EDITOR ) && !LIVEAPP_ASSETBUNDLE_STANDALONE
         private ARKitFaceSubsystem _faceSubsystem;
-        #endif
+#endif
 
         private void Awake()
         {
@@ -235,3 +239,4 @@ namespace StudioTrackingSDK.Infrastructure
 #endif
     }
 }
+#endif

@@ -26,7 +26,7 @@ namespace LiveAppUI.Presenter
         /// <summary> HostViewUI QR이미지 세팅 </summary>
         void SetQRImage(Texture qrtex);
         /// <summary> QR인증 완료 등 유효하지 않을 때 QR블러처리 </summary>
-        void SetQRBlur(bool flag);
+        void SetQRCover(bool flag);
         /// <summary> HostViewUI address라벨 세팅</summary>
         void SetAddressText(string text);
         /// <summary> HostViewUI code라벨 세팅 </summary>

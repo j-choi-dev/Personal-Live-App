@@ -1,12 +1,16 @@
-﻿using StudioTrackingSDK.Domain;
+﻿#if ( UNITY_IOS || UNITY_EDITOR ) && !LIVEAPP_ASSETBUNDLE_STANDALONE //ARKit 패키지는 iOS빌드와 에디터에서만 컴파일되도록 함. windows빌드, 에셋번들 빌드에는 없음
+#define ARKIT_AVAILABLE
+#endif
+
+using StudioTrackingSDK.Domain;
 using System;
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
 using Unity.Collections;
+#if ARKIT_AVAILABLE
 using UnityEngine.XR.ARKit;
 #endif
 
@@ -27,14 +31,14 @@ namespace StudioTrackingSDK.Infrastructure
         private bool _hasLastTrackableId = false;
         private TrackableId _lastTrackableId;
 
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ARKIT_AVAILABLE
         /// <summary> ARKit BlendShape -> FaceBlendShape 매핑 </summary>
         private Dictionary<ARKitBlendShapeLocation, int> _blendShapeMap;
 #endif
 
         private void Awake()
         {
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ARKIT_AVAILABLE
             BuildBlendShapeMap();
 #endif
         }
@@ -52,7 +56,7 @@ namespace StudioTrackingSDK.Infrastructure
         /// <summary>얼굴 정보 변경 이벤트</summary>
         private void OnFaceChanged(ARTrackablesChangedEventArgs<ARFace> eventArgs)
         {
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ARKIT_AVAILABLE
             if (ARSession.state != ARSessionState.SessionTracking)
             {
                 return;
@@ -81,7 +85,7 @@ namespace StudioTrackingSDK.Infrastructure
 #endif
         }
 
-#if !LIVEAPP_ASSETBUNDLE_STANDALONE
+#if ARKIT_AVAILABLE
         private bool TryEmitFrame(ARFace face)
         {
             if( face == null

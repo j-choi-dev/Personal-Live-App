@@ -66,7 +66,7 @@ namespace LiveAppUI.Presenter
                 .AddTo(this);
 
             _model.IsQRBlurred
-                .Subscribe(flag => _view.SetQRBlur(flag))
+                .Subscribe(flag => _view.SetQRCover(flag))
                 .AddTo(this);
 
             _model.AddressText

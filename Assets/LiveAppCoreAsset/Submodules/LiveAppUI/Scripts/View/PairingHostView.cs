@@ -24,7 +24,8 @@ namespace LiveAppUI.View
         [SerializeField] private TMP_Text _deviceName = null;
 
         [SerializeField] private RawImage _qrImage = null;
-        [SerializeField, Range(0f, 1f)] private float _qrAlpha = 0.3f;
+        /// <summary>QR 도용 방지를 위한 연결 중에 qr을 덮을 커버</summary>
+        [SerializeField] private GameObject _qrCover = null;
         [SerializeField] private Image _stateSignImage = null;
         [SerializeField] private Color _offColor = Color.gray;
         [SerializeField] private Color _waitingColor = Color.red;
@@ -50,11 +51,9 @@ namespace LiveAppUI.View
             _qrImage.enabled = qrtex != null;
         }
 
-        public void SetQRBlur(bool flag)
+        public void SetQRCover(bool flag)
         {
-            Color color = _qrImage.color;
-            color.a = flag ? _qrAlpha : 1f;
-            _qrImage.color = color;
+            _qrCover.SetActive(flag);
         }
 
         public void SetAddressText(string text)
@@ -71,18 +70,23 @@ namespace LiveAppUI.View
             {
                 case PairingHostStatus.Hosting:
                     SetStateSign(_waitingColor, "Waiting for Device");
+                    SetButtons(canStart: false, canStop: true, canDisconnect: false, canRegenerate: true);
                     break;
                 case PairingHostStatus.ConnectedButNoData:
                     SetStateSign(_waitingColor, "Connected but no data");
+                    SetButtons(canStart: false, canStop: true, canDisconnect: true, canRegenerate: true);
                     break;
                 case PairingHostStatus.ConnectedButNoFace:
                     SetStateSign(_activeColor, "Connected but no face");
+                    SetButtons(canStart: false, canStop: true, canDisconnect: true, canRegenerate: true);
                     break;
                 case PairingHostStatus.ConnectedTracking:
                     SetStateSign(_activeColor, "Connected");
+                    SetButtons(canStart: false, canStop: true, canDisconnect: true, canRegenerate: true);
                     break;
                 default: //Idle, 그 외 case
                     SetStateSign(_offColor, "Stopped");
+                    SetButtons(canStart: true, canStop: false, canDisconnect: false, canRegenerate: false);
                     break;
             }
 
@@ -98,5 +102,12 @@ namespace LiveAppUI.View
             _connectionState.text = text;
         }
 
+        private void SetButtons(bool canStart, bool canStop, bool canDisconnect, bool canRegenerate)
+        {
+            _startButton.Interactable = canStart;
+            _stopButton.Interactable = canStop;
+            _disconnectButton.Interactable = canDisconnect;
+            _regenerateButton.Interactable = canRegenerate;
+        }
     }
 }
