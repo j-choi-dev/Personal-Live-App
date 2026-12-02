@@ -14,5 +14,8 @@ namespace StudioTrackingSDK.Domain
 
         /// <summary>원본 프레임 1개를 가공</summary>
         void Process(FaceTrackingFrame frame);
+
+        /// <summary>기본 자세 값으로 세팅 </summary>
+        void SetToDefaultPose(TimeSpan duration);
     }
 }

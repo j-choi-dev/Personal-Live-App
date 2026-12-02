@@ -24,13 +24,19 @@ namespace StudioTrackingSDK.Application
 
         public EyeTrackingContext(
             IEyeTrackingDomain eyeTrackingDomain,
-            IFaceFrameSourceDomain frameSourceDomain)
+            IFaceFrameSourceDomain frameSourceDomain,
+            DefaultPoseRules poseRules)
         {
             _eyeTrackingDomain = eyeTrackingDomain;
             _frameSourceDomain = frameSourceDomain;
 
-            _frameSourceDomain.OnFrame
+            _frameSourceDomain.OnFrame //매 프레임 처리
                 .Subscribe(OnFrame)
+                .AddTo(_disposables);
+
+            poseRules.OnFaceLost       //지정된 시간동안 얼굴 프레임이 오지 않은 경우
+                .Where(_ => _eyeTrackingDomain.IsActive)
+                .Subscribe(_ => _eyeTrackingDomain.SetToDefaultPose(DefaultPoseRules.TransitionDuration))
                 .AddTo(_disposables);
         }
 
@@ -56,6 +62,7 @@ namespace StudioTrackingSDK.Application
 
         public void ResetTracking()
             => _eyeTrackingDomain.ResetTracking();
+
 
         public void Dispose()
         {

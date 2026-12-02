@@ -1,0 +1,137 @@
+﻿using StudioTrackingSDK.Domain;
+using System;
+using UniRx;
+using UnityEngine;
+
+namespace StudioTrackingSDK.Infrastructure
+{
+    public class FaceTracker : MonoBehaviour, IFaceTrackingDomain
+    {
+        private Subject<float> _onFaceAngleX = new Subject<float>();
+        public IObservable<float> OnFaceAngleX => _onFaceAngleX;
+
+        private Subject<float> _onFaceAngleY = new Subject<float>();
+        public IObservable<float> OnFaceAngleY => _onFaceAngleY;
+
+        private Subject<float> _onFaceAngleZ = new Subject<float>();
+        public IObservable<float> OnFaceAngleZ => _onFaceAngleZ;
+
+        public bool IsActive { get; private set; } = false;
+        private bool _resetRequested = false;
+        private bool _hasReferenceRotation = false;
+
+        private Quaternion _referenceRotation = Quaternion.identity;
+        private int _referenceFaceId;
+ 
+        private float _transitionDuration = 0.1f;
+        private float _transitionStartTime;     //보간 시작 시각
+        private Vector3 _transitionStartAngles; //보간 시작 angles
+        private Vector3 _lastAngles;            //마지막으로 보낸  angles
+        private bool _isTransitioning;          //기본 자세로 보간 중인지
+
+
+        public void Process(FaceTrackingFrame frame)
+        {
+            if (frame.IsTracking == false)
+            {
+                return;
+            }
+
+            _isTransitioning = false; //얼굴 다시 감지하면 보간 멈추고 실제 값 적용
+            UpdateFaceTransform(frame);
+        }
+
+        public void SetIsActive(bool isValue)
+            => IsActive = isValue;
+
+        public void ResetTracking()
+        {
+            _resetRequested = true;
+        }
+
+        public void SetToDefaultPose(TimeSpan duration)
+        {
+            _transitionStartAngles = _lastAngles;
+            _transitionStartTime = Time.unscaledTime;
+            _transitionDuration = (float)duration.TotalSeconds;
+            _isTransitioning = true;
+        }
+
+
+        /// <summary>얼굴 방향을 변경</summary>
+        /// <param name="arFace">ARFace 정보</param>
+        private void UpdateFaceTransform( FaceTrackingFrame frame )
+        {
+            var currRot = frame.HeadRotation;
+
+            if (_resetRequested ||
+                (_hasReferenceRotation && _referenceFaceId != frame.FaceId))
+            {
+                _referenceRotation = currRot;
+                _referenceFaceId = frame.FaceId;
+
+                _hasReferenceRotation = true;
+                _resetRequested = false;
+            }
+
+            var outputRotation = _hasReferenceRotation
+                ? Quaternion.Inverse(_referenceRotation) * currRot
+                : currRot;
+
+            var euler = outputRotation.eulerAngles;
+
+            EmitAngles(new Vector3(
+                Mathf.DeltaAngle(0.0f, euler.x) * 2.0f,
+                Mathf.DeltaAngle(0.0f, euler.y),
+                Mathf.DeltaAngle(0.0f, euler.z) * 2.0f) );
+        }
+
+        /// <summary>보간 중일 때만 동작 </summary>
+        private void Update()
+        {
+            if(_isTransitioning == false)
+            {
+                return;
+            }
+            if(IsActive == false)
+            {
+                _isTransitioning = false;
+                return;
+            }
+
+            float weight = GetTransitionWeight();
+            EmitAngles(Vector3.Lerp(_transitionStartAngles, Vector3.zero, weight));
+        }
+        
+        /// <summary> 보간 진행도 getter </summary>
+        /// <remarks>끝까지 가면 보간 종료</remarks>
+        /// <returns>0~1범위로 정규화된 보간 진행도</returns>
+        private float GetTransitionWeight()
+        {
+            float progress = _transitionDuration <= 0.0f
+                ? 1.0f
+                : (Time.unscaledTime - _transitionStartTime) / _transitionDuration;
+
+            if(progress > 1.0f)
+            {
+                _isTransitioning = false;
+            }
+
+            //start - end smooth처리, 0~1 범위 밖은 clamp
+            return Mathf.SmoothStep(0.0f, 1.0f, progress);
+        }
+
+        /// <summary>
+        /// angles 발행하면서 마지막 값 저장
+        /// </summary>
+        private void EmitAngles(Vector3 angles)
+        {
+            _lastAngles = angles;
+            _onFaceAngleX.OnNext(angles.x);
+            _onFaceAngleY.OnNext(angles.y);
+            _onFaceAngleZ.OnNext(angles.z);
+        }
+
+
+    }
+}

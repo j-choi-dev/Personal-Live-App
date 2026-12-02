@@ -24,13 +24,19 @@ namespace StudioTrackingSDK.Application
 
         public BodyTrackingContext(
             IBodyTrackingDomain bodyTrackingDomain,
-            IFaceFrameSourceDomain frameSourceDomain)
+            IFaceFrameSourceDomain frameSourceDomain,
+            DefaultPoseRules poseRules)
         {
             _bodyTrackingDomain = bodyTrackingDomain;
             _frameSourceDomain = frameSourceDomain;
 
-            _frameSourceDomain.OnFrame
+            _frameSourceDomain.OnFrame  //매 프레임 처리
                 .Subscribe(OnFrame)
+                .AddTo(_disposables);
+
+            poseRules.OnFaceLost        //지정된 시간동안 얼굴 프레임이 오지 않은 경우
+                .Where(_ => _bodyTrackingDomain.IsActive)
+                .Subscribe(_ => _bodyTrackingDomain.SetToDefaultPose(DefaultPoseRules.TransitionDuration))
                 .AddTo(_disposables);
         }
 
