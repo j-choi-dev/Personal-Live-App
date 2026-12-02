@@ -141,7 +141,7 @@ namespace LiveAppUI.Model
             return new FaceLinkQRPayLoad(addresses, _controlPort, code).ToText();
         }
 
-        /// <returns>addresses[0]/addresses[1]/... : port</returns>
+        /// <returns>IP: Port</returns>
         private string ToAddressText(FaceLinkConnectionState state, IReadOnlyList<string> addresses)
         {
             if (state == FaceLinkConnectionState.Idle)
@@ -153,7 +153,7 @@ namespace LiveAppUI.Model
                 return EmptyNetworkText;
             }
 
-            return $"{string.Join(" / ", addresses)} : {_controlPort}";
+            return $"{addresses[0]} : {_controlPort}";
         }
 
         /// <returns>6자리 고정에 빈칸은 왼쪽부터 0으로 채운 code 문자열</returns>
