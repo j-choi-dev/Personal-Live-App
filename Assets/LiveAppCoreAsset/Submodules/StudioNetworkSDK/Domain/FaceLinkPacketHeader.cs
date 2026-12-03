@@ -8,11 +8,13 @@ namespace StudioNetworkSDK.Domain
     public enum FaceLinkMessageType : byte
     {
         None = 0,
-        Frame = 1, //face frame
+        Frame = 1, // face frame
         Hello = 2, // 승인 요청
         Accept = 3,// 승인
         Reject = 4,// 거절
-        Bye = 5,   //연결 종료
+        Bye = 5,   // 연결 종료
+        Ping = 6,  // 연결 확인 요청
+        Pong = 7,  // 연결 확인 응답
     }
 
     /// <summary> FaceLink 패킷 플래그 </summary>

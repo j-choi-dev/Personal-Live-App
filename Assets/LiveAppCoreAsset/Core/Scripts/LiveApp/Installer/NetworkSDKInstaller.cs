@@ -37,8 +37,8 @@ namespace LiveAppCore.Installer
 
             //현재 inspector에서 지정하는 방식인데 추후 변경 가능성 있음 @OH 26.11.27
             Container
-                .Bind(typeof(IFaceLinkControlReceiverDomain),
-                      typeof(IFaceLinkControlSenderDomain))
+                .Bind(typeof(IFaceLinkHostReceiverDomain),
+                      typeof(IFaceLinkHostSenderDomain))
                 .FromInstance(_faceLinkHost);
 
             // 같은 UdpFaceFrameSource가 Tracking Installer에서는 IFaceFrameSourceDomain으로도 바인딩됨

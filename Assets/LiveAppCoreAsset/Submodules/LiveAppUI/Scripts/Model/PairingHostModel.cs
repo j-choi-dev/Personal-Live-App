@@ -52,7 +52,7 @@ namespace LiveAppUI.Model
                 .AddTo(_disposables);
 
             context.State
-                .Select(state => state == FaceLinkConnectionState.Connected)
+                .Select(state => state == FaceLinkHostState.Connected)
                 .Subscribe(flag => _isQRBlurred.Value = flag)
                 .AddTo(_disposables);
 
@@ -102,17 +102,17 @@ namespace LiveAppUI.Model
 
 
         /// <summary>
-        /// FaceLinkConnectionState -> PairingHostStatus 변환 후 반환
+        /// FaceLinkHostState -> PairingHostStatus 변환 후 반환
         /// </summary>
         /// <remarks>Connected경우만 프레임, 얼굴 추적 여부에 따라 세부 케이스 있음</remarks>
-        private PairingHostStatus ToStatus(FaceLinkConnectionState state, bool isReceivingFrames, bool isFaceDetected)
+        private PairingHostStatus ToStatus(FaceLinkHostState state, bool isReceivingFrames, bool isFaceDetected)
         {
             switch (state)
             {
-                case FaceLinkConnectionState.Idle:
+                case FaceLinkHostState.Idle:
                     return PairingHostStatus.Idle;
 
-                case FaceLinkConnectionState.Hosting:
+                case FaceLinkHostState.Hosting:
                     return PairingHostStatus.Hosting;
 
                 default: //Connected case
@@ -125,11 +125,11 @@ namespace LiveAppUI.Model
         }
 
         /// <summary>
-        /// (FaceLinkConnectionState, addresses, code) -> FaceLinkQRPayLoad -> string
+        /// (FaceLinkHostState, addresses, code) -> FaceLinkQRPayLoad -> string
         /// </summary>
-        private string ToQRText(FaceLinkConnectionState state, IReadOnlyList<string> addresses, uint code)
+        private string ToQRText(FaceLinkHostState state, IReadOnlyList<string> addresses, uint code)
         {
-            if(state == FaceLinkConnectionState.Idle)
+            if(state == FaceLinkHostState.Idle)
             {
                 return null;
             }
@@ -142,9 +142,9 @@ namespace LiveAppUI.Model
         }
 
         /// <returns>IP: Port</returns>
-        private string ToAddressText(FaceLinkConnectionState state, IReadOnlyList<string> addresses)
+        private string ToAddressText(FaceLinkHostState state, IReadOnlyList<string> addresses)
         {
-            if (state == FaceLinkConnectionState.Idle)
+            if (state == FaceLinkHostState.Idle)
             {
                 return EmptyText;
             }
@@ -157,9 +157,9 @@ namespace LiveAppUI.Model
         }
 
         /// <returns>6자리 고정에 빈칸은 왼쪽부터 0으로 채운 code 문자열</returns>
-        private string ToCodeText(FaceLinkConnectionState state, uint code)
+        private string ToCodeText(FaceLinkHostState state, uint code)
         {
-            return state == FaceLinkConnectionState.Idle ? EmptyCodeText : code.ToString("D6");
+            return state == FaceLinkHostState.Idle ? EmptyCodeText : code.ToString("D6");
         }
 
     }
