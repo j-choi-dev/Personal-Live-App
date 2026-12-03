@@ -13,25 +13,18 @@ namespace StudioNetworkSDK.Application
     {
         /// <summary> udp frame 대기 제한 시간</summary>
         private TimeSpan _frameSilennceLimit = TimeSpan.FromSeconds(1);
-        /// <summary> tcp 연결 대기 제한 시간 </summary>
-        private TimeSpan _connectionSilenceLimit = TimeSpan.FromSeconds(10);
 
-        private IFaceLinkControlReceiverDomain _controlReceiver;
-        private IFaceLinkControlSenderDomain _controlSender;
+        private IFaceLinkHostReceiverDomain _hostReceiver;
+        private IFaceLinkHostSenderDomain _hostSender;
         private IFaceFrameReceiverDomain _frameReceiver;
         private ILocalNetworkAddressDomain _addressProvider;
 
         private FaceLinkPairingCode _pairingCode = new FaceLinkPairingCode();
         private CompositeDisposable _disposables = new CompositeDisposable();
 
-        /// <summary>
-        /// 승인 시점과 프레임마다 보내는 활동 신호 -> 10초 무응답 감시
-        /// </summary>
-        private Subject<Unit> _activity = new Subject<Unit>();
-
-        private ReactiveProperty<FaceLinkConnectionState> _state 
-            = new ReactiveProperty<FaceLinkConnectionState>(FaceLinkConnectionState.Idle);
-        public IReadOnlyReactiveProperty<FaceLinkConnectionState> State => _state;
+        private ReactiveProperty<FaceLinkHostState> _state 
+            = new ReactiveProperty<FaceLinkHostState>(FaceLinkHostState.Idle);
+        public IReadOnlyReactiveProperty<FaceLinkHostState> State => _state;
 
         private ReactiveProperty<uint> _code = new ReactiveProperty<uint>();
         public IReadOnlyReactiveProperty<uint> PairingCode => _code;
@@ -49,7 +42,7 @@ namespace StudioNetworkSDK.Application
             = new ReactiveProperty<IReadOnlyList<string>>(Array.Empty<string>());
         public IReadOnlyReactiveProperty<IReadOnlyList<string>> HostAddresses => _hostAddresses;
 
-        public bool IsConnected => _state.Value == FaceLinkConnectionState.Connected;
+        public bool IsConnected => _state.Value == FaceLinkHostState.Connected;
 
         private ushort _dataport;
         private int _activeConnectionId;
@@ -58,19 +51,19 @@ namespace StudioNetworkSDK.Application
 
 
         public FaceLinkHostContext(
-            IFaceLinkControlReceiverDomain controlReceiver,
-            IFaceLinkControlSenderDomain controlSender,
+            IFaceLinkHostReceiverDomain hostReceiver,
+            IFaceLinkHostSenderDomain hostSender,
             IFaceFrameReceiverDomain frameReceiver,
             IFaceFrameSourceDomain frameSource,
             ILocalNetworkAddressDomain adressProvider)
         {
-            _controlReceiver = controlReceiver;
-            _controlSender = controlSender;
+            _hostReceiver = hostReceiver;
+            _hostSender = hostSender;
             _frameReceiver = frameReceiver;
             _code.Value = _pairingCode.Current;
             _addressProvider = adressProvider;
 
-            _controlReceiver.OnEvent
+            _hostReceiver.OnEvent
                 .Subscribe(OnControlEvent)
                 .AddTo(_disposables);
 
@@ -83,7 +76,7 @@ namespace StudioNetworkSDK.Application
 
         public bool StartHosting(int controlPort, int dataPort)
         {
-            if(_state.Value != FaceLinkConnectionState.Idle)
+            if(_state.Value != FaceLinkHostState.Idle)
             {
                 return false;
             }
@@ -95,7 +88,7 @@ namespace StudioNetworkSDK.Application
             {
                 return false;
             }
-            if(_controlReceiver.StartListening(controlPort) == false)
+            if(_hostReceiver.StartListening(controlPort) == false)
             {
                 _frameReceiver.StopReceiving();
                 return false;
@@ -104,22 +97,27 @@ namespace StudioNetworkSDK.Application
             _dataport = (ushort)dataPort;
             _hostAddresses.Value = _addressProvider.GetLocalAddresses();
             RegenerateCode();
-            _state.Value = FaceLinkConnectionState.Hosting;
+            _state.Value = FaceLinkHostState.Hosting;
             return true;
         }
 
         public void StopHosting()
         {
-            if(_state.Value == FaceLinkConnectionState.Idle)
+            if(_state.Value == FaceLinkHostState.Idle)
             {
                 return;
             }
+            if(IsConnected)
+            {
+                //의도적인 종료 알림 -> 해당 client 재연결 안 함
+                _hostSender.SendBye(_activeConnectionId); 
+            }
 
-            _controlReceiver.StopListening(); // 이후 control 이벤트 없음
+            _hostReceiver.StopListening(); // 이후 control 이벤트 없음
             _frameReceiver.StopReceiving();   // 세션도 함께 비워짐
             ClearActiveConnection();
             _hostAddresses.Value = Array.Empty<string>();
-            _state.Value = FaceLinkConnectionState.Idle;
+            _state.Value = FaceLinkHostState.Idle;
         }
 
         public void RegenerateCode()
@@ -135,14 +133,14 @@ namespace StudioNetworkSDK.Application
                 return;
             }
 
-            _controlSender.Disconnect(_activeConnectionId);
+            //Client가 Bye를 읽고 닫으면 DIsconnected이벤트로 Hosting전환
+            _hostSender.SendBye(_activeConnectionId);
         }
 
         public void Dispose()
         {
             StopHosting();
             _disposables.Dispose();
-            _activity.Dispose();
         }
         //-------------------------------------------------------</implements>
 
@@ -151,13 +149,12 @@ namespace StudioNetworkSDK.Application
         {
             IObservable<FaceTrackingFrame> connectedFrames = frameSource.OnFrame.Where(_ => IsConnected);
 
-            // 프레임 오면 수신 중 상태, 얼굴 감지 여부, 활동 알림
+            // 프레임 오면 수신 중 상태, 얼굴 감지 여부
             connectedFrames
                 .Subscribe(frame =>
                 {
                     _isReceivingFrames.Value = true;
                     _isFaceDetected.Value = frame.IsTracking;
-                    _activity.OnNext(Unit.Default);
                 })
                 .AddTo(_disposables);
 
@@ -166,29 +163,22 @@ namespace StudioNetworkSDK.Application
                 .Throttle(_frameSilennceLimit, Scheduler.MainThreadIgnoreTimeScale)
                 .Subscribe(_ => _isReceivingFrames.Value = false)
                 .AddTo(_disposables);
-
-            // 마지막 활동 뒤로 10초간 아무것도 오지 않는 다면 연결된 기기 끊기
-            _activity
-                .Throttle(_connectionSilenceLimit, Scheduler.MainThreadIgnoreTimeScale)
-                .Where(_ => IsConnected)
-                .Subscribe(_ => DisconnectDevice())
-                .AddTo(_disposables);
         }
 
         /// <summary>controlEvent 분기 처리</summary>
-        private void OnControlEvent(FaceLinkControlEvent controlEvent)
+        private void OnControlEvent(FaceLinkHostEvent controlEvent)
         {
             switch (controlEvent.Type)
             {
-                case FaceLinkControlEventType.HelloReceived:
+                case FaceLinkHostEventType.HelloReceived:
                     OnHello(controlEvent.ConnectionId, controlEvent.ProtocolVersion, in controlEvent.Hello);
                     break;
 
-                case FaceLinkControlEventType.InvalidMessage:
+                case FaceLinkHostEventType.InvalidMessage:
                     Reject(controlEvent.ConnectionId, FaceLinkRejectReason.InvalidMessage);
                     break;
 
-                case FaceLinkControlEventType.Disconnected:
+                case FaceLinkHostEventType.Disconnected:
                     OnDisconnected(controlEvent.ConnectionId);
                     break;
             }
@@ -243,27 +233,26 @@ namespace StudioNetworkSDK.Application
             //세션을 먼저 설정하고 승인을 보내야 승인 직후 오는 첫 프레임을 놓치지 않음
             uint sessionKey = FaceLinkSessionKey.Create();
             _frameReceiver.SetSession(sessionKey);
-            _controlSender.Send(connectionId, new FaceLinkAccept(sessionKey, _dataport));
+            _hostSender.Send(connectionId, new FaceLinkAccept(sessionKey, _dataport));
 
             _activeConnectionId = connectionId;
             _activeDeviceId = hello.DeviceId;
             _deviceName.Value = hello.DeviceName;
             _isReceivingFrames.Value = false;
             _isFaceDetected.Value = false;
-            _state.Value = FaceLinkConnectionState.Connected;
-            _activity.OnNext(Unit.Default); 
+            _state.Value = FaceLinkHostState.Connected;
 
             if(isReplacing)
             {
-                _controlSender.Disconnect(previousConnectionId);
+                _hostSender.Disconnect(previousConnectionId);
             }
         }
 
         /// <summary>거절 사유 보내고 연결 끊음</summary>
         private void Reject(int connectionId, FaceLinkRejectReason reason)
         {
-            _controlSender.Send(connectionId, new FaceLinkReject(reason));
-            _controlSender.Disconnect(connectionId);
+            _hostSender.Send(connectionId, new FaceLinkReject(reason));
+            _hostSender.Disconnect(connectionId);
         }
 
         /// <summary>연결 끊고 대기 상태로 전환</summary>
@@ -276,7 +265,7 @@ namespace StudioNetworkSDK.Application
             }
 
             ClearActiveConnection();
-            _state.Value = FaceLinkConnectionState.Hosting;
+            _state.Value = FaceLinkHostState.Hosting;
         }
 
         /// <summary>활성화된 연결 상태 데이터 초기화</summary>

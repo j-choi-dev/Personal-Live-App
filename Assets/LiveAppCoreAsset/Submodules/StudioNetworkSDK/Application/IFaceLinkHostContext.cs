@@ -6,7 +6,7 @@ namespace StudioNetworkSDK.Application
     /// <summary>
     /// pc쪽 facelink 연결 상태
     /// </summary>
-    public enum FaceLinkConnectionState : byte
+    public enum FaceLinkHostState : byte
     {
         Idle      = 0, //꺼진 상태(port 닫힘)   
         Hosting   = 1, //대기 중(코드 표시, 접속 대기)
@@ -19,7 +19,7 @@ namespace StudioNetworkSDK.Application
     public interface IFaceLinkHostContext
     {
         /// <summary> faceLink 연결 상태</summary>
-        IReadOnlyReactiveProperty<FaceLinkConnectionState> State { get; }
+        IReadOnlyReactiveProperty<FaceLinkHostState> State { get; }
         /// <summary>현재 연결 코드</summary>
         IReadOnlyReactiveProperty<uint> PairingCode { get; }
         /// <summary>연결된 기기 이름</summary>

@@ -1,29 +1,30 @@
-using System;
+ï»¿using System;
 using System.Buffers.Binary;
 using System.Text;
 
 namespace StudioNetworkSDK.Domain
 {
     /// <summary>
-    /// FaceLink control message  (TCP) ¹ÙÀÌÆ® º¯È¯
+    /// FaceLink control message  (TCP) ë°”ì´íŠ¸ ë³€í™˜
     /// </summary>
     /// <remarks>
-    /// ¸Ş½ÃÁö = ±æÀÌ(2) + Çì´õ(16) + º»¹®.
-    /// Çü½Ä¸¸ °Ë»ç
+    /// ë©”ì‹œì§€ = ê¸¸ì´(2) + í—¤ë”(16) + ë³¸ë¬¸
+    /// í˜•ì‹ë§Œ ê²€ì‚¬í•˜ê³  ì‹ í˜¸ ë©”ì‹œì§€(Bye,Ping,Pong)ëŠ” ë³¸ë¬¸ ì—†ì´ í—¤ë”ë§Œ ë³´ëƒ„
     /// </remarks>
     public static class FaceLinkControlCodec
     {
         public const int LengthPrefixSize = 2;
         public const int MaxPayloadSize = 1024;
 
-        /// <summary> ¾²±â ¹öÆÛ¿¡ ÇÊ¿äÇÑ ÃÖ´ë Å©±â </summary>
+        /// <summary> ì“°ê¸° ë²„í¼ì— í•„ìš”í•œ ìµœëŒ€ í¬ê¸° </summary>
         public const int MaxMessageSize = LengthPrefixSize + MaxPayloadSize;
 
         private const int HelloFixedSize = 4 + 16 + 1; 
         private const int AcceptBodySize = 4 + 2;
         private const int RejectBodySize = 1;
+        private const int SignalBodySize = 0;
 
-        /// <returns>¹öÆÛ¿¡ ¾´ ÀüÃ¼ ¹ÙÀÌÆ® ¼ö(±æÀÌ Ä­ Æ÷ÇÔ)</returns>
+        /// <returns>ë²„í¼ì— ì“´ ì „ì²´ ë°”ì´íŠ¸ ìˆ˜(ê¸¸ì´ ì¹¸ í¬í•¨)</returns>
         public static int WriteHello(Span<byte> buffer, in FaceLinkHello hello)
         {
             byte[] name = Encoding.UTF8.GetBytes(hello.DeviceName ?? string.Empty);
@@ -38,7 +39,7 @@ namespace StudioNetworkSDK.Domain
             return GetMessageSize(bodySize);
         }
 
-        /// <returns>¹öÆÛ¿¡ ¾´ ÀüÃ¼ ¹ÙÀÌÆ® ¼ö(±æÀÌ Ä­ Æ÷ÇÔ)</returns>
+        /// <returns>ë²„í¼ì— ì“´ ì „ì²´ ë°”ì´íŠ¸ ìˆ˜(ê¸¸ì´ ì¹¸ í¬í•¨)</returns>
         public static int WriteAccept(Span<byte> buffer, in FaceLinkAccept accept)
         {
             Span<byte> body = BeginMessage(buffer, FaceLinkMessageType.Accept, AcceptBodySize);
@@ -49,7 +50,7 @@ namespace StudioNetworkSDK.Domain
             return GetMessageSize(AcceptBodySize);
         }
 
-        /// <returns>¹öÆÛ¿¡ ¾´ ÀüÃ¼ ¹ÙÀÌÆ® ¼ö (±æÀÌ Ä­ Æ÷ÇÔ)</returns>
+        /// <returns>ë²„í¼ì— ì“´ ì „ì²´ ë°”ì´íŠ¸ ìˆ˜ (ê¸¸ì´ ì¹¸ í¬í•¨)</returns>
         public static int WriteReject(Span<byte> buffer, in FaceLinkReject reject)
         {
             Span<byte> body = BeginMessage(buffer, FaceLinkMessageType.Reject, RejectBodySize);
@@ -58,8 +59,21 @@ namespace StudioNetworkSDK.Domain
             return GetMessageSize(RejectBodySize);
         }
 
+        /// <summary>ì‹ í˜¸ ë©”ì‹œì§€(Bye,Ping,Pong) write</summary>
+        /// /// <returns>ë²„í¼ì— ì“´ ì „ì²´ ë°”ì´íŠ¸ ìˆ˜ (ê¸¸ì´ ì¹¸ í¬í•¨)</returns>
+        public static int WriteSignal(Span<byte> buffer, FaceLinkMessageType type)
+        {
+            if (IsSignal(type) == false)
+            {
+                throw new ArgumentException($"[FaceLinkControlCodec]{type}ì€ ì‹ í˜¸ ë©”ì‹œì§€ê°€ ì•„ë‹™ë‹ˆë‹¤.", nameof(type));
+            }
+
+            BeginMessage(buffer, type, SignalBodySize);
+            return GetMessageSize(SignalBodySize);
+        }
+
         /// <summary>
-        /// ±æÀÌ Ä­ 2¹ÙÀÌÆ®¸¦ ÀĞ°í µÚ payload(Çì´õ + º»¹®)Å©±â¸¦ get
+        /// ê¸¸ì´ ì¹¸ 2ë°”ì´íŠ¸ë¥¼ ì½ê³  ë’¤ payload(í—¤ë” + ë³¸ë¬¸)í¬ê¸°ë¥¼ get
         /// </summary>
         public static bool TryReadPayloadSize(ReadOnlySpan<byte> prefix, out int payloadSize)
         {
@@ -80,8 +94,8 @@ namespace StudioNetworkSDK.Domain
             return true;
         }
 
-        /// <param name="payload">Çì´õ + º»¹®(±æÀÌ Ä­ Á¦¿Ü)</param>
-        /// <param name="header">FaceLinkPacketHeader.TryRead·Î payload¿¡¼­ ¸ÕÀú ÀĞÀº Çì´õ</param>
+        /// <param name="payload">í—¤ë” + ë³¸ë¬¸(ê¸¸ì´ ì¹¸ ì œì™¸)</param>
+        /// <param name="header">FaceLinkPacketHeader.TryReadë¡œ payloadì—ì„œ ë¨¼ì € ì½ì€ í—¤ë”</param>
         public static bool TryReadHello(ReadOnlySpan<byte> payload, in FaceLinkPacketHeader header, out FaceLinkHello hello)
         {
             hello = default;
@@ -112,8 +126,8 @@ namespace StudioNetworkSDK.Domain
             return true;
         }
 
-        /// <param name="payload">Çì´õ + º»¹® (±æÀÌ Ä­ Á¦¿Ü)</param>
-        /// <param name="header">FaceLinkPacketHeader.TryRead·Î payload¿¡¼­ ¸ÕÀú ÀĞÀº Çì´õ</param>
+        /// <param name="payload">í—¤ë” + ë³¸ë¬¸ (ê¸¸ì´ ì¹¸ ì œì™¸)</param>
+        /// <param name="header">FaceLinkPacketHeader.TryReadë¡œ payloadì—ì„œ ë¨¼ì € ì½ì€ í—¤ë”</param>
         public static bool TryReadAccept(ReadOnlySpan<byte> payload, in FaceLinkPacketHeader header, out FaceLinkAccept accept)
         {
             accept = default;
@@ -133,8 +147,8 @@ namespace StudioNetworkSDK.Domain
             return true;
         }
 
-        /// <param name="payload">Çì´õ + º»¹® (±æÀÌ Ä­ Á¦¿Ü)</param>
-        /// <param name="header">FaceLinkPacketHeader.TryRead·Î payload¿¡¼­ ¸ÕÀú ÀĞÀº Çì´õ</param>
+        /// <param name="payload">í—¤ë” + ë³¸ë¬¸ (ê¸¸ì´ ì¹¸ ì œì™¸)</param>
+        /// <param name="header">FaceLinkPacketHeader.TryReadë¡œ payloadì—ì„œ ë¨¼ì € ì½ì€ í—¤ë”</param>
         public static bool TryReadReject(ReadOnlySpan<byte> payload, in FaceLinkPacketHeader header, out FaceLinkReject reject)
         {
             reject = default;
@@ -151,8 +165,35 @@ namespace StudioNetworkSDK.Domain
             return true;
         }
 
+        /// <summary>ì‹ í˜¸ ë©”ì‹œì§€(Bye,Ping,Pong) í˜•ì‹ ê²€ì‚¬ </summary>
+        /// <param name="payload">í—¤ë” + ë³¸ë¬¸ (ê¸¸ì´ ì¹¸ ì œì™¸)</param>
+        /// <param name="header">FaceLinkPacketHeader.TryReadë¡œ payloadì—ì„œ ë¨¼ì € ì½ì€ í—¤ë”</param>
+        public static bool TryReadSignal(ReadOnlySpan<byte> payload, in FaceLinkPacketHeader header)
+        {
+            if(IsSignal(header.MessageType) == false)
+            {
+                return false;
+            }
+            if(TryGetBody(payload, in header, header.MessageType, out ReadOnlySpan<byte> body) == false)
+            {
+                return false;
+            }
+
+            return body.Length == SignalBodySize;
+        }
+
+        /// <summary>ë³¸ë¬¸ ì—†ëŠ” ì‹ í˜¸ ë©”ì‹œì§€ì¸ì§€ íŒë³„</summary>
+        public static bool IsSignal(FaceLinkMessageType type)
+        {
+            return type == FaceLinkMessageType.Bye
+                || type == FaceLinkMessageType.Ping
+                || type == FaceLinkMessageType.Pong;
+        }
+
+    
+
         /// <summary>
-        /// ±æÀÌ Ä­°ú Çì´õ¸¦ ¾²°í º»¹®À» ¾µ ¿µ¿ªÀ» ¹İÈ¯
+        /// ê¸¸ì´ ì¹¸ê³¼ í—¤ë”ë¥¼ ì“°ê³  ë³¸ë¬¸ì„ ì“¸ ì˜ì—­ì„ ë°˜í™˜
         /// </summary>
         private static Span<byte> BeginMessage(Span<byte> buffer, FaceLinkMessageType type, int bodySize)
         {
