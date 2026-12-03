@@ -4,7 +4,7 @@ using UniRx;
 namespace LiveAppUI.Model
 {
     /// <summary>
-    /// UI계층용 Pairing 상태 enum <see cref="FaceLinkConnectionState"/>와 매핑 중
+    /// UI계층용 Pairing 상태 enum <see cref="FaceLinkHostState"/>와 매핑 중
     /// </summary>
     /// <remarks>
     /// Connected만 세 가지로 나뉨

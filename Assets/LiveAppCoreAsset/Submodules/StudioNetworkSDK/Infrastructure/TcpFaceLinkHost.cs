@@ -19,16 +19,17 @@ namespace StudioNetworkSDK.Infrastructure
     /// <remarks>
     /// 접속 대기, 메시지 읽기는 백그라운드, 이벤트 발행, 보내기, 닫기는 메인 스레드
     /// </remarks>
-    public class TcpFaceLinkHost : MonoBehaviour, IFaceLinkControlSenderDomain, IFaceLinkControlReceiverDomain
+    public class TcpFaceLinkHost : MonoBehaviour, IFaceLinkHostSenderDomain, IFaceLinkHostReceiverDomain
     {
         /// <summary>최대 동시 연결 가능 수</summary>
         private const int MaxConnections = 4;
 
         private const int HelloTimeoutMS = 5000;
         private const int SendTimeoutMS = 1000;
+        private const int IdleTimeoutMS = 5000;
 
-        private Subject<FaceLinkControlEvent> _onEvent = new Subject<FaceLinkControlEvent>();
-        public IObservable<FaceLinkControlEvent> OnEvent => _onEvent;
+        private Subject<FaceLinkHostEvent> _onEvent = new Subject<FaceLinkHostEvent>();
+        public IObservable<FaceLinkHostEvent> OnEvent => _onEvent;
 
         public bool IsListening => _listener != null;
 
@@ -40,7 +41,8 @@ namespace StudioNetworkSDK.Infrastructure
 
         //-------------------------------------------thread 공유 자원(main, background)
         private object _lock = new object();
-        private Queue<FaceLinkControlEvent> _pendingEvents = new Queue<FaceLinkControlEvent>();
+        private Queue<FaceLinkHostEvent> _pendingEvents = new Queue<FaceLinkHostEvent>();
+        private Queue<int> _pendingPongs = new Queue<int>(); //pong 보낼 연결 id
         private Dictionary<int, Connection> _connections = new Dictionary<int, Connection>();
         private int _nextConnectionId = 1;
         //------------------------------------------------------------------------------
@@ -51,6 +53,8 @@ namespace StudioNetworkSDK.Infrastructure
             public readonly int Id;
             public readonly TcpClient Client;
             public readonly NetworkStream Stream;
+            /// <summary>Bye 보내고 송신을 닫았는지 체크</summary>
+            public bool IsSendClosed{ get; private set; }
 
             public Connection(int id, TcpClient client)
             {
@@ -63,6 +67,22 @@ namespace StudioNetworkSDK.Infrastructure
             {
                 Client.Close();
             }
+
+            /// <summary>
+            /// 송신만 닫고(FIN) 읽기는 유지해서 상대가 닫는 것을 감지함
+            /// </summary>
+            public void ShutdownSend()
+            {
+                IsSendClosed = true;
+
+                try
+                {
+                    Client.Client.Shutdown(SocketShutdown.Send);
+                }
+                catch (SocketException) { }         //이미 끊긴 연결
+                catch (ObjectDisposedException) { } //이미 닫힌 연결
+            }
+
         }
 
 
@@ -122,6 +142,7 @@ namespace StudioNetworkSDK.Infrastructure
                 connectionsToClose = new List<Connection>(_connections.Values);
                 _connections.Clear();
                 _pendingEvents.Clear();
+                _pendingPongs.Clear();
             }
 
             // 닫는 동안 다른 스레드 붙잡지 않도록 close는 lock밖에서 
@@ -144,6 +165,23 @@ namespace StudioNetworkSDK.Infrastructure
 
         }
 
+        /// <remarks>
+        /// 바로 Close하지 않는 이유는 아직 안 읽은 수신 데이터가 있을 때 Close하면 RST가 나가서 상대가 Bye를 못 읽을 수 있음
+        /// </remarks>
+        public void SendBye(int connectionId)
+        {
+            Connection connection = FindConnection(connectionId);
+            if (connection == null
+            || connection.IsSendClosed)
+            {
+                return;
+            }
+
+            int length = FaceLinkControlCodec.WriteSignal(_sendBuffer, FaceLinkMessageType.Bye);
+            WriteToConnection(connectionId, length);
+            connection.ShutdownSend();
+        }
+
         public void Disconnect(int connectionId)
         {
             //이미 보낸 데이터는 os 송신 버퍼에 있어서 disconnect해도 먼저 전송됨
@@ -161,6 +199,13 @@ namespace StudioNetworkSDK.Infrastructure
             {
                 _onEvent.OnNext(controlEvent);
             }
+
+            //ping 응답 위와 같은 이유로 queue로 처리
+            while(TryDequeuePong(out int connectionId))
+            {
+                int length = FaceLinkControlCodec.WriteSignal(_sendBuffer, FaceLinkMessageType.Pong);
+                WriteToConnection(connectionId, length);
+            }
         }
 
         private void OnDisable()
@@ -169,7 +214,7 @@ namespace StudioNetworkSDK.Infrastructure
         }
 
         /// <summary>대기큐에 controlEvent 추가  </summary>
-        private void EnqueueEvent(FaceLinkControlEvent controlEvent, CancellationToken token)
+        private void EnqueueEvent(FaceLinkHostEvent controlEvent, CancellationToken token)
         {
             lock(_lock)
             {
@@ -183,7 +228,7 @@ namespace StudioNetworkSDK.Infrastructure
         }
 
         /// <summary>대기큐에서 controlEvent 추출  </summary>
-        private bool TryDequeueEvent(out FaceLinkControlEvent controlEvent)
+        private bool TryDequeueEvent(out FaceLinkHostEvent controlEvent)
         {
             lock(_lock)
             {
@@ -194,6 +239,36 @@ namespace StudioNetworkSDK.Infrastructure
                 }
 
                 controlEvent = _pendingEvents.Dequeue();
+                return true;
+            }
+        }
+        
+        /// <summary>Pong 보낼 연결 id 추가</summary>
+        private void EnqueuePong(int connectionId, CancellationToken token)
+        {
+            lock(_lock)
+            {
+                if(token.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                _pendingPongs.Enqueue(connectionId);
+            }
+        }
+
+        /// <summary>Pong 보낼 연결 id 추출</summary>
+        private bool TryDequeuePong(out int connectionId)
+        {
+            lock(_lock)
+            {
+                if(_pendingPongs.Count == 0)
+                {
+                    connectionId = default;
+                    return false;
+                }
+
+                connectionId = _pendingPongs.Dequeue();
                 return true;
             }
         }
@@ -262,32 +337,43 @@ namespace StudioNetworkSDK.Infrastructure
 
             try
             {
-                using (var helloTimeout = new CancellationTokenSource(HelloTimeoutMS)) //HelloTimeoutMS 뒤 스스로 취소되는 토큰으로 타임아웃 처리
-                using (helloTimeout.Token.Register(connection.Close))                  //취소되면 Close 예약
-                {
-                    if(await ReadMessage(connection, buffer, token) == false)
-                    {
-                        return;
-                    }
-                }
-                //using 벗어나면 둘 다 정리되면서 예약 취소됨
+                //모든 메시지에 시간제한을 걺
+                //첫 메시지는 HelloTimeoutMS 이후는 IdleTimeoutMS
+                bool isFirstMessage = true;
 
-                // 이후 메시지는 시간 제한 없이 read. 끊김 감지를 위해 계속 read
                 while(true)
                 {
-                    if(await ReadMessage(connection, buffer, token) == false)
+                    int timeoutMS = HelloTimeoutMS;
+                    bool allowPing = false;
+                    //첫 메시지가 Ping이면 허락 안 함 -> hello 없이 Ping만 보내는 연결이 무한 유지될 수 있기 때문
+                    if (isFirstMessage == false)
                     {
-                        return;
+                        timeoutMS = IdleTimeoutMS;
+                        allowPing = true;
                     }
+
+                    using (var timeout = new CancellationTokenSource(timeoutMS)) //timeoutMS 뒤 스스로 취소되는 토큰
+                    using (timeout.Token.Register(connection.Close))             //취소되면 close예약
+                    {
+                        if(await ReadMessage(connection, buffer, allowPing, token) == false)
+                        {
+                            Debug.Log($"[TcpFaceLinkHost] 연결 {connection.Id} 읽기 종료: 상대가 닫음(0바이트)"); 
+                            return;
+                        }
+                    }
+
+                    isFirstMessage = false;
                 }
             }
-            catch(IOException)
+            catch(IOException e)
             {
                 //상대가 끊거나 연결 오류, 닫힌 연결 read 시도 -> 정상 종료
+                Debug.Log($"[TcpFaceLinkHost] 연결 {connection.Id} 읽기 종료: IOException {e.Message}"); 
             }
             catch(ObjectDisposedException)
             {
                 //close로 닫힌 뒤 read 시도 -> 정상 종료
+                Debug.Log($"[TcpFaceLinkHost] 연결 {connection.Id} 읽기 종료: ObjectDisposedException"); 
             }
             catch(Exception e)
             {
@@ -298,13 +384,14 @@ namespace StudioNetworkSDK.Infrastructure
                 // 어떤 예외로 끝나든 여기서만 정리하고 끊김을 정확히 한 번 알림
                 RemoveConnection(connection);
                 connection.Close();
-                EnqueueEvent(FaceLinkControlEvent.CreateDisconnected(connection.Id), token);
+                EnqueueEvent(FaceLinkHostEvent.CreateDisconnected(connection.Id), token);
             }
         }
 
         /// <summary>메시지 하나를 read해서 이벤트로 넣음</summary>
+        /// <param name="allowPing">false면 Ping도 일반 메시지로 처리 → InvalidMessage</param> 
         /// <returns>읽을 수 없으면 false</returns>
-        private async UniTask<bool> ReadMessage(Connection connection, byte[] buffer, CancellationToken token)
+        private async UniTask<bool> ReadMessage(Connection connection, byte[] buffer, bool allowPing, CancellationToken token)
         {
             //길이 칸 2bytes read
             if(await ReadExactly(connection.Stream, buffer, FaceLinkControlCodec.LengthPrefixSize) == false)
@@ -319,6 +406,12 @@ namespace StudioNetworkSDK.Infrastructure
             if (await ReadExactly(connection.Stream, buffer, payloadSize) == false)
             {
                 return false;
+            }
+            //Ping은 이벤트로 발행하지 않고 여기서 Pong 예약
+            if(allowPing && IsPing(buffer, payloadSize))
+            {
+                EnqueuePong(connection.Id, token);
+                return true;
             }
 
             EnqueueEvent(CreateMessageEvent(connection.Id, buffer, payloadSize), token);
@@ -346,17 +439,17 @@ namespace StudioNetworkSDK.Infrastructure
 
         /// <summary>받은 바이트를 이벤트로 변경</summary>
         /// <returns>해석 불가하면 InvalidMessage</returns>
-        private FaceLinkControlEvent CreateMessageEvent(int connectionId, byte[] buffer, int payloadSIze)
+        private FaceLinkHostEvent CreateMessageEvent(int connectionId, byte[] buffer, int payloadSIze)
         {
             var payload = new ReadOnlySpan<byte>(buffer, 0, payloadSIze);
 
             if(FaceLinkPacketHeader.TryRead(payload, out var header) 
             && FaceLinkControlCodec.TryReadHello(payload, in header, out var hello) )
             {
-                return FaceLinkControlEvent.CreateHelloReceived(connectionId, header.Version, in hello);
+                return FaceLinkHostEvent.CreateHelloReceived(connectionId, header.Version, in hello);
             }
 
-            return FaceLinkControlEvent.CreateInvalidMessage(connectionId);
+            return FaceLinkHostEvent.CreateInvalidMessage(connectionId);
         }
 
         private void RemoveConnection(Connection connection)
@@ -381,9 +474,10 @@ namespace StudioNetworkSDK.Infrastructure
         private void WriteToConnection(int connectionId, int length)
         {
             Connection connection = FindConnection(connectionId);
-            if(connection == null)
+            if(connection == null
+            || connection.IsSendClosed )
             {
-                return; //이미 끊긴 연결
+                return; //이미 끊긴 연결이거나 Bye 이후
             }
 
             try
@@ -401,7 +495,15 @@ namespace StudioNetworkSDK.Infrastructure
             }
         }
 
+        /// <summary>형식에 맞는 Ping인지 판단</summary>
+        private bool IsPing(byte[] buffer, int payloadSize)
+        {
+            var payload = new ReadOnlySpan<byte>(buffer, 0, payloadSize);
 
+            return FaceLinkPacketHeader.TryRead(payload, out var header)
+                && header.MessageType == FaceLinkMessageType.Ping
+                && FaceLinkControlCodec.TryReadSignal(payload, in header);
+        }
 
     }
 }
