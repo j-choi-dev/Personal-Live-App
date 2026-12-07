@@ -32,11 +32,15 @@ namespace StudioNetworkSDK.Infrastructure
         [SerializeField] private string _deviceId = "";
 
         [SerializeField] private bool _pauseFrames = false;
+        [SerializeField] private bool _pausePing = false; // 추가
+
+        private const int PingIntervalMS = 2000; // 추가: 실제 Client와 같은 간격
 
         private TcpClient _tcp;
         private UdpFaceFrameSender _sender;
         private IDisposable _frameSubscription;
         private float _connectStartTime;
+        private int _pongCount; // 추가: 받은 Pong 수 (끊길 때 로그)
 
         // ───────── 메뉴 ─────────
 
@@ -70,6 +74,13 @@ namespace StudioNetworkSDK.Infrastructure
             Log(_pauseFrames ? "프레임 전송 멈춤" : "프레임 전송 재개");
         }
 
+        [ContextMenu("Ping 전송 멈춤/재개")] // 추가
+        private void TogglePausePing()
+        {
+            _pausePing = !_pausePing;
+            Log(_pausePing ? "Ping 멈춤 (5초 뒤 Host가 끊어야 함)" : "Ping 재개");
+        }
+
         private void OnDisable()
         {
             _tcp?.Close();
@@ -91,6 +102,7 @@ namespace StudioNetworkSDK.Infrastructure
             var tcp = new TcpClient { NoDelay = true };
             _tcp = tcp;
             _connectStartTime = Time.realtimeSinceStartup;
+            _pongCount = 0;
 
             try
             {
@@ -110,13 +122,21 @@ namespace StudioNetworkSDK.Infrastructure
                 // 응답과 끊김을 기다린다. 받을 메시지가 없어도 계속 읽어야 끊김을 알 수 있다
                 while (true)
                 {
-                    if (await ReadExactly(stream, buffer, FaceLinkControlCodec.LengthPrefixSize) == false) break;
+                    if (await ReadExactly(stream, buffer, FaceLinkControlCodec.LengthPrefixSize) == false)
+                    {
+                        Log("읽기 종료: 상대가 닫음(0바이트, FIN)"); // 임시
+                        break;
+                    }
                     if (FaceLinkControlCodec.TryReadPayloadSize(buffer, out int payloadSize) == false)
                     {
                         Log("길이 칸이 비정상이에요.");
                         break;
                     }
-                    if (await ReadExactly(stream, buffer, payloadSize) == false) break;
+                    if (await ReadExactly(stream, buffer, payloadSize) == false)
+                    {
+                        Log("읽기 종료: 본문 읽는 중 상대가 닫음"); // 임시
+                        break;
+                    }
 
                     HandleMessage(buffer, payloadSize);
                 }
@@ -125,13 +145,15 @@ namespace StudioNetworkSDK.Infrastructure
             {
                 Log($"접속 실패: {e.SocketErrorCode}");
             }
-            catch (IOException)
+            catch (IOException e)
             {
                 // 상대가 끊음, 또는 끊기 메뉴로 닫음
+                Log($"읽기 종료: IOException {e.Message}"); // 임시
             }
             catch (ObjectDisposedException)
             {
                 // 끊기 메뉴로 닫음
+                Log("읽기 종료: ObjectDisposedException (내가 닫음)"); // 임시
             }
             finally
             {
@@ -139,7 +161,7 @@ namespace StudioNetworkSDK.Infrastructure
                 StopSendingFrames();
                 tcp.Close();
                 _tcp = null;
-                Log($"연결 끊김 (접속 시도 후 {elapsed:F1}초)");
+                Log($"연결 끊김 (접속 시도 후 {elapsed:F1}초, 받은 Pong {_pongCount}회)");
             }
         }
 
@@ -179,10 +201,35 @@ namespace StudioNetworkSDK.Infrastructure
                 return;
             }
 
+            if (header.MessageType != FaceLinkMessageType.Pong) // 임시: Pong은 2초마다라 제외
+            {
+                Log($"받음: {header.MessageType}, payload {payloadSize}바이트"); // 임시
+            }
+
+            // 신호 메시지 처리
+            if (FaceLinkControlCodec.TryReadSignal(payload, in header))
+            {
+                switch (header.MessageType)
+                {
+                    case FaceLinkMessageType.Pong:
+                        _pongCount++; // 2초마다 오므로 로그 대신 개수만 셈
+                        break;
+                    case FaceLinkMessageType.Bye:
+                        Log("Bye 받음 → 의도적 종료라 재연결하지 않음. 연결을 닫아요.");
+                        _tcp?.Close(); // 내가 닫아야 Host의 읽기가 끝나며 정리됨
+                        break;
+                    default:
+                        Log($"예상하지 못한 신호: {header.MessageType}");
+                        break;
+                }
+                return;
+            }
+
             if (FaceLinkControlCodec.TryReadAccept(payload, in header, out var accept))
             {
                 Log($"승인됨 (세션 키 {accept.SessionKey}, UDP 포트 {accept.DataPort})");
                 StartSendingFrames(in accept);
+                PingLoop(_tcp).Forget(); // 승인 뒤부터 Ping
             }
             else if (FaceLinkControlCodec.TryReadReject(payload, in header, out var reject))
             {
@@ -228,6 +275,42 @@ namespace StudioNetworkSDK.Infrastructure
 
             _sender?.Dispose();
             _sender = null;
+        }
+
+        // ───────── Ping ───────── (추가)
+
+        /// <summary>승인 뒤 2초마다 Ping. 이 tcp가 닫히거나 다른 연결로 바뀌면 끝남</summary>
+        private async UniTaskVoid PingLoop(TcpClient tcp) // 추가
+        {
+            // 읽기 루프의 buffer와 따로 써야 함: 읽기가 await 중인 버퍼에 쓰면 받은 데이터가 덮임
+            // Ping 내용은 항상 같으니 한 번만 만들어 둠
+            var pingBuffer = new byte[FaceLinkControlCodec.LengthPrefixSize + FaceLinkPacketHeader.Size];
+            int length = FaceLinkControlCodec.WriteSignal(pingBuffer, FaceLinkMessageType.Ping);
+
+            while (true)
+            {
+                await UniTask.Delay(PingIntervalMS, ignoreTimeScale: true);
+                if (_tcp != tcp) return; // 끊겼거나 재접속됨
+
+                if (_pausePing) continue;
+
+                try
+                {
+                    tcp.GetStream().Write(pingBuffer, 0, length);
+                }
+                catch (IOException)
+                {
+                    return; // 연결 오류 → 정리는 읽기 루프의 finally가 함
+                }
+                catch (ObjectDisposedException)
+                {
+                    return; // 이미 닫힘
+                }
+                catch (InvalidOperationException)
+                {
+                    return; // 닫힌 TcpClient에 GetStream 호출
+                }
+            }
         }
 
         // ───────── 보조 ─────────

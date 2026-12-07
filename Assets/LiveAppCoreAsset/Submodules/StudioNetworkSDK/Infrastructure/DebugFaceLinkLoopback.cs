@@ -1,6 +1,7 @@
-﻿using StudioTrackingSDK.Domain;
-using StudioNetworkSDK.Domain;
+﻿using StudioNetworkSDK.Domain;
+using StudioTrackingSDK.Domain;
 using System;
+using System.Buffers.Binary;
 using UniRx;
 using UnityEngine;
 
@@ -119,6 +120,62 @@ namespace StudioNetworkSDK.Infrastructure
             Debug.Log($"ok={ok}, IP={string.Join(" / ", received.Hosts)}, 포트={received.ControlPort}, 코드={received.Code:D6}");
             Debug.Log($"다른 QR → {FaceLinkQRPayLoad.TryParse("https://example.com", out _)}");
             Debug.Log($"잘못된 IP → {FaceLinkQRPayLoad.TryParse("facelink://v1?h=abc&p=18830&c=004213", out _)}");
+        }
+
+        [ContextMenu("Test Signal Codec")]
+        private void TestSignalCodec()
+        {
+            var buffer = new byte[FaceLinkControlCodec.MaxMessageSize];
+            int prefix = FaceLinkControlCodec.LengthPrefixSize;
+
+            // 1. Bye, Ping, Pong: 쓰고 읽기 → 모두 성공해야 함
+            var signals = new[] { FaceLinkMessageType.Bye, FaceLinkMessageType.Ping, FaceLinkMessageType.Pong };
+            foreach (var type in signals)
+            {
+                int written = FaceLinkControlCodec.WriteSignal(buffer, type);
+
+                bool sizeOk = FaceLinkControlCodec.TryReadPayloadSize(buffer, out int payloadSize);
+                ReadOnlySpan<byte> payload = buffer.AsSpan(prefix, payloadSize);
+                bool headerOk = FaceLinkPacketHeader.TryRead(payload, out FaceLinkPacketHeader header);
+                bool signalOk = FaceLinkControlCodec.TryReadSignal(payload, in header);
+
+                Debug.Log($"[1] {type}: written={written}, size={sizeOk}, header={headerOk}, signal={signalOk}, readType={header.MessageType}");
+            }
+
+            // 2. 신호가 아닌 메시지(Accept)를 신호로 읽기 → 실패해야 함
+            {
+                FaceLinkControlCodec.WriteAccept(buffer, new FaceLinkAccept(1, FaceLinkPorts.DefaultDataPort));
+                FaceLinkControlCodec.TryReadPayloadSize(buffer, out int payloadSize);
+                ReadOnlySpan<byte> payload = buffer.AsSpan(prefix, payloadSize);
+                FaceLinkPacketHeader.TryRead(payload, out FaceLinkPacketHeader header);
+
+                Debug.Log($"[2] Accept as signal: {FaceLinkControlCodec.TryReadSignal(payload, in header)} (expected False)");
+            }
+
+            // 3. 본문이 붙은 Ping (구버전이 신버전 신호를 받은 상황) → 실패해야 함
+            {
+                FaceLinkControlCodec.WriteSignal(buffer, FaceLinkMessageType.Ping);
+                // 길이 칸을 헤더 + 1바이트로 조작하고 본문 1바이트 추가
+                BinaryPrimitives.WriteUInt16LittleEndian(buffer.AsSpan(0, prefix), (ushort)(FaceLinkPacketHeader.Size + 1));
+                buffer[prefix + FaceLinkPacketHeader.Size] = 0xFF;
+
+                FaceLinkControlCodec.TryReadPayloadSize(buffer, out int payloadSize);
+                ReadOnlySpan<byte> payload = buffer.AsSpan(prefix, payloadSize);
+                FaceLinkPacketHeader.TryRead(payload, out FaceLinkPacketHeader header);
+
+                Debug.Log($"[3] Ping with body: {FaceLinkControlCodec.TryReadSignal(payload, in header)} (expected False)");
+            }
+
+            // 4. 신호가 아닌 type으로 WriteSignal → 예외가 나야 함
+            try
+            {
+                FaceLinkControlCodec.WriteSignal(buffer, FaceLinkMessageType.Hello);
+                Debug.LogError("[4] Hello as signal: 예외가 안 남 (실패)");
+            }
+            catch (ArgumentException e)
+            {
+                Debug.Log($"[4] Hello as signal: ArgumentException 발생 (성공) - {e.Message}");
+            }
         }
     }
 }
