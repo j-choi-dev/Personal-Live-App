@@ -27,6 +27,7 @@ namespace LiveAppUI.Installer
         [SerializeField] private SystemMenuView _systemMenuView;
         [SerializeField] private PickableAreaView _playAreaView;
         [SerializeField] private PairingHostView _pairingHostView;
+        [SerializeField] private PairingClientView _pairingClientView;
 
         public override void InstallBindings()
         {
@@ -81,6 +82,9 @@ namespace LiveAppUI.Installer
             Container
                 .Bind<IPairingHostView>()
                 .FromInstance(_pairingHostView);
+            Container
+                .Bind<IPairingClientView>()
+                .FromInstance(_pairingClientView);
         }
 
         private void ModelBinding()
@@ -141,6 +145,11 @@ namespace LiveAppUI.Installer
             Container
                 .Bind<IPairingHostModel>()
                 .To<PairingHostModel>()
+                .AsSingle();
+
+            Container
+                .Bind<IPairingClientModel>()
+                .To<PairingClientModel>()
                 .AsSingle();
 
         }
