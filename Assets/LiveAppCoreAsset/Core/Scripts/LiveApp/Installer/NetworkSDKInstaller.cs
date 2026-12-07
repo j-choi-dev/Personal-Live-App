@@ -3,6 +3,7 @@ using StudioNetworkSDK.Domain;
 using StudioNetworkSDK.Infrastructure;
 using Zenject;
 using UnityEngine;
+using System;
 
 namespace LiveAppCore.Installer
 {
@@ -52,8 +53,33 @@ namespace LiveAppCore.Installer
                 .AsSingle();
 
             Container
-                .Bind<IFaceLinkHostContext>()
+                .Bind(typeof(IFaceLinkHostContext),
+                      typeof(IDisposable))
                 .To<FaceLinkHostContext>()
+                .AsSingle();
+
+            Container
+                .Bind(typeof(IFaceLinkClientReceiverDomain),
+                      typeof(IFaceLinkClientSenderDomain),
+                      typeof(IDisposable))
+                .To<TcpFaceLinkClient>()
+                .AsSingle();
+
+            Container
+                .Bind(typeof(IFaceFrameSenderDomain),
+                      typeof(IDisposable))
+                .To<UdpFaceFrameSender>()
+                .AsSingle();
+
+            Container
+                .Bind<IFaceLinkDeviceInfoDomain>()
+                .To<FaceLinkDeviceInfo>()
+                .AsSingle();
+
+            Container
+                .Bind(typeof(IFaceLinkClientContext),
+                      typeof(IDisposable))
+                .To<FaceLinkClientContext>()
                 .AsSingle();
         }
 
