@@ -53,12 +53,14 @@ namespace LiveAppUI.Presenter
                 })
                 .AddTo(this);
 
-            //플랫폼 별 Pairing BTN 클릭 시 활성화할 UI 분기처리
             _systemMenuView.OnClickPairing
                 .Subscribe(_ => 
                 {
-#if UNITY_EDITOR
-                    if(_useClientViewInEditor)
+                    bool useClientView = Application.isEditor
+                    ? _useClientViewInEditor
+                    : Application.platform == RuntimePlatform.IPhonePlayer;
+
+                    if(useClientView)
                     {
                         _pairingClientView.Show();
                     }
@@ -66,11 +68,6 @@ namespace LiveAppUI.Presenter
                     {
                         _pairingHostView.Show();
                     }
-#elif UNITY_IOS
-                    _pairingClientView.Show();
-#else
-                    _pairingHostView.Show();
-#endif
                 })
                 .AddTo(this);
         }
