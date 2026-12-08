@@ -1,6 +1,6 @@
 ﻿using StudioNetworkSDK.Domain;
 using Cysharp.Threading.Tasks;
-using System.Threading;
+using System.Threading.Tasks;
 using System;
 using System.IO;
 using System.Net;
@@ -8,8 +8,7 @@ using System.Net.Sockets;
 using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
-using Cysharp.Threading.Tasks.CompilerServices;
-using Unity.VisualScripting;
+
 
 
 namespace StudioNetworkSDK.Infrastructure
@@ -136,31 +135,46 @@ namespace StudioNetworkSDK.Infrastructure
 
         /// <summary>주소 하나를 제한 시간 안에 연결 시도</summary>
         /// <returns>연결 성공 시 true</returns>
+        /// <remarks>
+        /// iOS 환경에선 연결 도중 Close해도 ConnectAsync가 끝나지 않고 갇힘 (wi-fi 재연결 테스트에서 확인)
+        /// 그래서 Close로 끊기를 기다리지 않고 시도와 제한 시간 중 먼저 끝나는 쪽을 따르도록 변경
+        /// </remarks>
         private async UniTask<bool> TryConnect(TcpClient tcp, string host, int port)
         {
-            using (var timeout = new CancellationTokenSource(ConnectTimeoutMS)) //설정한 시간 뒤 스스로 취소되는 토큰
-            using (timeout.Token.Register(tcp.Close))                           //취소되면 닫아서 끝냄
+            Task connectTask = tcp.ConnectAsync(host, port);
+            Task finished = await Task.WhenAny(connectTask, Task.Delay(ConnectTimeoutMS));
+
+            if(finished != connectTask)
             {
-                try
-                {
-                    await tcp.ConnectAsync(host, port);
-                    return true;
-                }
-                catch(SocketException)
-                {
-                    return false; //거부되거나 도달 불가 시
-                }
-                catch(ObjectDisposedException)
-                {
-                    return false; //시간 초과나 disconnect로 닫힐 시
-                }
-                catch(Exception e)
-                {
-                    //연결 도중 닫으면 플랫폼에 따라 다른 예외가 날 수 있음
-                    Debug.LogWarning($"[TcpFaceLinkClient]{host} 연결 실패 : {e.GetType().Name} {e.Message}");
-                    return false;
-                }
+                tcp.Close();
+
+                //일부러 기다리지 않음 -> 끝나지 않는 시도에 다시 묶이지 않도록 하기 위함
+                //나중에 예외로 끝나도 처리 안 된 예외 경고가 뜨지 않도록 받아서 버림
+                _ = connectTask.ContinueWith(task => { _ = task.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
+                return false;
             }
+            
+            try
+            {
+                // 이미 끝난 시도. 실패했다면 여기서 예외로 나옴
+                await connectTask;
+                return true;
+            }
+            catch(SocketException)
+            {
+                return false; //거부되거나 도달 불가 시
+            }
+            catch(ObjectDisposedException)
+            {
+                return false; //시간 초과나 disconnect로 닫힐 시
+            }
+            catch(Exception e)
+            {
+                //연결 도중 닫으면 플랫폼에 따라 다른 예외가 날 수 있음
+                Debug.LogWarning($"[TcpFaceLinkClient]{host} 연결 실패 : {e.GetType().Name} {e.Message}");
+                return false;
+            }
+            
         }
 
         /// <summary>메시지를 반복해서 read</summary>
