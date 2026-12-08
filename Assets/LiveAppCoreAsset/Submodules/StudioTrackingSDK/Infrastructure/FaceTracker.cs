@@ -80,10 +80,15 @@ namespace StudioTrackingSDK.Infrastructure
 
             var euler = outputRotation.eulerAngles;
 
+            //unity의 축과 live2d의 축 정의가 다르니 맞춰줌
+            float yaw = Mathf.DeltaAngle(0.0f, euler.y);    //좌우
+            float pitch = Mathf.DeltaAngle(0.0f, euler.x);  //상하
+            float roll = Mathf.DeltaAngle(0.0f, euler.z);   //기울임
+
             EmitAngles(new Vector3(
-                Mathf.DeltaAngle(0.0f, euler.x) * 2.0f,
-                Mathf.DeltaAngle(0.0f, euler.y),
-                Mathf.DeltaAngle(0.0f, euler.z) * 2.0f) );
+                yaw,
+                -(pitch * 2.0f),
+                roll *  2.0f ));
         }
 
         /// <summary>보간 중일 때만 동작 </summary>
