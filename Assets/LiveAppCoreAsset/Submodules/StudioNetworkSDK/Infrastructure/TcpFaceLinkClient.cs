@@ -1,13 +1,15 @@
-﻿using Cysharp.Threading.Tasks;
-using StudioNetworkSDK.Domain;
+﻿using StudioNetworkSDK.Domain;
+using Cysharp.Threading.Tasks;
+using System.Threading;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Threading.Tasks;
+using System.Collections.Generic;
 using UniRx;
 using UnityEngine;
+using Cysharp.Threading.Tasks.CompilerServices;
+using Unity.VisualScripting;
 
 
 namespace StudioNetworkSDK.Infrastructure
@@ -133,52 +135,32 @@ namespace StudioNetworkSDK.Infrastructure
         }
 
         /// <summary>주소 하나를 제한 시간 안에 연결 시도</summary>
-        /// <remarks>
-        /// iOS에선 연결 도중 Close 해도 ConnectAsync가 끝나지 않을 수 있음
-        /// 그래서 Close로 끊기를 기다리지 않고 시도와 제한 시간 중 먼저 끝나는 쪽을 따르도록 수정
-        /// </remarks>
         /// <returns>연결 성공 시 true</returns>
         private async UniTask<bool> TryConnect(TcpClient tcp, string host, int port)
         {
-            float startTime = Time.realtimeSinceStartup; // 임시 테스트 중
-            Debug.Log($"[TcpFaceLinkClient]연결 시도 시작 : {host}"); //임시 테스트 중
-
-            Task connectTask = tcp.ConnectAsync(host, port);
-            Task finished = await Task.WhenAny(connectTask, Task.Delay(ConnectTimeoutMS));
-
-            if(finished != connectTask)
+            using (var timeout = new CancellationTokenSource(ConnectTimeoutMS)) //설정한 시간 뒤 스스로 취소되는 토큰
+            using (timeout.Token.Register(tcp.Close))                           //취소되면 닫아서 끝냄
             {
-                Debug.Log($"[TcpFaceLinkClient] 연결 시간 초과: {host} ({Time.realtimeSinceStartup - startTime:F1}초)"); // 임시 테스트용
-                tcp.Close();
-                //남겨진 시도가 나중에 예외로 끝나도 처리 안 된 예외warning이 뜨지 않도록 받아 둠
-                //_ = 일부러 기다리지 않음 -> 끝나지 않는 시도에 다시 묶이지 않도록 
-                _ = connectTask.ContinueWith(task => { _ = task.Exception; }, TaskContinuationOptions.OnlyOnFaulted);
-                return false;
+                try
+                {
+                    await tcp.ConnectAsync(host, port);
+                    return true;
+                }
+                catch(SocketException)
+                {
+                    return false; //거부되거나 도달 불가 시
+                }
+                catch(ObjectDisposedException)
+                {
+                    return false; //시간 초과나 disconnect로 닫힐 시
+                }
+                catch(Exception e)
+                {
+                    //연결 도중 닫으면 플랫폼에 따라 다른 예외가 날 수 있음
+                    Debug.LogWarning($"[TcpFaceLinkClient]{host} 연결 실패 : {e.GetType().Name} {e.Message}");
+                    return false;
+                }
             }
-            
-            try
-            {   
-                //이미 끝난 시도. 실패했다면 여기서 예외로 나옴
-                await connectTask;
-                Debug.Log($"[TcpFaceLinkClient] 연결 성공: {host} ({Time.realtimeSinceStartup - startTime:F1}초)"); // 임시 테스트용
-                return true;
-            }
-            catch(SocketException e)
-            {
-                Debug.Log($"[TcpFaceLinkClient] 연결 실패: {host} {e.SocketErrorCode} ({Time.realtimeSinceStartup - startTime:F1}초)"); // 임시 테스트용
-                return false; //거부되거나 도달 불가 시
-            }
-            catch(ObjectDisposedException)
-            {
-                return false; //Disconnect로 닫힐 시
-            }
-            catch(Exception e)
-            {
-                //연결 도중 닫으면 플랫폼에 따라 다른 예외가 날 수 있음
-                Debug.LogWarning($"[TcpFaceLinkClient]{host} 연결 실패 : {e.GetType().Name} {e.Message}");
-                return false;
-            }
-            
         }
 
         /// <summary>메시지를 반복해서 read</summary>
