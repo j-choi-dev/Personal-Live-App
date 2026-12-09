@@ -18,5 +18,7 @@ namespace StudioTrackingSDK.Domain
 
         /// <summary>Pause로 멈춘 경우 다시 실행</summary>
         void Resume();
+
+        //TODO 추후 카메라 미리 보기 기능 추가 시 여기서 @OH 26.12.09
     }
 }

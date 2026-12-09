@@ -640,6 +640,7 @@ MonoBehaviour:
   _bodyTracker: {fileID: 6867358909134192770}
   _ovrLipsync: {fileID: 946495281}
   _arkitFrameSource: {fileID: 6867358909134192771}
+  _trackingSession: {fileID: 6867358909134192772}
   _debugFrameSource: {fileID: 269698495}
   _udpFrameSource: {fileID: 452596814}
   _editorFrameSource: 2
@@ -749,6 +750,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 772678941}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1261640490 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6867358909185556362, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
+  m_PrefabInstance: {fileID: 6867358909134192765}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3859a92a05d4f5d418cb6ca605290e74, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1311872884
 GameObject:
   m_ObjectHideFlags: 0
@@ -786,6 +798,7 @@ MonoBehaviour:
   _deviceName: iPhoneB
   _deviceId: 
   _pauseFrames: 0
+  _pausePing: 0
 --- !u!114 &1311872886
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -805,6 +818,7 @@ MonoBehaviour:
   _deviceName: iPhoneA
   _deviceId: 
   _pauseFrames: 0
+  _pausePing: 0
 --- !u!4 &1311872887
 Transform:
   m_ObjectHideFlags: 0
@@ -1173,6 +1187,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6634514250334912596, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6867358909134192771}
+    - targetCorrespondingSourceObject: {fileID: 6634514250334912596, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6867358909134192772}
   m_SourcePrefab: {fileID: 100100000, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
 --- !u!1 &6867358909134192766 stripped
 GameObject:
@@ -1241,6 +1258,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StudioTrackingSDK.Infrastructure.ARKitFaceFrameSource
   _faceManager: {fileID: 6867358909134192769}
+--- !u!114 &6867358909134192772
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6867358909134192766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cfe2ac24ec529549aef32532a60d87c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StudioTrackingSDK.Infrastructure.ARTrackingSession
+  _session: {fileID: 1261640490}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
