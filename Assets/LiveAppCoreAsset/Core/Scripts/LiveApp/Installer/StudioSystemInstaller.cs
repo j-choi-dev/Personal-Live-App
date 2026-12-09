@@ -6,6 +6,7 @@ using StudioSystemSDK.Domain;
 using StudioSystemSDK.Infrastructure;
 using UnityEngine;
 using Zenject;
+using System;
 
 namespace LiveAppCore.Installer
 {
@@ -60,6 +61,11 @@ namespace LiveAppCore.Installer
             Container
                 .Bind<ICryptoKeySettingDomain>()
                 .FromInstance(_cryptoKeySetting)
+                .AsSingle();
+            Container
+                .Bind(typeof(IQRScannerDomain),
+                      typeof(IDisposable))
+                .To<CamQRScanner>()
                 .AsSingle();
         }
     }
