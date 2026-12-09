@@ -15,6 +15,7 @@ namespace StudioResourceSDK.Application
         [SerializeField] private BodyTracker _bodyTracker = null;
         [SerializeField] private OVRLipSyncVowelSource _ovrLipsync = null;
         [SerializeField] private ARKitFaceFrameSource _arkitFrameSource = null;
+        [SerializeField] private ARTrackingSession _trackingSession = null;
 
         //<test>임시 테스트용 삭제 예정 @OH 26.11.25
         [SerializeField] private DebugFaceFrameSource _debugFrameSource = null;
@@ -72,6 +73,9 @@ namespace StudioResourceSDK.Application
             Container
                 .Bind<DefaultPoseRules>()
                 .AsSingle();
+            Container
+                .Bind<ITrackingSessionDomain>()
+                .FromInstance(_trackingSession);
         }
 
 

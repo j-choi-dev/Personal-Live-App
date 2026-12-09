@@ -8,7 +8,7 @@ namespace StudioTrackingSDK.Infrastructure
     /// <see cref="ARSession"/>을 통해 얼굴을 추적하는 세션을 제어하는 클래스
     /// </summary>
     /// <remarks> ARSession을 해제해야 ARKit이 카메라 자원을 놓아서 다른 기능에서 사용 가능해짐</remarks>
-    public class ARTrackingSession : ITrackingSessionDomain
+    public class ARTrackingSession : MonoBehaviour,ITrackingSessionDomain
     {
         [SerializeField] private ARSession _session = null;
         private bool _isPaused = false;
@@ -33,8 +33,11 @@ namespace StudioTrackingSDK.Infrastructure
 
         public void Resume()
         {
-            //paused 상태
             if (_isPaused == false)
+            {
+                return;
+            }
+            if(_session == false)
             {
                 return;
             }

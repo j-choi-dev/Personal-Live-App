@@ -81,6 +81,12 @@ namespace LiveAppCore.Installer
                       typeof(IDisposable))
                 .To<FaceLinkClientContext>()
                 .AsSingle();
+
+            Container
+                .Bind(typeof(IFaceLinkQRScanContext),
+                      typeof(IDisposable))
+                .To<FaceLinkQRScanContext>()
+                .AsSingle();
         }
 
     }

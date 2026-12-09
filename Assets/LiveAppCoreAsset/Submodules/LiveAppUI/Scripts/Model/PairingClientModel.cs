@@ -1,6 +1,8 @@
-﻿using StudioNetworkSDK.Application;
+﻿using Cysharp.Threading.Tasks;
+using StudioNetworkSDK.Application;
 using StudioNetworkSDK.Domain;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using UniRx;
@@ -32,10 +34,36 @@ namespace LiveAppUI.Model
         public string LastHostAddress => PlayerPrefs.GetString(LastHostAddressKey, string.Empty);
 
 
+        //<QRScanFields>
 
-        public PairingClientModel(IFaceLinkClientContext context)
+        /// <summary>
+        /// 우리 앱 형식에 맞지 않은 QR스캔 시 팝업할 메시지
+        /// </summary>
+        private const string UnknownQRMessage = "Invalid QR code";
+        /// <summary>위 문구 유지시간</summary>
+        private TimeSpan _unknownQRMessageDuration = TimeSpan.FromSeconds(2);
+        private IFaceLinkQRScanContext _scanContext;
+        public Texture ScanCameraTex => _scanContext.CameraTex;
+        public int ScanCameraRotationAngle => _scanContext.CameraRotationAngle;
+        public bool IsScanCameraUpsideDown => _scanContext.IsCameraUpsideDown;
+
+        private ReactiveProperty<bool> _isScanning = new ReactiveProperty<bool>(false);
+        public IReadOnlyReactiveProperty<bool> IsScanning => _isScanning;
+
+        private Subject<(string Addres, string Code)> _onScannedInput 
+            = new Subject<(string Addres, string Code)>();
+        public  IObservable<(string Address, string Code)> OnScannedInput => _onScannedInput;
+
+        /// <summary>마지막으로 읽은 QR의 후보 주소</summary>
+        private IReadOnlyList<string> _scannedHosts;
+        /// <summary>마지막으로 읽은 QR의 후보 포트</summary>
+        private int _scannedPort;
+    
+
+        public PairingClientModel(IFaceLinkClientContext context, IFaceLinkQRScanContext scanContext)
         {
             _context = context;
+            _scanContext = scanContext;
 
             context.State
                 .CombineLatest(context.IsFaceDetected, ToStatus)
@@ -59,6 +87,22 @@ namespace LiveAppUI.Model
                 .Where(state => state == FaceLinkClientState.Connected)
                 .Subscribe(_ => SaveLastHostAddress(context.HostAddress.Value))
                 .AddTo(_disposables);
+
+            scanContext.IsScanning
+                .Subscribe(flag => _isScanning.Value = flag)
+                .AddTo(_disposables);
+
+            scanContext.OnPayloadScanned
+                .Subscribe(OnPayloadScanned)
+                .AddTo(_disposables);
+
+            //다른 QR이 스캔된 동안 안내메시지를 유지하고 마지막으로 읽은 2초가 지나면 지움
+            scanContext.OnUnknownQRScanned
+                .Do(_ => _messageText.Value = UnknownQRMessage)
+                .Throttle(_unknownQRMessageDuration, Scheduler.MainThreadIgnoreTimeScale)
+                .Where(_ => _messageText.Value == UnknownQRMessage) // 그 사이 다른 안내메시지로 바뀌면 스킵
+                .Subscribe(_ => _messageText.Value = string.Empty)
+                .AddTo(_disposables);
         }
 
         //------------------------------------------------------------------------------<implements>
@@ -79,12 +123,37 @@ namespace LiveAppUI.Model
             }
 
             _messageText.Value = string.Empty; //이전 메시지 초기화
+
+            //inputfield엔 첫 후보의 주소만 보임 
+            //Connect 버튼 누를 시 첫 후보의 ip와 동일하면 QR스캔으로 채워진 ip를 사용한 것으로 보고
+            //후보 전체를 시도하고 사용자가 임의로 고쳤으면 그 주소 하나만 시도
+            if (_scannedHosts != null 
+            && _scannedHosts.Count > 0 
+            && address == _scannedHosts[0])
+            {
+                return _context.Connect(_scannedHosts, _scannedPort, codeValue);
+            }
+
             return _context.Connect(new[] { address }, _controlPort, codeValue);
         }
 
         public void Disconnect()
         {
             _context.Disconnect();
+        }
+
+        public void StartScan()
+        {
+            _messageText.Value = string.Empty;
+            if(_scanContext.StartScan() == false)
+            {
+                _messageText.Value = "Can't open the camera";
+            }
+        }
+        
+        public void CancelScan()
+        {
+            _scanContext.CancelScan();
         }
 
         public void Dispose()
@@ -192,5 +261,18 @@ namespace LiveAppUI.Model
             PlayerPrefs.SetString(LastHostAddressKey, address);
             PlayerPrefs.Save();
         }
+
+        /// <summary>
+        /// 우리 앱 QR을 읽고 주소 후보를 기억하고 inputfield 채우기 요청
+        /// </summary>
+        private void OnPayloadScanned(FaceLinkQRPayLoad payload)
+        {
+            _scannedHosts = payload.Hosts;
+            _scannedPort = payload.ControlPort;
+
+            _messageText.Value = "QR Scanned. Press Connect";
+            _onScannedInput.OnNext((payload.Hosts[0], payload.Code.ToString("D6")));
+        }
+
     }
 }
