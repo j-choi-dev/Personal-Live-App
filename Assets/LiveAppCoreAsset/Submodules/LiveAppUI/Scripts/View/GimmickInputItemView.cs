@@ -7,8 +7,8 @@ namespace LiveAppUI.View
 {
     public class GimmickInputItemView : MonoBehaviour
     {
-        [SerializeField] private TMP_Text _displayName = null;
-        [SerializeField] private TMP_InputField _inputField = null;
+        [SerializeField] protected TMP_Text _displayName = null;
+        [SerializeField] protected TMP_InputField _inputField = null;
 
         public IObservable<string> OnEndEdit => _inputField.onEndEdit.AsObservable();
 
