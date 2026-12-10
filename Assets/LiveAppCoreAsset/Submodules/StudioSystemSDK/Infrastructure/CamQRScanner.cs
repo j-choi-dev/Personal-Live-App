@@ -37,6 +37,8 @@ namespace StudioSystemSDK.Infrastructure
         /// 시작, 정지마다 ++ -> 옛 디코딩 과정과 구분하기 위한 용도
         /// </summary>
         private int _generation;
+        /// <summary>후면 카메라 이름</summary>
+        private string _backCameraName;
 
         private Subject<string> _onScanned = new Subject<string>();
         public IObservable<string> OnScanned => _onScanned;
@@ -47,6 +49,15 @@ namespace StudioSystemSDK.Infrastructure
 
         public int CameraRotationAngle => _camera != null ? _camera.videoRotationAngle : 0;
 
+
+        ///<remarks>
+        /// 카메라 목록 조회는 ARKit이 카메라를 쓰는 중에 하면 처리 시간이 길어짐 (리팩 전 약 9초 정도 소요)
+        /// 얼굴 추적 세션이 카메라를 잡기 전, 앱 시작 시 미리 조회하는 방식으로 변경 (리팩 후 약 0.2초 소요) @OH 26.12.10
+        /// </remarks>
+        public CamQRScanner()
+        {
+            _backCameraName = FindBackCamera();
+        }
 
         //---------------------------------------------------------------------------------<implements>
         public bool StartScan()
@@ -60,20 +71,22 @@ namespace StudioSystemSDK.Infrastructure
                 Debug.LogWarning("[CamQRScanner] 카메라 권한이 없습니다.");
                 return false;
             }
-
-            string deviceName =  FindBackCamera();
-            if(deviceName == null)
+            //생성 시 찾아 둔 이름 사용하고 그때 못 찾았을 경우를 대비
+            if (_backCameraName == null)
+            {
+                _backCameraName = FindBackCamera();
+            }
+            if (_backCameraName == null)
             {
                 Debug.LogWarning("[CamQRScanner] 사용할 카메라가 없습니다.");
                 return false;
             }
 
-            _camera = new WebCamTexture(deviceName, RequestedWidth, RequestedHeight);
+            _camera = new WebCamTexture(_backCameraName, RequestedWidth, RequestedHeight);
             _camera.Play();
 
             _generation++;
             ScanLoop(_camera, _generation).Forget();
-
             return true;
         }
 
