@@ -124,7 +124,6 @@ namespace StudioTrackingSDK.Infrastructure
         /// <summary>
         /// ARKit BlendShapes을 <see cref="FaceBlendShape"/>순서의 52칸 배열로 읽음
         /// </summary>
-        /// <param name="trackableId"></param>
         /// <returns>frame마다 새 배열(<see cref="FaceTrackingFrame"/>이 소유). read 실패 시 전부 0</returns>
         private float[] ReadBlendShapes(TrackableId trackableId)
         {
