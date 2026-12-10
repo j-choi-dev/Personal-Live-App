@@ -14,24 +14,19 @@ namespace StudioResourceSDK.Application
         [SerializeField] private EyeTracker _eyeTracker = null;
         [SerializeField] private BodyTracker _bodyTracker = null;
         [SerializeField] private OVRLipSyncVowelSource _ovrLipsync = null;
-        [SerializeField] private ARKitFaceFrameSource _arkitFrameSource = null;
         [SerializeField] private ARTrackingSession _trackingSession = null;
 
-        //<test>임시 테스트용 삭제 예정 @OH 26.11.25
-        [SerializeField] private DebugFaceFrameSource _debugFrameSource = null;
+
+        [Header("FaceFrameSource")]
+        [Tooltip("iOS Build에서 사용")]
+        [SerializeField] private ARKitFaceFrameSource _arkitFrameSource = null;
+        [Tooltip("PC(Win) Build와 Editor에서 사용(iPhone이 보낸 frame 수신)")]
         [SerializeField] private UdpFaceFrameSource _udpFrameSource = null;
-        [SerializeField] private EditorFrameSource _editorFrameSource = EditorFrameSource.ARKit;
-        private enum EditorFrameSource
-        {
-            ARKit,
-            Debug,
-            Udp,
-        }
-        // </test>
+
 
         public override void InstallBindings()
         {
-            //iOS 빌드 테스트용  삭제 or 더 적절한 곳에 옮길 예정 @OH 26.12.02
+            //iOS 기본 fps는 30이므로 ARKit fps인 60에 맞춤
 #if UNITY_IOS && !UNITY_EDITOR
             UnityEngine.Application.targetFrameRate = 60;
 #endif
@@ -52,11 +47,9 @@ namespace StudioResourceSDK.Application
                 .To<LipSyncContext>()
                 .AsSingle();
 
-            //<test> @OH 테스트용 추후 삭제 예정
             Container
                 .Bind<IFaceFrameSourceDomain>()
                 .FromInstance(SelectFrameSource());
-            //</test>
 
             Container
                 .Bind<IFaceTrackingDomain>()
@@ -78,30 +71,27 @@ namespace StudioResourceSDK.Application
                 .FromInstance(_trackingSession);
         }
 
-
-        //<test> @OH 테스트용 이후 삭제 예정
+        /// <summary>
+        /// 플랫폼 별 FaceFrameSource 선택
+        /// </summary>
+        /// <remarks>ARKit은 iOS빌드에서만 사용</remarks>
         private IFaceFrameSourceDomain SelectFrameSource()
         {
-#if UNITY_EDITOR
-            MonoBehaviour source = _editorFrameSource switch
-            {
-                EditorFrameSource.Debug => _debugFrameSource,
-                EditorFrameSource.Udp => _udpFrameSource,
-                _ => _arkitFrameSource,
-            };
-#elif UNITY_STANDALONE
-    MonoBehaviour source = _udpFrameSource;
+#if UNITY_IOS && !UNITY_EDITOR
+            MonoBehaviour source = _arkitFrameSource;  
 #else
-    MonoBehaviour source = _arkitFrameSource;
+            MonoBehaviour source = _udpFrameSource; //PC 빌드, Editor
 #endif
-            if (source == null)
+
+            if(source == null)
             {
-                Debug.LogError("[StudioTrackingSDKInstaller] 선택된 얼굴 원본 소스가 Inspector에서 비어 있어요.");
+                Debug.LogError("[StudioTrackingInstaller]선택된 FaceFrameSource가 Inspector에 연결되지 않았습니다.");
                 return null;
             }
 
             return (IFaceFrameSourceDomain)source;
         }
-        //</test>
+
+
     }
 }
