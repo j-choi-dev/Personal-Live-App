@@ -76,17 +76,18 @@ namespace StudioNetworkSDK.Application
         }
         //-----------------------------------------------<implements>
 
-        /// <summary>text가 우리 앱의 QR 형식이면 스캔하고 아니면 계속 스캔</summary>
+        /// <summary>QR을 읽으면 종류와 상관없이 스캔을 끝내고 결과를 알림</summary>
         private void OnScanned(string text)
         {
+            StopAndResume();
+
             if(FaceLinkQRPayLoad.TryParse(text, out FaceLinkQRPayLoad payload) == false)
             {
                 _onUnknownQRScanned.OnNext(Unit.Default);
                 return;
             }
 
-            StopAndResume();
-            _onPayloadScanned.OnNext(payload); //정리 끝낸 후 마지막에 발행
+            _onPayloadScanned.OnNext(payload); 
         }
 
         /// <summary>
