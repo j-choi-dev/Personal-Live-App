@@ -187,7 +187,7 @@ namespace LiveAppUI.Model
             switch (reason)
             {
                 case FaceLinkClientStopReason.Unreachable:
-                    return "Can't reach the PC. Check the Wi-Fi and that pairing is started on the PC";
+                    return ToUnreachableMessage();
 
                 case FaceLinkClientStopReason.Rejected:
                     return ToRejectMessage(_context.RejectReason);
@@ -223,6 +223,25 @@ namespace LiveAppUI.Model
                 default: //InvalidMessage 등
                     return "Connection error. Try again";
             }
+        }
+
+        /// <summary>
+        /// PC에 연결이 닿지 못 했을 경우 더 세부적인 원인 안내문구
+        /// </summary>
+        private string ToUnreachableMessage()
+        {
+            switch (UnityEngine.Application.internetReachability) //지금 기기가 쓰는 네트워크 종류
+            {
+                case NetworkReachability.ReachableViaCarrierDataNetwork: //셀룰러 데이터 사용 중인 경우
+                    return "You're on celluar data. Connect to the same Wi-Fi as the PC";
+
+                case NetworkReachability.NotReachable:                  //wi-fi, 셀룰러 전부 끈 경우
+                    return "No network connection";
+
+                default:        //pc와 다른 wi-fi 연결 중이거나 그 외의 경우
+                    return "Can't reach the PC. Check the Wi-Fi and that pairing is started on the PC";
+            }
+
         }
 
         /// <summary>IPv4 주소 형식인지 체크</summary>
