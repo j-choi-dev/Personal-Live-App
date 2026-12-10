@@ -37,11 +37,9 @@ namespace LiveAppUI.Model
         //<QRScanFields>
 
         /// <summary>
-        /// 우리 앱 형식에 맞지 않은 QR스캔 시 팝업할 메시지
+        /// 우리 앱 형식에 맞지 않은 QR스캔 시 메시지
         /// </summary>
-        private const string UnknownQRMessage = "Invalid QR code";
-        /// <summary>위 문구 유지시간</summary>
-        private TimeSpan _unknownQRMessageDuration = TimeSpan.FromSeconds(2);
+        private const string UnknownQRMessage = "Invalid QR code. Try Again";
         private IFaceLinkQRScanContext _scanContext;
         public Texture ScanCameraTex => _scanContext.CameraTex;
         public int ScanCameraRotationAngle => _scanContext.CameraRotationAngle;
@@ -96,13 +94,11 @@ namespace LiveAppUI.Model
                 .Subscribe(OnPayloadScanned)
                 .AddTo(_disposables);
 
-            //다른 QR이 스캔된 동안 안내메시지를 유지하고 마지막으로 읽은 2초가 지나면 지움
             scanContext.OnUnknownQRScanned
-                .Do(_ => _messageText.Value = UnknownQRMessage)
-                .Throttle(_unknownQRMessageDuration, Scheduler.MainThreadIgnoreTimeScale)
-                .Where(_ => _messageText.Value == UnknownQRMessage) // 그 사이 다른 안내메시지로 바뀌면 스킵
-                .Subscribe(_ => _messageText.Value = string.Empty)
+                .Subscribe(_ => _messageText.Value = UnknownQRMessage)
                 .AddTo(_disposables);
+
+            //TODO 추후 Client측 사용자편의 기능 추가 시 여기서 바인딩 ex)밝기 조절, 카메라 미리 보기 토글 등 @OH 26.12.09
         }
 
         //------------------------------------------------------------------------------<implements>
@@ -273,6 +269,5 @@ namespace LiveAppUI.Model
             _messageText.Value = "QR Scanned. Press Connect";
             _onScannedInput.OnNext((payload.Hosts[0], payload.Code.ToString("D6")));
         }
-
     }
 }
