@@ -9,7 +9,8 @@ namespace LiveAppCore.Installer
 {
     public class NetworkSDKInstaller : MonoInstaller
     {
-        //테스트용 임시 필드 @OH 26.11.27
+        //FaceLink PC Host용 씬 오브젝트
+        //LiveAppCore Scene의 FaceLink 오브젝트에 부착
         [Header("FaceLink")]
         [SerializeField] private TcpFaceLinkHost _faceLinkHost = null;
         [SerializeField] private UdpFaceFrameSource _faceFrameSource = null;

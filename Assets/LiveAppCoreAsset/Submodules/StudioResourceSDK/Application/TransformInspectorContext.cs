@@ -225,10 +225,8 @@ namespace StudioResourceSDK.Application
                         float baseValue = tBase.Get(prop, axis);
                         float raw = GetRaw(data, prop, axis);
                         float offset = Mathf.DeltaAngle(baseValue, raw);
-                        UnityEngine.Debug.Log($"[RotDebug] base={baseValue}, raw={raw}, offset={offset}");
                         return offset;
                     }
-                    //return Mathf.DeltaAngle(tBase.Get(prop, axis), GetRaw(data, prop, axis)); // localEulerAngles는 0~360으로 돌아오므로 각도 -180, 180으로 계산
 
                 case TransformProperty.Scale:
                     {

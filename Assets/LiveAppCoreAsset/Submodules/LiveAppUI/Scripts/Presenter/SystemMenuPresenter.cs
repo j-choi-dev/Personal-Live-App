@@ -9,11 +9,11 @@ namespace LiveAppUI.Presenter
 {
     public class SystemMenuPresenter : MonoBehaviour
     {
-        private ISystemMenuView _systemMenuView;
-        /// <summary>
-        /// 에디터에서 Pairing 버튼으로 Client측 UI를 열지에 대한 flag (테스트용 추후 삭제 예정) @OH 26.12.07
-        /// </summary>
+        [Header("Editor Only")]
+        [Tooltip("Set PairingBTN UI : true = ClientView, false = HostView")]
         [SerializeField] private bool _useClientViewInEditor = false; 
+        
+        private ISystemMenuView _systemMenuView;
         private IPairingHostView _pairingHostView;
         private IPairingClientView _pairingClientView;
         private IARKitFacialTrackingModel _facialTrackingModel;
