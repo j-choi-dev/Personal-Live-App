@@ -2,9 +2,7 @@
 using StudioTrackingSDK.Domain;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UniRx;
-using UnityEngine.Rendering;
 
 namespace StudioNetworkSDK.Application
 {
@@ -118,8 +116,14 @@ namespace StudioNetworkSDK.Application
 
         public void Dispose()
         {
-            Disconnect();
             _disposables.Dispose();
+
+            //종료 중 UI로 보내는 알림 이벤트 발생x 연결 자원만 해제
+            if(_state.Value != FaceLinkClientState.Idle)
+            {
+                _clientSender.Disconnect();
+                _frameSender.Close();
+            }
         }
 
         /// <summary>
