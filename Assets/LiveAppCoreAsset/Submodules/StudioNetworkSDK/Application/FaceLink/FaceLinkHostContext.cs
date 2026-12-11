@@ -107,14 +107,9 @@ namespace StudioNetworkSDK.Application
             {
                 return;
             }
-            if(IsConnected)
-            {
-                //의도적인 종료 알림 -> 해당 client 재연결 안 함
-                _hostSender.SendBye(_activeConnectionId); 
-            }
 
-            _hostReceiver.StopListening(); // 이후 control 이벤트 없음
-            _frameReceiver.StopReceiving();   // 세션도 함께 비워짐
+
+            CloseNetwork();
             ClearActiveConnection();
             _hostAddresses.Value = Array.Empty<string>();
             _state.Value = FaceLinkHostState.Idle;
@@ -139,7 +134,12 @@ namespace StudioNetworkSDK.Application
 
         public void Dispose()
         {
-            StopHosting();
+            //종료 중에는 UI로 가는 알림이벤트 없이 네트워크 자원만 닫음
+            //씬 종료 시 View가 먼저 파괴되면 nullexeption 발생할 수도 있기 때문 @OH 26.12.11
+            if(_state.Value != FaceLinkHostState.Idle)
+            {
+                CloseNetwork();
+            }
             _disposables.Dispose();
         }
         //-------------------------------------------------------</implements>
@@ -277,6 +277,22 @@ namespace StudioNetworkSDK.Application
             _deviceName.Value = string.Empty;
             _isReceivingFrames.Value = false;
             _isFaceDetected.Value = false;
+        }
+
+        /// <summary>
+        /// 연결된 client에 종료를 알리고 control(tcp),frame(udp)수신 멈춤
+        /// </summary>
+        /// <remarks>상태 값은 바꾸지 않음 -> 알림x</remarks>
+        private void CloseNetwork()
+        {
+            if(IsConnected)
+            {
+                //의도적인 종료 알림 -> 그래야 해당 client가 자동 재연결 안 함
+                _hostSender.SendBye(_activeConnectionId);
+            }
+
+            _hostReceiver.StopListening(); //control(tcp) stop ->이벤트 발행x
+            _frameReceiver.StopReceiving();//frame(udp) stop 
         }
 
     }
