@@ -71,8 +71,14 @@ namespace StudioNetworkSDK.Application
 
         public void Dispose()
         {
-            CancelScan();
             _disposables.Dispose();
+
+            // 종료 중에는 카메라만 반남하고 AR 세션 재개나 상태 변경에 대한 알림 이벤트는 발행x
+            if(_isScanning.Value)
+            {
+                _scanner.StopScan();
+            }
+            
         }
         //-----------------------------------------------<implements>
 
