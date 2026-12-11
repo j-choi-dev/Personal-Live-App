@@ -16,7 +16,6 @@ namespace LiveAppUI.Presenter
     {
         private IResourceMenuView _resourceMenuView;
         private IResourceListView _resourceListView;
-        private INoticeModalView _noticeModalView;
         private IResourceRemoveView _resourceRemoveView;
         private IResourceListModel _resourceListModel;
         private ITransformInspectorModel _transformInspectorModel;
@@ -24,7 +23,6 @@ namespace LiveAppUI.Presenter
         private ResourceType _currentRemoveFilter = ResourceType.None;
         private ServerType _currentResourceServerType;
 
-        private List<string> _resources = new List<string>();
         private readonly Dictionary<string, (ResourceType type, string id)> _removeCellMap
             = new Dictionary<string, (ResourceType type, string id)>();
 
@@ -33,13 +31,11 @@ namespace LiveAppUI.Presenter
             IResourceMenuView resourceMenuView,
             IResourceListView resourceListView,
             IResourceRemoveView resourceRemoveView,
-            INoticeModalView noticeModalView,
             IResourceListModel resourceListModel,
             ITransformInspectorModel transformInspectorModel)
         {
             _resourceMenuView = resourceMenuView;
             _resourceListView = resourceListView;
-            _noticeModalView = noticeModalView;
             _resourceRemoveView = resourceRemoveView;
             _resourceListModel = resourceListModel;
             _transformInspectorModel = transformInspectorModel;
@@ -47,8 +43,13 @@ namespace LiveAppUI.Presenter
 
         private void Awake()
         {
+#if UNITY_STANDALONE
+            _resourceListView.SetActive( false );
+            _resourceRemoveView.SetActive(true);
+#else
             _resourceListView.SetActive( false );
             _resourceRemoveView.SetActive(false);
+#endif
             SubscribeView();
             SubscribeModel();
         }
@@ -129,10 +130,6 @@ namespace LiveAppUI.Presenter
 
             _resourceRemoveView.OnClickRemove
                 .Subscribe(_ => RemoveSelectedResources())
-                .AddTo(this);
-
-            _resourceRemoveView.OnClickClose
-                .Subscribe(_ => CloseResourceRemoveView())
                 .AddTo(this);
 
             _resourceRemoveView.OnSelectedItemChanged
@@ -230,11 +227,8 @@ namespace LiveAppUI.Presenter
             if (isSameFilter &&
                 _resourceRemoveView.IsActive)
             {
-                CloseResourceRemoveView();
                 return;
             }
-
-
             _resourceRemoveView.SetActive(true);
             _resourceRemoveView.SetFilterItem(GetResourceIndex(resourceType));
             _resourceListModel.FilterRemoveResource(resourceType);
@@ -266,11 +260,6 @@ namespace LiveAppUI.Presenter
             _resourceListView.SetActive( false );
         }
 
-        private void CloseResourceRemoveView()
-        {
-            _resourceRemoveView.SetActive(false);
-        }
-
         private void RefreshRemoveList(IReadOnlyList<(ResourceType type, string id, string displayName)> items)
         {
             if(_resourceRemoveView.IsActive == false)
@@ -287,7 +276,6 @@ namespace LiveAppUI.Presenter
                 _resourceRemoveView.AddListItem(cellId, items[i].displayName);
                 _removeCellMap[cellId] = (items[i].type, items[i].id);
             }
-
         }
 
         private void RemoveSelectedResources()

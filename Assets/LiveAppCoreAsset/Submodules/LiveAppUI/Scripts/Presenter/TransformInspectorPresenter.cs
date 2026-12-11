@@ -34,7 +34,7 @@ namespace LiveAppUI.Presenter
         {
             
             _view.OnValueChanged
-                .Subscribe(data => _model.SetValue(data.prop, data.axis, data.value))
+                .Subscribe(data => _model.SetValue(data.property, data.axis, data.value))
                 .AddTo(this);
         }
 

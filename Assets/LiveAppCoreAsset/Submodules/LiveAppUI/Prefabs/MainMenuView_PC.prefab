@@ -20796,7 +20796,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3666964421500211362, guid: 4c88ba4b4cda0f24eaaaab6ce9a75431, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00092432415
+      value: 0.0009178096
       objectReference: {fileID: 0}
     - target: {fileID: 4254039309142393414, guid: 4c88ba4b4cda0f24eaaaab6ce9a75431, type: 3}
       propertyPath: m_SizeDelta.x
@@ -22439,7 +22439,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6001617012728296596, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00093296636
+      value: 0.0009190841
       objectReference: {fileID: 0}
     - target: {fileID: 6076467107186056843, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchorMax.x
@@ -22897,7 +22897,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8503803586158559812, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00092432415
+      value: 0.0009178096
       objectReference: {fileID: 0}
     - target: {fileID: 8662164435573498945, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_Pivot.y
@@ -22923,7 +22923,8 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 4416473605115950607, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
     m_RemovedGameObjects:
     - {fileID: 7632125211294260422, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
     - {fileID: 6392837921977374624, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}

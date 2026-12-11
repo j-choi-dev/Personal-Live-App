@@ -9651,7 +9651,6 @@ GameObject:
   - component: {fileID: 2221099931604596339}
   - component: {fileID: 8774265569543645194}
   - component: {fileID: 6940844988475343781}
-  - component: {fileID: 4416473605115950607}
   - component: {fileID: 603748650944690977}
   m_Layer: 5
   m_Name: InspectorView_PC
@@ -9720,24 +9719,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &4416473605115950607
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8434742191953807261}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643bfdec552567b448ee75d2e06bedb8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiveApp.UI.ResourceInpectorView
-  _title: {fileID: 0}
-  _closeButton: {fileID: 5910062719076205882}
-  _removeButton: {fileID: 4609641274314934944}
-  _filters: {fileID: 6853521019440961765}
-  _listView: {fileID: 2892832143926909076}
-  _transformView: {fileID: 5385434374209016326}
 --- !u!114 &603748650944690977
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9750,6 +9731,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c47dbb407e25594c8d519bf1dd4a9c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.ResourceInspectorView
+  _cancleButton: {fileID: 0}
+  _closeButton: {fileID: 5910062719076205882}
+  _server: {fileID: 1984243017809821481}
+  _filter: {fileID: 6853521019440961765}
+  _showMode: {fileID: 958654863354811240}
+  _listView: {fileID: 5308462815976835303}
+  _removeButton: {fileID: 4609641274314934944}
 --- !u!1 &8544308130557454316
 GameObject:
   m_ObjectHideFlags: 0
@@ -10644,17 +10632,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 275093051735989184, guid: b95f33a0ad3365d4984369750f20b975, type: 3}
   m_PrefabInstance: {fileID: 790330829068648710}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2892832143926909076 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2509268266857601426, guid: b95f33a0ad3365d4984369750f20b975, type: 3}
-  m_PrefabInstance: {fileID: 790330829068648710}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9e4e9c411da25c749a31460872132c99, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiveApp.UI.ListViewWithOneList
 --- !u!1 &4633651990166788268 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5384572723290773930, guid: b95f33a0ad3365d4984369750f20b975, type: 3}
@@ -11394,6 +11371,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 2534317212549039882, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2541689463398259137, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_Name
       value: ResourceListView - Template
@@ -11416,7 +11397,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2830699654125909570, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 75
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2830699654125909570, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -11500,7 +11481,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6001617012728296596, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00061077933
+      value: 0.001002596
       objectReference: {fileID: 0}
     - target: {fileID: 6076467107186056843, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchorMax.x
@@ -11521,6 +11502,10 @@ PrefabInstance:
     - target: {fileID: 6226069602437270446, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_fontSizeBase
       value: 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 6492287310640568493, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
+      propertyPath: m_Name
+      value: Remove
       objectReference: {fileID: 0}
     - target: {fileID: 6811717956113607203, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchorMax.x
@@ -11668,7 +11653,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9028077450721356845, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_Size
-      value: 1
+      value: 0.9999968
       objectReference: {fileID: 0}
     - target: {fileID: 9028077450721356845, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_Value
@@ -11696,6 +11681,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7131847211298802527, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
   m_PrefabInstance: {fileID: 2686839930624210640}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5308462815976835303 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7846080204569820727, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
+  m_PrefabInstance: {fileID: 2686839930624210640}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ab86c0f0346e4116ad17542f7353ed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveApp.UI.ListView
 --- !u!1001 &3281116020442870752
 PrefabInstance:
   m_ObjectHideFlags: 0
