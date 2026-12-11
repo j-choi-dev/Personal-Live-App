@@ -134,13 +134,15 @@ namespace StudioNetworkSDK.Application
 
         public void Dispose()
         {
+            _disposables.Dispose();
+
             //종료 중에는 UI로 가는 알림이벤트 없이 네트워크 자원만 닫음
             //씬 종료 시 View가 먼저 파괴되면 nullexeption 발생할 수도 있기 때문 @OH 26.12.11
             if(_state.Value != FaceLinkHostState.Idle)
             {
                 CloseNetwork();
             }
-            _disposables.Dispose();
+
         }
         //-------------------------------------------------------</implements>
 
