@@ -1,8 +1,11 @@
-﻿using StudioNetworkSDK.Application;
+﻿using LiveAppUI.View;
+using StudioNetworkSDK.Application;
 using StudioNetworkSDK.Domain;
+using System.IO;
 using UniRx;
 using UnityEngine;
 using Zenject;
+using ZXing;
 
 namespace LiveApp
 {
@@ -43,6 +46,10 @@ namespace LiveApp
 
             _context.IsFaceDetected
                 .Subscribe(detected => Log(detected ? "얼굴 감지" : "얼굴 없음"))
+                .AddTo(this);
+
+            _context.HostAddresses
+                .Subscribe(list => Log(list.Count == 0 ? "주소 없음" : $"주소: {string.Join(", ", list)}"))
                 .AddTo(this);
         }
 
@@ -100,6 +107,28 @@ namespace LiveApp
         private static void Log(string message)
         {
             Debug.Log($"[FaceLinkHost] {message}");
+        }
+
+        // using 추가: System.IO, LiveAppUI.View, StudioNetworkSDK.Domain
+        [ContextMenu("QR PNG로 저장")]
+        private void SaveQrPng()
+        {
+            if (IsReady() == false) return;
+
+            var payload = new FaceLinkQRPayLoad(_context.HostAddresses.Value, _controlPort, _context.PairingCode.Value);
+            string text = payload.ToText();
+
+            using (var generator = new QRTextureGenerator())
+            {
+                byte[] png = generator.Draw(text).EncodeToPNG();
+                string path = Path.Combine(Application.persistentDataPath, "facelink_qr.png");
+                File.WriteAllBytes(path, png);
+                Log($"QR 저장: {path}\n내용: {text}");
+                Texture2D texture = generator.Draw(text);
+                var reader = new BarcodeReader();
+                Result result = reader.Decode(texture.GetPixels32(), texture.width, texture.height);
+                Log($"다시 읽은 내용: {result?.Text ?? "읽기 실패"}");
+            }
         }
     }
 }

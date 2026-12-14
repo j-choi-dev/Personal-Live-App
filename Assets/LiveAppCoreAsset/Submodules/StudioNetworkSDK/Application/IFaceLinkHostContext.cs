@@ -1,4 +1,5 @@
 ﻿using UniRx;
+using System.Collections.Generic;
 
 namespace StudioNetworkSDK.Application
 {
@@ -27,6 +28,8 @@ namespace StudioNetworkSDK.Application
         IReadOnlyReactiveProperty<bool> IsReceivingFrames { get; }
         /// <summary>마지막으로 받은 frame에서 얼굴이 감지되었는지에 대한 flag</summary>
         IReadOnlyReactiveProperty<bool> IsFaceDetected { get; }
+        /// <summary> 해당 pc의 LAN 주소 후보. 대기 시작 때 갱신하고 꺼져 있으면 빈 목록 </summary>
+        IReadOnlyReactiveProperty<IReadOnlyList<string>> HostAddresses { get; }
 
         /// <summary>
         /// 접속 대기 시작. 연결 코드 새로 생성
