@@ -30,6 +30,5 @@ namespace StudioTrackingSDK.Application
         void SetIsActive( bool isValue );
         void SetCharacterID( string id );
         void ResetTracking();
-
     }
 }

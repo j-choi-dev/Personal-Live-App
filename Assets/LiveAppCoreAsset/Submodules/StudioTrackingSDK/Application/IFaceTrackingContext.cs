@@ -17,20 +17,18 @@ namespace StudioTrackingSDK.Application
         /// Face Angle Z
         /// </summary>
         IObservable<float> OnFaceAngleZ { get; }
-        
+
         string CurrentSelectedCharacter { get; }
 
         /// <summary>
         /// Active 상태
         /// </summary>
         bool IsActive { get; }
-
         /// <summary>
         /// Active 여부
         /// </summary>
         void SetIsActive( bool isValue );
         void SetCharacterID( string id );
         void ResetTracking();
-
     }
 }

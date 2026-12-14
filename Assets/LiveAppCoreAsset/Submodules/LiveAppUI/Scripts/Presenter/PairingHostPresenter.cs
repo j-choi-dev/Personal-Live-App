@@ -35,11 +35,11 @@ namespace LiveAppUI.Presenter
         private void SubscribeView()
         {
             _view.OnClickStart
-                .Subscribe(_ => _model.Start())
+                .Subscribe(_ => _model.TryStartHosting())
                 .AddTo(this);
 
             _view.OnClickStop
-                .Subscribe(_ => _model.Stop())
+                .Subscribe(_ => _model.StopHosting())
                 .AddTo(this);
 
             _view.OnClickDisconnect
