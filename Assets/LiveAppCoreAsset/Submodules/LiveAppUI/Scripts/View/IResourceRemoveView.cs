@@ -60,8 +60,5 @@ namespace LiveApp.UI.Presenter
         /// list 초기화
         /// </summary>
         void ClearList();
-
-
-
     }
 }

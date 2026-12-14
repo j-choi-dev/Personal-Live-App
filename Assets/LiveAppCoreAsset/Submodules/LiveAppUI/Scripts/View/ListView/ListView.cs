@@ -20,11 +20,14 @@ namespace LiveApp.UI
         public IReactiveCollection<ICellView> OnCellChanged => _onCellChanged;
 
         public IReadOnlyList<ICellView> Cells => _cells;
-        public IObservable<int> OnSelectedIndex => throw new NotImplementedException();
+        private Subject<int> _onSelectedIndex = new Subject<int>();
+        public IObservable<int> OnSelectedIndex => _onSelectedIndex;
 
-        public IObservable<string> OnSelectedId => throw new NotImplementedException();
+        private Subject<string> _onSelectedId = new Subject<string>();
+        public IObservable<string> OnSelectedId => _onSelectedId;
 
-        public IObservable<string> OnSelectedDisplayName => throw new NotImplementedException();
+        private Subject<string> _onSelectedDisplayName = new Subject<string>();
+        public IObservable<string> OnSelectedDisplayName => _onSelectedDisplayName;
 
         public IReadOnlyList<string> CurrentSelectedItemList => _cells.Where(arg => arg.IsSelected).Select(arg => arg.ID).ToList();
 
@@ -94,6 +97,7 @@ namespace LiveApp.UI
                 {
                     continue;
                 }
+                cell.Object.SetActive( false );
                 Destroy( cell.Object );
                 _cells.RemoveAt( i );
                 _onCellChanged.Clear();

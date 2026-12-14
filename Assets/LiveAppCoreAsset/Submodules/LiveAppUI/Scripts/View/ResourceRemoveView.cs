@@ -28,6 +28,12 @@ namespace LiveApp.UI
         public IObservable<Unit> OnClickCancle => throw new NotImplementedException();
         public bool IsActive => gameObject.activeSelf;
 
+        private void Awake()
+        {
+            _closeButton.OnClick
+                .Subscribe(_ => gameObject.SetActive(false))
+                .AddTo(this);
+        }
 
         //-----------implements---------
         public void SetActive(bool IsActive)

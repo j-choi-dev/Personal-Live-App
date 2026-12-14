@@ -14,9 +14,9 @@ namespace LiveAppUI.View
         [SerializeField] private List<TransformInspectorGroupView> _groups = new List<TransformInspectorGroupView>();
         private Dictionary<(InspectorTransformProperty, InspectorTransformAxis), TransformInspectorGroupView> _table =
             new Dictionary<(InspectorTransformProperty, InspectorTransformAxis), TransformInspectorGroupView>();
-        private Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)>   _onValueChanged =
-            new Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)>();
-        public IObservable<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
+        private Subject<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)>   _onValueChanged =
+            new Subject<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)>();
+        public IObservable<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
 
         private void Awake()
         {

@@ -79,7 +79,7 @@ namespace StudioResourceSDK.Domain
             }
 
             var normalizedName = name.Replace('\\', '/').TrimStart('/');
-            var normalizedPrefix = $"{RootPath}/{serverType}/{TargetPath.Replace( '\\', '/' ).Trim( '/' )}";
+            var normalizedPrefix = $"{RootPath}{serverType}/{TargetPath.Replace( '\\', '/' ).Trim( '/' )}";
             var objectKey = normalizedPrefix + "/" + normalizedName;
             Debug.Log( $"AssetBundle 다운로드 :: Platform={GetPlatformFolder()}, Key={objectKey}" );
 
