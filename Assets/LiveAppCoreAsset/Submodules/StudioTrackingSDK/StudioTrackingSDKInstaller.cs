@@ -30,6 +30,10 @@ namespace StudioResourceSDK.Application
 
         public override void InstallBindings()
         {
+            //iOS 빌드 테스트용  삭제 or 더 적절한 곳에 옮길 예정 @OH 26.12.02
+#if UNITY_IOS && !UNITY_EDITOR
+            UnityEngine.Application.targetFrameRate = 60;
+#endif
             Container
                 .Bind<IFaceTrackingContext>()
                 .To<FaceTrackingContext>()
