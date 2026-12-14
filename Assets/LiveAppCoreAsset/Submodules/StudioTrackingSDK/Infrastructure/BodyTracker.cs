@@ -2,7 +2,7 @@ using StudioTrackingSDK.Domain;
 using System;
 using UniRx;
 using UnityEngine;
-using static UnityEditor.Rendering.CameraUI;
+//using static UnityEditor.Rendering.CameraUI;
 
 namespace StudioTrackingSDK.Infrastructure
 {
