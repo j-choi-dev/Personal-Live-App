@@ -1,3 +1,4 @@
+using StudioNetworkSDK.Infrastructure;
 using StudioTrackingSDK.Application;
 using StudioTrackingSDK.Domain;
 using StudioTrackingSDK.Infrastructure;
@@ -15,9 +16,18 @@ namespace StudioResourceSDK.Application
         [SerializeField] private OVRLipSyncVowelSource _ovrLipsync = null;
         [SerializeField] private ARKitFaceFrameSource _arkitFrameSource = null;
 
-        //임시 테스트용 삭제 예정 @OH 26.11.25
+        //<test>임시 테스트용 삭제 예정 @OH 26.11.25
         [SerializeField] private DebugFaceFrameSource _debugFrameSource = null;
-        [SerializeField] private bool _useDebugFrameSource = false;
+        [SerializeField] private UdpFaceFrameSource _udpFrameSource = null;
+        [SerializeField] private EditorFrameSource _editorFrameSource = EditorFrameSource.ARKit;
+        private enum EditorFrameSource
+        {
+            ARKit,
+            Debug,
+            Udp,
+        }
+        // </test>
+
         public override void InstallBindings()
         {
             Container
@@ -37,9 +47,11 @@ namespace StudioResourceSDK.Application
                 .To<LipSyncContext>()
                 .AsSingle();
 
+            //<test> @OH 테스트용 추후 삭제 예정
             Container
                 .Bind<IFaceFrameSourceDomain>()
                 .FromInstance(SelectFrameSource());
+            //</test>
 
             Container
                 .Bind<IFaceTrackingDomain>()
@@ -56,25 +68,29 @@ namespace StudioResourceSDK.Application
         }
 
 
+        //<test> @OH 테스트용 이후 삭제 예정
         private IFaceFrameSourceDomain SelectFrameSource()
         {
 #if UNITY_EDITOR
-            if(_useDebugFrameSource)
+            MonoBehaviour source = _editorFrameSource switch
             {
-                if(_debugFrameSource == null)
-                {
-                    Debug.LogError("[StudioTrackingSDKInstaller] 더미 소스 사용이 켜져 있지만 _debugFrameSource가 비어 있습니다.");
-                }
-
-                return _debugFrameSource;
-            }
+                EditorFrameSource.Debug => _debugFrameSource,
+                EditorFrameSource.Udp => _udpFrameSource,
+                _ => _arkitFrameSource,
+            };
+#elif UNITY_STANDALONE
+    MonoBehaviour source = _udpFrameSource;
+#else
+    MonoBehaviour source = _arkitFrameSource;
 #endif
-            if(_arkitFrameSource == null)
+            if (source == null)
             {
-                Debug.LogError("[StudioTrackingSDKInstaller] _arkitFrameSource가 비어 있습니다.");
+                Debug.LogError("[StudioTrackingSDKInstaller] 선택된 얼굴 원본 소스가 Inspector에서 비어 있어요.");
+                return null;
             }
 
-            return _arkitFrameSource;
+            return (IFaceFrameSourceDomain)source;
         }
+        //</test>
     }
 }
