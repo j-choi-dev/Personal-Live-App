@@ -119,6 +119,56 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &269698494
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 269698496}
+  - component: {fileID: 269698495}
+  m_Layer: 0
+  m_Name: FaceFrameTester
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &269698495
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 269698494}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2381e68790049c64aa362e1f8d1975fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StudioTrackingSDK.Domain.DebugFaceFrameSource
+  _headAmplitude: {x: 10, y: 20, z: 10}
+  _headSpeed: 0.3
+  _blinkInterval: 3
+  _blinkDuration: 0.15
+  _gazeAmplitude: 0.5
+  _simulateLost: 0
+--- !u!4 &269698496
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 269698494}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &628795978
 GameObject:
   m_ObjectHideFlags: 0
@@ -435,6 +485,9 @@ MonoBehaviour:
   _eyeTracker: {fileID: 6867358909134192768}
   _bodyTracker: {fileID: 6867358909134192770}
   _ovrLipsync: {fileID: 946495281}
+  _arkitFrameSource: {fileID: 6867358909134192771}
+  _debugFrameSource: {fileID: 269698495}
+  _useDebugFrameSource: 1
 --- !u!1 &946495280
 GameObject:
   m_ObjectHideFlags: 0
@@ -891,6 +944,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6634514250334912596, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6867358909134192770}
+    - targetCorrespondingSourceObject: {fileID: 6634514250334912596, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6867358909134192771}
   m_SourcePrefab: {fileID: 100100000, guid: 5df4cb996af9a449aa1605d85c7eb658, type: 3}
 --- !u!1 &6867358909134192766 stripped
 GameObject:
@@ -942,6 +998,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a877d6fe1b29b0c4fad83091b3e8a619, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StudioTrackingSDK.Infrastructure.ARKitBodyTracker
+  _bodyRollGain: 1
+  _maximumBodyRoll: 10
+  _rollDeadZone: 0.5
+  _invertBodyRoll: 0
+--- !u!114 &6867358909134192771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6867358909134192766}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a3f3f1e63804d44d9ea38aad4ab55f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StudioTrackingSDK.Infrastructure.ARKitFaceFrameSource
   _faceManager: {fileID: 6867358909134192769}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -951,3 +1023,4 @@ SceneRoots:
   - {fileID: 6867358909134192765}
   - {fileID: 2071701593}
   - {fileID: 946495283}
+  - {fileID: 269698496}
