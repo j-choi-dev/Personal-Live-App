@@ -10,7 +10,7 @@ namespace StudioResourceSDK.Application
 {
     public class StudioTrackingSDKInstaller : MonoInstaller
     {
-        [SerializeField] private FaceTraker _faceTracker = null;
+        [SerializeField] private FaceTracker _faceTracker = null;
         [SerializeField] private EyeTracker _eyeTracker = null;
         [SerializeField] private BodyTracker _bodyTracker = null;
         [SerializeField] private OVRLipSyncVowelSource _ovrLipsync = null;
@@ -65,6 +65,9 @@ namespace StudioResourceSDK.Application
             Container
                 .Bind<ILipSyncDomain>()
                 .FromInstance( _ovrLipsync );
+            Container
+                .Bind<DefaultPoseRules>()
+                .AsSingle();
         }
 
 
