@@ -285,6 +285,7 @@ namespace StudioNetworkSDK.Application
             _frameReceiver.ClearSession();
             _activeConnectionId = default;
             _activeDeviceId = Guid.Empty;
+            _deviceName.Value = string.Empty;
             _isReceivingFrames.Value = false;
             _isFaceDetected.Value = false;
         }

@@ -15,7 +15,7 @@ namespace LiveAppUI.Model
         Hosting = 1,                //대기 중   - 표시등 노랑색
         ConnectedButNoData = 2,     //연결됨. 프레임은 안 들어옴 - 표시등 노랑색
         ConnectedButNoFace = 3,     //프레임은 들어오지만 얼굴이 안 보임 - 표시등 초록색
-        ConnectedButNoTracking = 4, //정상. 프레임 수신 + 얼굴 감지 o  - 표시등 초록색
+        ConnectedTracking = 4, //정상. 프레임 수신 + 얼굴 감지 o  - 표시등 초록색
 
     }
 
@@ -34,7 +34,7 @@ namespace LiveAppUI.Model
         IReadOnlyReactiveProperty<string> DeviceNameText { get; }
 
         /// <summary>hosting 시작 시 model측 로직</summary>
-        public void Start();
+        public bool Start();
         /// <summary>hosting 종료 시 model측 로직</summary>
         public void Stop();
         /// <summary>연결된 기기 해제 시 model측 로직</summary>

@@ -1,24 +1,26 @@
 using Cysharp.Threading.Tasks;
-using LiveAppCore.Domain;
+using LiveApp;
+using UniRx;
 using UnityEngine;
 using Zenject;
-using UniRx;
-using LiveApp;
 
 namespace LiveAppUI.Presenter
 {
     public class SystemMenuPresenter : MonoBehaviour
     {
         private ISystemMenuView _systemMenuView;
+        private IPairingHostView _pairingHostView;
         private IARKitFacialTrackingModel _facialTrackingModel;
         private IARKitBodyTrackingModel _bodyTrackingModel;
 
         [Inject]
         public void Initialize( ISystemMenuView systemMenuView,
+            IPairingHostView pairingHostView,
             IARKitFacialTrackingModel facialTrackingModel,
             IARKitBodyTrackingModel bodyTrackingModel)
         {
             _systemMenuView = systemMenuView;
+            _pairingHostView = pairingHostView;
             _facialTrackingModel = facialTrackingModel;
             _bodyTrackingModel = bodyTrackingModel;
         }
@@ -41,7 +43,10 @@ namespace LiveAppUI.Presenter
                     _bodyTrackingModel.ResetTracking();
                     _bodyTrackingModel.SetAbleTracking(true);
                 })
-                .AddTo(this); 
+                .AddTo(this);
+            _systemMenuView.OnClickPairing
+                .Subscribe(_ => _pairingHostView.Show())
+                .AddTo(this);
         }
     }
 }
