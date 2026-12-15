@@ -85,10 +85,15 @@ namespace StudioTrackingSDK.Infrastructure
             float pitch = Mathf.DeltaAngle(0.0f, euler.x);  //상하
             float roll = Mathf.DeltaAngle(0.0f, euler.z);   //기울임
 
+            
+            // @OH 26.12.15
+            // 해당 부호는 현재 LiveAppCore의 ARKitComponet 자식 오브젝트인 ARSessionOrigin의 ARHumanBodyMangeger 컴포넌트를 비활성화 한 상태 기준입니다.
+            // 혹여나 활성화할 경우 전면 카메라 기준 -> 후면 카메라 월드 기준으로 바껴서 모델과 실제 유저의 회전 방향이 달라지니 
+            // 임시로 여기서 설정하시거나 별도의 설정 관련 스크립트가 필요할 것입니다.
             EmitAngles(new Vector3(
-                yaw,
-                -(pitch * 2.0f),
-                roll *  2.0f ));
+                -yaw,
+                pitch * 2.0f,
+                -(roll *  2.0f) ));
         }
 
         /// <summary>보간 중일 때만 동작 </summary>

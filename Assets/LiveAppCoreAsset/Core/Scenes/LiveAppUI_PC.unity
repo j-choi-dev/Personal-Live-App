@@ -492,6 +492,8 @@ GameObject:
   - component: {fileID: 44717212}
   - component: {fileID: 44717213}
   - component: {fileID: 44717214}
+  - component: {fileID: 44717216}
+  - component: {fileID: 44717215}
   m_Layer: 0
   m_Name: Presenter
   m_TagString: Untagged
@@ -635,6 +637,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d3b7db71ea9d9604f9aa58b7b40d03c7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.Presenter.TransformInspectorPresenter
+--- !u!114 &44717215
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44717203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9fa5d4b5239c11438603b8daa6300bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.Presenter.PairingHostPresenter
+--- !u!114 &44717216
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 44717203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eee1d891cd16c6f4e933050bb3a664f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.Presenter.PairingClientPresenter
 --- !u!1 &216601422
 GameObject:
   m_ObjectHideFlags: 0
@@ -845,15 +871,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 362451754618907987, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00009640688
+      value: 0.000105159495
       objectReference: {fileID: 0}
     - target: {fileID: 564772396074407428, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000901931
+      value: -0.0000059091403
       objectReference: {fileID: 0}
     - target: {fileID: 873010737266811815, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00009640688
+      value: 0.00005670841
       objectReference: {fileID: 0}
     - target: {fileID: 914902428677726665, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
