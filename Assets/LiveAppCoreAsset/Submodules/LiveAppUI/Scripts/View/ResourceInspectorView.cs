@@ -20,7 +20,7 @@ namespace LiveAppUI.View
         [SerializeField] private ObservableDropdown _server = null;
         [SerializeField] private ObservableDropdown _filter = null;
         [SerializeField] private ObservableDropdown _showMode = null;
-        [SerializeField] private ListViewWithOneList _listView = null;
+        [SerializeField] private ListView _listView = null;
         [SerializeField] private ObservableButton _removeButton = null;
 
         private List<(string id, string name)> _currentItemList = new List<(string id, string name)>();
