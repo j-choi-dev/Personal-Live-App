@@ -18,10 +18,10 @@ namespace LiveAppCore
 
         private void LoadSceneProcess()
         {
-#if UNITY_EDITOR && UNITY_IPHONE // TODO 가라 Flag. PC용 빌드 스크립트 추가 시 수정 예정. @Choi 26.12.14
+#if (UNITY_EDITOR && UNITY_STANDALONE) || LIVEAPP_STANDALONE
+            SceneManager.LoadScene(SCENE_UI_PC, LoadSceneMode.Additive);
+#elif (UNITY_EDITOR || UNITY_IPHONE) && LIVEAPP_STANDALONE == FALSE
             SceneManager.LoadScene( SCENE_UI, LoadSceneMode.Additive );
-#else
-            SceneManager.LoadScene( SCENE_UI_PC, LoadSceneMode.Additive );
 #endif
         }
     }

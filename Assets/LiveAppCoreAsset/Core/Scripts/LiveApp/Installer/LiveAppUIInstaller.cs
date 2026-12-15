@@ -18,11 +18,11 @@ namespace LiveAppUI.Installer
         [SerializeField] private ServerModalView _serverModalView;
         [SerializeField] private RoomModalView _roomModalView;
         [SerializeField] private ResourceListView _resourceListView;
-#if UNITY_STANDALONE == TRUE
+#if (UNITY_EDITOR && UNITY_STANDALONE) || LIVEAPP_STANDALONE
+        [SerializeField] private ResourceInspectorView _resourceInspectorView;
+#else
         [SerializeField] private ResourceRemoveView _resourceRemoveView;
         [SerializeField] private TransformInspectorView _transformInspectorView;
-#else
-        [SerializeField] private ResourceInspectorView _resourceInspectorView;
 #endif
         [SerializeField] private ConfigMenuView _configMenuView;
         [SerializeField] private ObsConfigView _obsConfigView;
@@ -56,21 +56,20 @@ namespace LiveAppUI.Installer
             Container
                 .Bind<IResourceListView>()
                 .FromInstance( _resourceListView);
-            // TODO : PC버전 앱 빌드시만 유효하도록 스크립트 작업 필요. @Choi 
-#if UNITY_STANDALONE == TRUE
+#if (UNITY_EDITOR && UNITY_STANDALONE) || LIVEAPP_STANDALONE
+            Container
+                .Bind<IResourceRemoveView>()
+                .FromInstance(_resourceInspectorView);
+            Container
+                .Bind<ITransformInspectorView>()
+                .FromInstance(_resourceInspectorView);
+#else
             Container
                 .Bind<IResourceRemoveView>()
                 .FromInstance(_resourceRemoveView);
             Container
                 .Bind<ITransformInspectorView>()
                 .FromInstance(_transformInspectorView);
-#else
-            Container
-                .Bind<IResourceRemoveView>()
-                .FromInstance(_resourceInspectorView);
-            Container
-                .Bind<ITransformInspectorView>()
-                .FromInstance(_resourceInspectorView);
 #endif
             Container
                 .Bind<IConfigMenuView>()
