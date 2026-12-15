@@ -18,7 +18,7 @@ namespace LiveAppUI.Installer
         [SerializeField] private ServerModalView _serverModalView;
         [SerializeField] private RoomModalView _roomModalView;
         [SerializeField] private ResourceListView _resourceListView;
-#if UNITY_STANDALONE == FALSE
+#if UNITY_STANDALONE == TRUE
         [SerializeField] private ResourceRemoveView _resourceRemoveView;
         [SerializeField] private TransformInspectorView _transformInspectorView;
 #else
@@ -57,7 +57,7 @@ namespace LiveAppUI.Installer
                 .Bind<IResourceListView>()
                 .FromInstance( _resourceListView);
             // TODO : PC버전 앱 빌드시만 유효하도록 스크립트 작업 필요. @Choi 
-#if UNITY_STANDALONE == FALSE
+#if UNITY_STANDALONE == TRUE
             Container
                 .Bind<IResourceRemoveView>()
                 .FromInstance(_resourceRemoveView);
