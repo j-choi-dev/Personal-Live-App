@@ -4,6 +4,7 @@ using LiveApp.UI.Presenter;
 using LiveAppCore;
 using LiveAppUI.Domain;
 using LiveAppUI.Presenter;
+using StudioResourceSDK.Domain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -22,8 +23,10 @@ namespace LiveAppUI.View
         [SerializeField] private ObservableDropdown _showMode = null;
         [SerializeField] private ListView _listView = null;
         [SerializeField] private ObservableButton _removeButton = null;
-
+        [SerializeField] private List<TransformInspectorGroupView> _groups = new List<TransformInspectorGroupView>();
         private List<(string id, string name)> _currentItemList = new List<(string id, string name)>();
+        private Dictionary<(InspectorTransformProperty, InspectorTransformAxis), TransformInspectorGroupView> _table =
+            new Dictionary<(InspectorTransformProperty, InspectorTransformAxis), TransformInspectorGroupView>();
 
         public IObservable<Unit> OnClickClose => _closeButton.OnClick;
 
@@ -53,6 +56,34 @@ namespace LiveAppUI.View
 
         private void Awake()
         {
+            foreach (TransformInspectorGroupView group in _groups)
+            {
+                if (group == null)
+                {
+                    Debug.LogWarning($"[TransformInspectorView] 그룹이 비어 있습니다.", this);
+                    continue;
+                }
+
+                //그룹은 꺼진 상태일 수도 있으니 group의 Awake에 맡기지 않고 여기서 초기화
+                group.Initialize();
+
+                foreach (var key in group.Keys)
+                {
+                    if (_table.ContainsKey(key))
+                    {
+                        Debug.LogWarning($"[TransformInspectorView] 여러 그룹에 중복 등록입니다. {key.Item1}.{key.Item2}", group);
+                        continue;
+                    }
+
+                    _table.Add(key, group);
+                }
+
+                group.OnValueChanged
+                    .Subscribe(_onValueChanged.OnNext)
+                    .AddTo(this);
+            }
+            //시작은 대상 없음 상태
+            ShowEmpty();
             _closeButton.OnClick
                 .Subscribe(_ => gameObject.SetActive(false))
                 .AddTo(this);
@@ -115,17 +146,39 @@ namespace LiveAppUI.View
 
         public void UpdateValue(InspectorTransformProperty property, InspectorTransformAxis axis, float value)
         {
-            throw new NotImplementedException();
+            if (_table.TryGetValue((property, axis), out TransformInspectorGroupView group) == false)
+            {
+                return;
+            }
+
+            group.UpdateValue(property, axis, value);
         }
 
         public void ShowChannel(InspectorTransformProperty property, InspectorTransformAxis axis, ValueRange range, float value)
         {
-            throw new NotImplementedException();
+            if (_table.TryGetValue((property, axis), out TransformInspectorGroupView group) == false)
+            {
+                return;
+            }
+
+            group.Show(property, axis, range, value);
         }
 
         public void ShowEmpty()
         {
-            throw new NotImplementedException();
+            foreach (TransformInspectorGroupView group in _groups)
+            {
+                if (group != null)
+                {
+                    group.Hide();
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            _onValueChanged.OnCompleted();
+            _onValueChanged.Dispose();
         }
     }
 }
