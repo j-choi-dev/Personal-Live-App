@@ -42,12 +42,12 @@ namespace LiveAppUI.Model
             _context = context;
 
             context.State
-                .CombineLatest(context.IsReceivingFrames, context.IsFaceDetected, ToStatus)
+                .CombineLatest(context.IsReceivingFrames, context.IsFaceDetected, AppStatusToUIStatus)
                 .Subscribe(status => _status.Value = status)
                 .AddTo(_disposables);
 
             context.State
-                .CombineLatest(context.HostAddresses, context.PairingCode, ToQRText)
+                .CombineLatest(context.HostAddresses, context.PairingCode, AppDataToUIQRText)
                 .Subscribe(qrtext => _qrText.Value = qrtext)
                 .AddTo(_disposables);
 
@@ -57,12 +57,12 @@ namespace LiveAppUI.Model
                 .AddTo(_disposables);
 
             context.State
-                .CombineLatest(context.HostAddresses, ToAddressText)
+                .CombineLatest(context.HostAddresses, AppDataToUIAddressText)
                 .Subscribe(text => _addressText.Value = text)
                 .AddTo(_disposables);
 
             context.State
-                .CombineLatest(context.PairingCode, ToCodeText)
+                .CombineLatest(context.PairingCode, AppDataToUICodeText)
                 .Subscribe(text => _codeText.Value = text)
                 .AddTo(_disposables);
 
@@ -74,12 +74,12 @@ namespace LiveAppUI.Model
         }
 
         //---------------------------<implements> 단순 패스스루
-        public bool Start()
+        public bool TryStartHosting()
         {
            return  _context.StartHosting(_controlPort, _dataPort);
         }
         
-        public void Stop()
+        public void StopHosting()
         {
             _context.StopHosting();
         }
@@ -102,10 +102,10 @@ namespace LiveAppUI.Model
 
 
         /// <summary>
-        /// FaceLinkHostState -> PairingHostStatus 변환 후 반환
+        /// Application Layer의 FaceLinkHostState -> UI Layer의 PairingHostStatus로 변환 후 반환
         /// </summary>
         /// <remarks>Connected경우만 프레임, 얼굴 추적 여부에 따라 세부 케이스 있음</remarks>
-        private PairingHostStatus ToStatus(FaceLinkHostState state, bool isReceivingFrames, bool isFaceDetected)
+        private PairingHostStatus AppStatusToUIStatus(FaceLinkHostState state, bool isReceivingFrames, bool isFaceDetected)
         {
             switch (state)
             {
@@ -127,7 +127,7 @@ namespace LiveAppUI.Model
         /// <summary>
         /// (FaceLinkHostState, addresses, code) -> FaceLinkQRPayLoad -> string
         /// </summary>
-        private string ToQRText(FaceLinkHostState state, IReadOnlyList<string> addresses, uint code)
+        private string AppDataToUIQRText(FaceLinkHostState state, IReadOnlyList<string> addresses, uint code)
         {
             if(state == FaceLinkHostState.Idle)
             {
@@ -141,8 +141,10 @@ namespace LiveAppUI.Model
             return new FaceLinkQRPayLoad(addresses, _controlPort, code).ToText();
         }
 
-        /// <returns>IP: Port</returns>
-        private string ToAddressText(FaceLinkHostState state, IReadOnlyList<string> addresses)
+        /// <summary>
+        /// FaceLinkHostState와 address들을 "IP: Port" 변환 후 반환
+        /// </summary>
+        private string AppDataToUIAddressText(FaceLinkHostState state, IReadOnlyList<string> addresses)
         {
             if (state == FaceLinkHostState.Idle)
             {
@@ -157,7 +159,7 @@ namespace LiveAppUI.Model
         }
 
         /// <returns>6자리 고정에 빈칸은 왼쪽부터 0으로 채운 code 문자열</returns>
-        private string ToCodeText(FaceLinkHostState state, uint code)
+        private string AppDataToUICodeText(FaceLinkHostState state, uint code)
         {
             return state == FaceLinkHostState.Idle ? EmptyCodeText : code.ToString("D6");
         }

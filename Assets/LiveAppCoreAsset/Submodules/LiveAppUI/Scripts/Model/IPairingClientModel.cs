@@ -1,22 +1,9 @@
-﻿using StudioNetworkSDK.Application;
-using System;
-using UnityEngine;
+﻿using System;
 using UniRx;
+using UnityEngine;
 
 namespace LiveAppUI.Model
-{
-    /// <summary>
-    /// UI계층용 iPhone측 Pairing 상태 enum <see cref="FaceLinkClientState"/>
-    /// </summary>
-    public enum PairingClientStatus
-    {
-        Idle = 0,
-        Connecting = 1,
-        Reconnecting = 2,
-        ConnectedButNoFace = 3,
-        ConnectedTracking = 4,
-    }
-
+{  
     /// <summary>
     /// iPhone측 Pairing model interface
     /// </summary>

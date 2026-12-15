@@ -12,7 +12,6 @@ namespace StudioTrackingSDK.Application
         /// EyeBall Angle Y
         /// </summary>
         IObservable<float> OnEyeBallAngleY { get; }
-
         IObservable<float> OnEyeBlinkLeft { get; }
         IObservable<float> OnEyeBlinkRight { get; }
         
@@ -22,14 +21,11 @@ namespace StudioTrackingSDK.Application
         /// Active 상태
         /// </summary>
         bool IsActive { get; }
-
-        void SetCharacterID( string id );
-
         /// <summary>
         /// Active 여부
         /// </summary>
         void SetIsActive( bool isValue );
+        void SetCharacterID( string id );
         void ResetTracking();
-
     }
 }
