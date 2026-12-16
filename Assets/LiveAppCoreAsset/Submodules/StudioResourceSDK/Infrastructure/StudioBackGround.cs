@@ -11,6 +11,7 @@ namespace StudioResourceSDK.Infrastructure
         [SerializeField] private RectTransform viewport;
         [SerializeField] private RectTransform imageRect;
         [SerializeField] private Image image;
+        /// <summary>Inspector 조작 대상 -> 프리팹 root 연결</summary>
         [SerializeField] private Transform _transformPivot = null;
 
         public string ID { get; private set; }
@@ -70,7 +71,8 @@ namespace StudioResourceSDK.Infrastructure
 
             RectTransform rootRect = transform as RectTransform;
 
-            if( rootRect != null )
+            //Start 이후로 Init을 호출하면 Transform 초기화 되니 주의
+            if ( rootRect != null )
             {
                 rootRect.anchoredPosition3D = Vector3.zero;
                 rootRect.localScale = Vector3.one;
