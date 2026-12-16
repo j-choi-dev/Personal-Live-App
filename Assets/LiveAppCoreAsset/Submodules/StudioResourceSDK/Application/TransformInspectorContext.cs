@@ -252,17 +252,17 @@ namespace StudioResourceSDK.Application
 
                 case TransformProperty.Scale:
                     {
-                        float baseScale = tBase.ScaleX; //현재는 비율 고정이라 x축을 대표로 사용 @OH 26.11.12
-                        float currentScale = data.ScaleX;
+                        float baseScale = tBase.Get(prop, axis); //axis마다 자기 기준값 대비 배율의 지수 ex) 2배 -> 1, 0.5배 -> -1
+                        float currentScale = GetRaw(data, prop, axis);
                         if (baseScale <= 0.0f || currentScale <= 0.0f)
                         {
                             return 0.0f; // 0 이하는 로그 계산 불가
                         }
                         return UnityEngine.Mathf.Log(currentScale / baseScale, ScaleExponentBase);
                     }
+
                 default:
                     return 0.0f;
-
             }
         }
 
@@ -280,16 +280,9 @@ namespace StudioResourceSDK.Application
                     SetRaw(data, prop, axis, tBase.Get(prop, axis) + offset);
                     break;
                 case TransformProperty.Scale:
-                    {
-                        // 세 축에 같은 배율을 곱해 원래 비율 유지
-                        // Z까지 스케일링하는 이유: 불균일 스케일로 인한 렌더링 왜곡 방지
-                        // Z 변경으로 깊이 순서 문제가 생기면 Z만 기준값(transformBase.ScaleZ)을 유지할 것
-                        float multiplier = UnityEngine.Mathf.Pow(ScaleExponentBase, offset);
-                        data.SetScaleX(tBase.ScaleX * multiplier);
-                        data.SetScaleY(tBase.ScaleY * multiplier);
-                        data.SetScaleZ(tBase.ScaleZ * multiplier);
-                        break;
-                    }
+                    //axis마다 자기 기준값에 배율(2^offset) 곱셈해서 적용
+                    SetRaw(data, prop, axis, tBase.Get(prop, axis) * UnityEngine.Mathf.Pow(ScaleExponentBase, offset));
+                    break;
             }    
         }
 
@@ -448,7 +441,9 @@ namespace StudioResourceSDK.Application
                 Channel(TransformProperty.Rotation, TransformAxis.X, -180f, 180f),
                 Channel(TransformProperty.Rotation, TransformAxis.Y, -180f, 180f),
                 Channel(TransformProperty.Rotation, TransformAxis.Z, -180f, 180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.X, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.Y, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.Z, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
             };
         }
 
