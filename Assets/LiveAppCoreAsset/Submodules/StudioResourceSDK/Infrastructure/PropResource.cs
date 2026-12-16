@@ -35,14 +35,27 @@ namespace StudioResourceSDK.Infrastructure
         public float PositionX => _transformPivot.localPosition.x;
         public float PositionY => _transformPivot.localPosition.y;
         public float PositionZ => _transformPivot.localPosition.z;
-        public float RotationX => _transformPivot.localEulerAngles.x;
-        public float RotationY => _transformPivot.localEulerAngles.y;
-        public float RotationZ => _transformPivot.localEulerAngles.z;
+        public float RotationX => GetRotationAngles().x;
+        public float RotationY => GetRotationAngles().y;
+        public float RotationZ => GetRotationAngles().z;
         public float ScaleX => _transformPivot.localScale.x;
         public float ScaleY => _transformPivot.localScale.y;
         public float ScaleZ => _transformPivot.localScale.z;
 
         //---------------------------------------------------------------------------------------/ITransformData
+
+        /// <summary>
+        /// 마지막으로 설정한 회전 각도 캐싱
+        /// </summary>
+        /// localEulerAngles는 같은 회전을 다양한 각도의 조합으로 돌려줄 수 있어서 설정한 각도를 그대로 캐싱하여 사용
+        /// 캐싱으로 실제와 비교 갱신 처리 부분이 없으면 x축 +-90도 범위 벗어날 시 euler역산 문제 발생함 @OH 26.12.16
+        private Vector3 _rotationAngles;
+        private bool _hasRotationAngles = false;
+        /// <summary>
+        /// 캐시로 만든 회전과 실제 transform에 적용된 회전의 허용 오차범위
+        /// </summary>
+        /// 아래 변수값보다 크면 회전 값 갱신
+        private const float RotationSyncTolerance = 0.1f;
 
         public string ID { get; private set; }
 
@@ -66,6 +79,7 @@ namespace StudioResourceSDK.Infrastructure
 
         //-----------------------------------------------------------------Transform methods
         //setter들은 실제로 값이 바뀌었을 때만 이벤트 발행하도록 했음
+       
         public void SetPositionX(float positionX)
         {
             Vector3 position = _transformPivot.localPosition;
@@ -104,37 +118,40 @@ namespace StudioResourceSDK.Infrastructure
         }
         public void SetRotationX(float rotationX)
         {
-            Vector3 rotation = _transformPivot.localEulerAngles;
+            Vector3 rotation = GetRotationAngles();
             if (Mathf.Approximately(Mathf.DeltaAngle(rotation.x, rotationX), 0.0f))
             {
                 return;
             }
 
             rotation.x = rotationX;
+            _rotationAngles = rotation;
             _transformPivot.localRotation = Quaternion.Euler(rotation);
             _onRotationXChanged.OnNext(rotationX);
         }
         public void SetRotationY(float rotationY)
         {
-            Vector3 rotation = _transformPivot.localEulerAngles;
+            Vector3 rotation = GetRotationAngles();
             if (Mathf.Approximately(Mathf.DeltaAngle(rotation.y, rotationY), 0.0f))
             {
                 return;
             }
 
             rotation.y = rotationY;
+            _rotationAngles = rotation;
             _transformPivot.localRotation = Quaternion.Euler(rotation);
             _onRotationYChanged.OnNext(rotationY);
         }
         public void SetRotationZ(float rotationZ)
         {
-            Vector3 rotation = _transformPivot.localEulerAngles;
+            Vector3 rotation = GetRotationAngles();
             if (Mathf.Approximately(Mathf.DeltaAngle(rotation.z, rotationZ), 0.0f))
             {
                 return;
             }
 
             rotation.z = rotationZ;
+            _rotationAngles = rotation;
             _transformPivot.localRotation = Quaternion.Euler(rotation);
             _onRotationZChanged.OnNext(rotationZ);
         }
@@ -176,5 +193,20 @@ namespace StudioResourceSDK.Infrastructure
         }
         //-----------------------------------------------------------------/Transform methods
 
+        /// <summary>회전 각도 체크</summary>
+        /// <remarks>inspector 조작 외에 회전값이 변경되었으면 실제 값으로 캐시 재설정</remarks>
+        private Vector3 GetRotationAngles()
+        {
+            Quaternion currRot = _transformPivot.localRotation;
+
+            if (_hasRotationAngles == false
+            || Quaternion.Angle(Quaternion.Euler(_rotationAngles), currRot) > RotationSyncTolerance)
+            {
+                _rotationAngles = _transformPivot.localEulerAngles;
+                _hasRotationAngles = true;
+            }
+
+            return _rotationAngles;
+        }
     }
 }
