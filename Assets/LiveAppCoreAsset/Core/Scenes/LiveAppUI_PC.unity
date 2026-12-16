@@ -1005,7 +1005,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 564772396074407428, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.00001626253
+      value: 0.000029329316
       objectReference: {fileID: 0}
     - target: {fileID: 630025813285495451, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1017,7 +1017,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 873010737266811815, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00004286528
+      value: -0.0000011757236
       objectReference: {fileID: 0}
     - target: {fileID: 914902428677726665, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1137,7 +1137,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2231913488943685617, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.000016162441
+      value: -0.0000011757236
       objectReference: {fileID: 0}
     - target: {fileID: 2323272927686537109, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1295,9 +1295,17 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5198258319791580241, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5329064519675538470, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5603695462954505517, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -20
       objectReference: {fileID: 0}
     - target: {fileID: 5798585121111196411, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -1394,6 +1402,10 @@ PrefabInstance:
     - target: {fileID: 6470501274430822361, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: _format
       value: 0.0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6553048799524144633, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -20
       objectReference: {fileID: 0}
     - target: {fileID: 7140145034922887069, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1717,17 +1729,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e4ede751c17c454dbee56db33ee1503, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
---- !u!114 &288325703 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8891453176793240630, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
-  m_PrefabInstance: {fileID: 224986804}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c47dbb407e25594c8d519bf1dd4a9c6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.ResourceInspectorView
 --- !u!1 &330585543
 GameObject:
   m_ObjectHideFlags: 0
@@ -2328,7 +2329,7 @@ MonoBehaviour:
   _serverModalView: {fileID: 762958884}
   _roomModalView: {fileID: 2105901350}
   _resourceListView: {fileID: 224986812}
-  _resourceInspectorView: {fileID: 288325703}
+  _resourceInspectorView: {fileID: 658083281}
   _configMenuView: {fileID: 224986809}
   _obsConfigView: {fileID: 224986808}
   _youtubeConfigView: {fileID: 224986807}
@@ -2366,14 +2367,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.TransformInspectorGroupView
   _entries:
   - Property: 2
-    Axis: 0
+    Axis: 3
     Slider: {fileID: 1944024579}
   - Property: 2
-    Axis: 1
+    Axis: 3
     Slider: {fileID: 1429095025}
   - Property: 2
-    Axis: 2
+    Axis: 3
     Slider: {fileID: 2086869685}
+--- !u!114 &658083281 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8891453176793240630, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+  m_PrefabInstance: {fileID: 224986804}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c47dbb407e25594c8d519bf1dd4a9c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.ResourceInspectorView
 --- !u!1 &685743672
 GameObject:
   m_ObjectHideFlags: 0
@@ -3243,7 +3255,7 @@ MonoBehaviour:
   _defaultValue: 0
   _format: 0.0
   _exponentBase: 2
-  _multiplierFormat: 0.0
+  _multiplierFormat: 0.00
 --- !u!1 &1449706557
 GameObject:
   m_ObjectHideFlags: 0
@@ -3770,7 +3782,7 @@ MonoBehaviour:
   _defaultValue: 0
   _format: 0.0
   _exponentBase: 2
-  _multiplierFormat: 0.0
+  _multiplierFormat: 0.00
 --- !u!1 &1953218511
 GameObject:
   m_ObjectHideFlags: 0
@@ -4097,7 +4109,7 @@ MonoBehaviour:
   _defaultValue: 0
   _format: 0.0
   _exponentBase: 2
-  _multiplierFormat: 0.0
+  _multiplierFormat: 0.00
 --- !u!1001 &2105901348
 PrefabInstance:
   m_ObjectHideFlags: 0
