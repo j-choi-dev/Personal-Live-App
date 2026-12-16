@@ -60,7 +60,7 @@ namespace LiveAppUI.View
             {
                 if (group == null)
                 {
-                    Debug.LogWarning($"[TransformInspectorView] 그룹이 비어 있습니다.", this);
+                    Debug.LogWarning($"[ResourceInspectorView] 그룹이 비어 있습니다.", this);
                     continue;
                 }
 
@@ -71,7 +71,7 @@ namespace LiveAppUI.View
                 {
                     if (_table.ContainsKey(key))
                     {
-                        Debug.LogWarning($"[TransformInspectorView] 여러 그룹에 중복 등록입니다. {key.Item1}.{key.Item2}", group);
+                        Debug.LogWarning($"[ResourceInspectorView] 여러 그룹에 중복 등록입니다. {key.Item1}.{key.Item2}", group);
                         continue;
                     }
 
@@ -82,8 +82,7 @@ namespace LiveAppUI.View
                     .Subscribe(_onValueChanged.OnNext)
                     .AddTo(this);
             }
-            //시작은 대상 없음 상태
-            ShowEmpty();
+
             _closeButton.OnClick
                 .Subscribe(_ => gameObject.SetActive(false))
                 .AddTo(this);

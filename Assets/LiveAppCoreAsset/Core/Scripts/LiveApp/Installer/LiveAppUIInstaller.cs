@@ -58,10 +58,8 @@ namespace LiveAppUI.Installer
                 .FromInstance( _resourceListView);
 #if (UNITY_EDITOR && UNITY_STANDALONE) || LIVEAPP_STANDALONE
             Container
-                .Bind<IResourceRemoveView>()
-                .FromInstance(_resourceInspectorView);
-            Container
-                .Bind<ITransformInspectorView>()
+                .Bind(typeof(ITransformInspectorView),
+                      typeof(IResourceRemoveView))
                 .FromInstance(_resourceInspectorView);
 #else
             Container
