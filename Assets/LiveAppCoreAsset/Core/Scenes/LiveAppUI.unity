@@ -942,28 +942,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StudioCommonSDK.Application.StudioCommonSDKInstaller
   _objectPivot: {fileID: 1560614406}
   _backGroundPivot: {fileID: 1974568583}
---- !u!114 &408596895 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6304612545449218557, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
-  m_PrefabInstance: {fileID: 6512752416724687223}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3a1e4eaad4585b241b74952ea525b3a6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.TransformInspectorView
---- !u!114 &408596896 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4996489670707353037, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
-  m_PrefabInstance: {fileID: 6512752416724687223}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643bfdec552567b448ee75d2e06bedb8, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LiveApp.UI.ResourceInpectorView
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -1091,6 +1069,28 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!114 &559195222 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6304612545449218557, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
+  m_PrefabInstance: {fileID: 6512752416724687223}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a1e4eaad4585b241b74952ea525b3a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveAppUI.View.TransformInspectorView
+--- !u!114 &559195223 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4996489670707353037, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
+  m_PrefabInstance: {fileID: 6512752416724687223}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 643bfdec552567b448ee75d2e06bedb8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LiveApp.UI.ResourceInpectorView
 --- !u!1 &563598787
 GameObject:
   m_ObjectHideFlags: 0
@@ -1244,8 +1244,8 @@ MonoBehaviour:
   _serverModalView: {fileID: 1709631918}
   _roomModalView: {fileID: 1134048622}
   _resourceListView: {fileID: 6512752416724687225}
-  _resourceRemoveView: {fileID: 408596896}
-  _transformInspectorView: {fileID: 408596895}
+  _resourceRemoveView: {fileID: 559195223}
+  _transformInspectorView: {fileID: 559195222}
   _configMenuView: {fileID: 6512752416724687230}
   _obsConfigView: {fileID: 6512752416724687229}
   _youtubeConfigView: {fileID: 6512752416724687226}
@@ -3686,6 +3686,18 @@ PrefabInstance:
     - target: {fileID: 832968737258000462, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -600
+      objectReference: {fileID: 0}
+    - target: {fileID: 844130024605081960, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
+      propertyPath: _entries.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 844130024605081960, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
+      propertyPath: _entries.Array.data[2].Axis
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 844130024605081960, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
+      propertyPath: _entries.Array.data[2].Slider
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 873010737266811815, guid: e02394aa5a55ca445a362746b27896a2, type: 3}
       propertyPath: m_AnchoredPosition.y

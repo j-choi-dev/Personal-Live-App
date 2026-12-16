@@ -420,51 +420,38 @@ namespace StudioResourceSDK.Application
         }
 
         /// <summary>
-        /// 프로퍼티에 따른 지원 가능한 목록들 정적으로 미리 정의
+        /// 프로퍼티에 따른 지원 가능한 목록들을 정적으로 미리 정의
         /// </summary>
+        /// <remarks>
+        /// 현재는 모든 타입이 같은 채널 정보를 통해 만들어지도록 하였음
+        /// 추후 타입 별로 지원 항목 조정 필요 시 반영할 예정 @OH 26.12.16
+        /// </remarks>
         private static Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>> CreateChannels()
         {
             return new Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>>
             {
-                { ResourceType.Character,  CreateCharacterChannels() },
-                { ResourceType.Prop,       CreatePropChannels() },
-                { ResourceType.BackGround, CreateBGChannels()  },
+                { ResourceType.Character,  CreateAllChannels() },
+                { ResourceType.Prop,       CreateAllChannels() },
+                { ResourceType.BackGround, CreateAllChannels()  },
             };
         }
 
         // TODO @OH 여기서 코드로 작성하는 Channel 정보들은 추후 SO로 작성하고 주입하는 방식으로 변경할 예정 2026.12.16
-        private static IReadOnlyList<TransformChannelInfo> CreateCharacterChannels()
+        /// <summary> 채널 정보 세팅</summary>
+        private static IReadOnlyList<TransformChannelInfo> CreateAllChannels()
         {
             return new List<TransformChannelInfo>
             {
-                Channel(TransformProperty.Position, TransformAxis.X, -50f,50f),
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f,100f),
-                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f,180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
-            };
-        }
-
-        private static IReadOnlyList<TransformChannelInfo> CreatePropChannels()
-        {
-            return new List<TransformChannelInfo>
-            {
-                Channel(TransformProperty.Position, TransformAxis.X, -50f,50f),
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f,100f),
-                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f,180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
-            };
-        }
-
-        private static IReadOnlyList<TransformChannelInfo> CreateBGChannels()
-        {
-            return new List<TransformChannelInfo>
-            {
-                Channel(TransformProperty.Position, TransformAxis.X, -100f, 100f), //+-1000px
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f, 100f), //+-1000px
+                Channel(TransformProperty.Position, TransformAxis.X, -100f, 100f),
+                Channel(TransformProperty.Position, TransformAxis.Y, -100f, 100f),
+                Channel(TransformProperty.Position, TransformAxis.Z, -100f, 100f),
+                Channel(TransformProperty.Rotation, TransformAxis.X, -180f, 180f),
+                Channel(TransformProperty.Rotation, TransformAxis.Y, -180f, 180f),
                 Channel(TransformProperty.Rotation, TransformAxis.Z, -180f, 180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
             };
         }
+
         /// <summary>
         /// 항목 하나 생성. 위 create부분에서 정의부가 너무 길어져서 유틸함수로 추가함
         /// </summary>
