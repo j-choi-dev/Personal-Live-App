@@ -23,6 +23,9 @@ namespace StudioResourceSDK.Application
         /// <returns>대상이 없거나 조절 가능한 항목이 아니면 false</returns>
         bool TryGetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, out float value);
         /// <returns> 대상이 없거나 조절 가능한 항목이 아니면 false</returns>
-        bool SetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, float value);
+        bool TrySetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, float value);
+        /// <summary>비율 고정 scale 조절</summary>
+        /// <returns>대상이 없거나 조절 불가한 axis면 false</returns>
+        bool TryScaleWithRatioLock(ResourceType type, string id, TransformAxis axis, float value);
     }
 }

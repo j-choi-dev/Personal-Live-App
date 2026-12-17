@@ -22,7 +22,6 @@ namespace StudioResourceSDK.Application
         /// 배경은 UI라 계수 다르게 설정 (slider value 50 -> 500px)
         /// </summary>
         private const float BackgroundPositionScale = 10f;
-
         /// <summary>
         /// Scale 오프셋은 배율의 지수 (배율 = 2^값, 0 = 원래 크기)
         /// View의 배율 라벨 표시도 같은 밑을 사용하므로 수정 시 함께 수정할 것 <see cref="LiveAppUI.View.ObservableExponentSliderUGUI"/>
@@ -47,6 +46,9 @@ namespace StudioResourceSDK.Application
 
         /// <summary>리소스 목록 변경 구독 정리용</summary>
         private CompositeDisposable _disposable = new CompositeDisposable();
+
+        /// <summary>비율 고정 scale에서 함께 바꿀 축</summary>
+        private TransformAxis[] _scaleAxes = { TransformAxis.X, TransformAxis.Y, TransformAxis.Z };
 
         private Subject<TransformOffsetChangedData> _onOffsetChanged = new Subject<TransformOffsetChangedData>();
         public IObservable<TransformOffsetChangedData> OnOffsetChanged => _onOffsetChanged;
@@ -89,7 +91,7 @@ namespace StudioResourceSDK.Application
             return true;
         }
 
-        public bool SetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, float value)
+        public bool TrySetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, float value)
         {
             if(float.IsNaN(value) || float.IsInfinity(value))
             {
@@ -104,6 +106,69 @@ namespace StudioResourceSDK.Application
 
             float clamped = UnityEngine.Mathf.Clamp(value, channel.Range.min, channel.Range.max);
             ApplyOffset(type, data, GetOrCaptureBase(data), prop, axis, clamped);
+            return true;
+        }
+
+        public bool TryScaleWithRatioLock(ResourceType type, string id, TransformAxis axis, float value)
+        {
+            //pvalue 검증
+            if (float.IsNaN(value)
+            || float.IsInfinity(value))
+            {
+                return false;
+            }
+            //params에 맞는 채널 정의 및 ITransformData 존재 여부 검증
+            if (TryFindChannel(type, TransformProperty.Scale, axis, out _) == false
+            || TryResolve(type, id, out ITransformData data) == false)
+            {
+                return false;
+            }
+
+            TransformBase tBase = GetOrCaptureBase(data);
+
+            //채널로 정의된 scale축만 모아서 현재 offset과 범위를 구함
+            var axes = new List<TransformAxis>();
+            var currents = new List<float>();
+            var ranges = new List<ValueRange>();
+
+            foreach (TransformAxis scaleAxis in _scaleAxes)
+            {
+                if (TryFindChannel(type, TransformProperty.Scale, scaleAxis, out TransformChannelInfo channel) == false)
+                {
+                    continue;
+                }
+
+                axes.Add(scaleAxis);
+                currents.Add(ToOffset(type, data, tBase, TransformProperty.Scale, scaleAxis));
+                ranges.Add(channel.Range);
+            }
+
+            int changedIndex = axes.IndexOf(axis);
+            float delta = value - currents[changedIndex];
+            //모든 axis의 값이 range 안에 있도록 제한
+            float minDelta = float.MinValue;
+            float maxDelta = float.MaxValue;
+
+            for (int i = 0; i < axes.Count; i++)
+            {
+                minDelta = Mathf.Max(minDelta, ranges[i].min - currents[i]);
+                maxDelta = Mathf.Min(maxDelta, ranges[i].max - currents[i]);
+            }
+
+            if (minDelta > maxDelta)
+            {
+                //이미 range를 벗어난 axis가 있으면 비율을 유지할 수 없으므로 바뀐 axis 값만 적용
+                return TrySetValue(type, id, TransformProperty.Scale, axis, value);
+            }
+
+            delta = Mathf.Clamp(delta, minDelta, maxDelta);
+
+            //중간에 실패로 비율이 어긋나지 않도록 값 검증 및 계산 다 끝내고 적용
+            for (int i = 0; i < axes.Count; i++)
+            {
+                ApplyOffset(type, data, tBase, TransformProperty.Scale, axes[i], currents[i] + delta);
+            }
+
             return true;
         }
         //---------------------------------------------/implements

@@ -67,10 +67,10 @@ namespace LiveAppUI.Model
                 return;
             }
 
-            bool result = _context.SetValue(_targetType, _targetId, prop.ToDomain(), axis.ToDomain(), value);
+            bool result = _context.TrySetValue(_targetType, _targetId, prop.ToDomain(), axis.ToDomain(), value);
             if(result == false)
             {
-                UnityEngine.Debug.LogWarning($"[TransformInspectorModel] SetValue 실패. {_targetType} {_targetId} {prop}.{axis}={value}");
+                UnityEngine.Debug.LogWarning($"[TransformInspectorModel] TrySetValue 실패. {_targetType} {_targetId} {prop}.{axis}={value}");
             }
         }
         //----------------------implement----------------------------
