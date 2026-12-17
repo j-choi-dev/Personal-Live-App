@@ -8,7 +8,7 @@ using Zenject;
 namespace LiveAppUI.Presenter
 {
     /// <summary>
-    /// TransformInspectorView <-> TransformInspectorModel presenter
+    /// ITransformInspectorView infra <-> TransformInspectorModel presenter
     /// </summary>
     public class TransformInspectorPresenter : MonoBehaviour
     {

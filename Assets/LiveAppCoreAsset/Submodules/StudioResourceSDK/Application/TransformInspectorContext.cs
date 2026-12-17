@@ -1,5 +1,4 @@
 ﻿using LiveAppCore;
-using LiveAppUI.View;
 using StudioResourceSDK.Domain;
 using System;
 using System.Collections.Generic;
@@ -18,10 +17,10 @@ namespace StudioResourceSDK.Application
         // 표시 단위 -> 로컬 단위 변환 계수 (slider value 50 -> 로컬 0.5)
         private const float CharacterPositionScale = 0.01f;
         private const float PropPositionScale = 0.01f;
-        
+
         /// <summary>
         /// Scale 오프셋은 배율의 지수 (배율 = 2^값, 0 = 원래 크기)
-        /// View의 배율 라벨 표시도 같은 밑을 사용하므로 수정 시 함께 수정할 것 <see cref="ObservableExponentSliderUGUI"/>
+        /// View의 배율 라벨 표시도 같은 밑을 사용하므로 수정 시 함께 수정할 것 <see cref="LiveAppUI.View.ObservableExponentSliderUGUI"/>
         /// </summary>
         private const float ScaleExponentBase = 2.0f;
 
@@ -185,6 +184,12 @@ namespace StudioResourceSDK.Application
                     break;
             }
 
+            if (data == null)
+            {
+                UnityEngine.Debug.LogWarning($"[TransformInspectorContext] 조작 대상을 찾지 못했습니다. Type={type}, ID={id}");
+                return false;
+            }
+
             if(data.CanTransform == false)
             {
                 UnityEngine.Debug.LogWarning($"[TransformInspectorContext] 조작 가능한 상태가 아닙니다. Type={type}, ID={id}");
@@ -313,8 +318,7 @@ namespace StudioResourceSDK.Application
                 case TransformProperty.Scale:
                     switch (axis)
                     {
-                        case TransformAxis.X:
-                        case TransformAxis.Uniform: return data.ScaleX;
+                        case TransformAxis.X: return data.ScaleX;
                         case TransformAxis.Y: return data.ScaleY;
                         case TransformAxis.Z: return data.ScaleZ;
                     }
@@ -359,8 +363,6 @@ namespace StudioResourceSDK.Application
         }
 
         /// <summary>해당 (속성, 축) case의 값 변경 이벤트</summary>
-        /// <remarks>현재 Scale Uniform의 경우는 x축 이벤트를 대표로 사용 @OH 26.11.12</remarks>
-
         private static IObservable<float> ObserveRaw(ITransformData data, TransformProperty prop, TransformAxis axis)
         {
             switch (prop)
@@ -386,9 +388,7 @@ namespace StudioResourceSDK.Application
                 case TransformProperty.Scale:
                     switch (axis)
                     {
-                        case TransformAxis.X:
-                        case TransformAxis.Uniform: 
-                            return data.OnScaleXChanged;
+                        case TransformAxis.X: return data.OnScaleXChanged;
                         case TransformAxis.Y: return data.OnScaleYChanged;
                         case TransformAxis.Z: return data.OnScaleZChanged;
 
@@ -403,12 +403,14 @@ namespace StudioResourceSDK.Application
         /// <summary>
         /// 프로퍼티에 따른 지원 가능한 목록들 정적으로 미리 정의
         /// </summary>
+        /// // @OH Background 지원 작업 해야함 26.12.16
         private static Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>> CreateChannels()
         {
             return new Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>>
             {
                 { ResourceType.Character, CreateCharacterChannels() },
                 { ResourceType.Prop,      CreatePropChannels() },
+                //{ ResourceType.BackGround, }
             };
         }
 
@@ -432,6 +434,12 @@ namespace StudioResourceSDK.Application
                 Channel(TransformProperty.Rotation, TransformAxis.Z, -180f,180f),
                 Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
             };
+        }
+
+        // @OH Background 지원 작업 해야함 26.12.16
+        private static IReadOnlyList<TransformChannelInfo> CreateBGChannels()
+        {
+            return new List<TransformChannelInfo>();
         }
         /// <summary>
         /// 항목 하나 생성. 위 create부분에서 정의부가 너무 길어져서 유틸함수로 추가함
