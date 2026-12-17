@@ -55,7 +55,7 @@ namespace LiveAppUI.View
             if (TryGetScaleGroup(out TransformInspectorGroupView scaleGroup))
             {
                 scaleGroup.OnLockChanged
-                    .Subscribe(_onScaleLockChanged)
+                    .Subscribe(_onScaleLockChanged.OnNext)
                     .AddTo(this);
             }
 

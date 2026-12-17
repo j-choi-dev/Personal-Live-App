@@ -52,8 +52,8 @@ namespace LiveAppUI.View
             = new Subject<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)>();
         public IObservable<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
 
-        private Subject<bool> _onScaleLockChagned = new Subject<bool>();
-        public IObservable<bool> OnScaleLockChanged => _onScaleLockChagned;
+        private Subject<bool> _onScaleLockChanged = new Subject<bool>();
+        public IObservable<bool> OnScaleLockChanged => _onScaleLockChanged;
 
 
         private void Awake()
@@ -89,7 +89,7 @@ namespace LiveAppUI.View
             if (TryGetScaleGroup(out TransformInspectorGroupView scaleGroup))
             {
                 scaleGroup.OnLockChanged
-                    .Subscribe(_onScaleLockChagned.OnNext)
+                    .Subscribe(_onScaleLockChanged.OnNext)
                     .AddTo(this);
             }
 
@@ -203,8 +203,8 @@ namespace LiveAppUI.View
         {
             _onValueChanged.OnCompleted();
             _onValueChanged.Dispose();
-            _onScaleLockChagned.OnCompleted();
-            _onScaleLockChagned.Dispose();
+            _onScaleLockChanged.OnCompleted();
+            _onScaleLockChanged.Dispose();
         }
     }
 }
