@@ -10,11 +10,41 @@ namespace LiveAppCore.Editor
     public class RomBuildMenuItem
     {
         private const string MENU_NAME_iOS_BUILD_ONLY = "LiveAppTool/Rom Build/ROM(iOS) Build";
-        [MenuItem( MENU_NAME_iOS_BUILD_ONLY, priority = 10 )]
-        private static async UniTask<bool> iosRomBuild()
+        private const string MENU_NAME_PC_BUILD_ONLY = "LiveAppTool/Rom Build/ROM(PC-Win) Build";
+
+
+        [MenuItem(MENU_NAME_iOS_BUILD_ONLY, priority = 10)]
+        private static void iOSRomBuild()
         {
-            var platform = EditorUserBuildSettings.activeBuildTarget.ToString();
-            return await RomBuildView.ExecuteRomBuild( platform );
+            RomBuildView.ExecuteRomBuild(BuildTarget.iOS.ToString()).Forget();
+        }
+
+        [MenuItem(MENU_NAME_iOS_BUILD_ONLY, true)]
+        private static bool iOSRomBuildValidate()
+        {
+            return CanBuild(BuildTarget.iOS);
+        }
+
+        [MenuItem(MENU_NAME_PC_BUILD_ONLY, priority = 11)]
+        private static void WindowsRomBuild()
+        {
+            RomBuildView.ExecuteRomBuild(BuildTarget.StandaloneWindows64.ToString()).Forget();
+        }
+
+        [MenuItem(MENU_NAME_PC_BUILD_ONLY, true)]
+        private static bool WindowsRomBuildValidate()
+        {
+            return CanBuild(BuildTarget.StandaloneWindows64);
+        }
+
+        /// <summary>
+        /// 현재 활성 플랫폼이 일치하고, Play/컴파일 중이 아닐 때만 메뉴 활성화
+        /// </summary>
+        private static bool CanBuild(BuildTarget target)
+        {
+            return EditorUserBuildSettings.activeBuildTarget == target
+                && EditorApplication.isPlayingOrWillChangePlaymode == false
+                && EditorApplication.isCompiling == false;
         }
     }
 }

@@ -10,7 +10,5 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a465149d2b040c742a6fc8818d45c9f1, type: 3}
-  m_Name: RomBuildConfig
-  m_EditorClassIdentifier: Assembly-CSharp-Editor::LiveAppCore.Editor.Domain.iosRomBuildConfig
-  _appVersion: 0.0.1
-  _buildNumber: 1
+  m_Name: iOSRomBuildConfig
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::LiveAppCore.Editor.Infrastructure.iosRomBuildConfig

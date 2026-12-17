@@ -9,11 +9,11 @@ namespace LiveAppCore.Editor.Domain
         string ProductName { get; }
 
         string AppVersion { get; }
+        int BuildNumber { get; }
     }
     public interface IiOSRomBuildConfig
     {
         string TeamID { get; }
         string TargetOSVersion { get; }
-        int BuildNumber { get; }
     }
 }

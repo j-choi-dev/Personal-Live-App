@@ -25,11 +25,7 @@ namespace LiveAppCore.Editor.Infrastructure
         private const BuildTarget Target = BuildTarget.iOS;
         private const BuildTargetGroup TargetGroup = BuildTargetGroup.iOS;
 
-#if UNITY_EDITOR_WIN
-        private const string BuildRootDirectory =  @"C:\Build\iOS";
-#else
         private const string BuildRootDirectory = "Builds/iOS";
-#endif
 
         private const string PlugInPath = "Assets/Plugins/iOS";
         private const string GoogleServiceInfoPList = "GoogleService-Info.plist";
@@ -50,10 +46,10 @@ namespace LiveAppCore.Editor.Infrastructure
 
         public iOSRomBuilder( IRomBuildConfig romConfig, IiOSRomBuildConfig iOSConfig )
         {
-            _romConfig = romConfig;
-            _iOSConfig = iOSConfig;
+            _romConfig = romConfig ?? throw new ArgumentNullException(nameof(romConfig));
+            _iOSConfig = iOSConfig ?? throw new ArgumentNullException(nameof(iOSConfig));
 
-            _buildNumber= DateTime.Now.ToString( "yyyyMMddHHmmss" );
+            _buildNumber = DateTime.Now.ToString( "yyyyMMddHHmmss" );
             _projectDirectoryName = $"PLA_{_buildNumber}";
         }
         public async UniTask<bool> PreProcess( BuildTargetGroup platform )
@@ -88,7 +84,7 @@ namespace LiveAppCore.Editor.Infrastructure
                 PlayerSettings.iOS.appleDeveloperTeamID = _iOSConfig.TeamID;
                 PlayerSettings.iOS.appleEnableAutomaticSigning = true;
 
-                PlayerSettings.iOS.buildNumber = _iOSConfig.BuildNumber.ToString();
+                PlayerSettings.iOS.buildNumber = _romConfig.BuildNumber.ToString();
 
                 SetAppIconsIfExists( AppIconPath, platform );
 
@@ -390,7 +386,7 @@ namespace LiveAppCore.Editor.Infrastructure
             var mainRoot = mainInfoPlist.root;
 
             mainRoot.SetString( "CFBundleShortVersionString", _romConfig.AppVersion );
-            mainRoot.SetString( "CFBundleVersion", _iOSConfig.BuildNumber.ToString() );
+            mainRoot.SetString( "CFBundleVersion", _romConfig.BuildNumber.ToString() );
             mainRoot.SetString( "GIDClientID", clientId );
             // TODO 회사 도메인 계정 힌트. 강제 검증은 앱 로직에서 id_token hd claim으로 별도 처리 필요할 듯 @Choi 26.07.14
             mainRoot.SetString( "GIDHostedDomain", "www.weavr-corp.com" );
@@ -405,17 +401,17 @@ namespace LiveAppCore.Editor.Infrastructure
                 var frameworkInfoPlist = new PlistDocument();
                 frameworkInfoPlist.ReadFromFile( frameworkInfoPlistPath );
                 frameworkInfoPlist.root.SetString( "CFBundleShortVersionString", _romConfig.AppVersion );
-                frameworkInfoPlist.root.SetString( "CFBundleVersion", _iOSConfig.BuildNumber.ToString() );
+                frameworkInfoPlist.root.SetString( "CFBundleVersion", _romConfig.BuildNumber.ToString() );
                 frameworkInfoPlist.WriteToFile( frameworkInfoPlistPath );
 
-                Debug.Log( $"[iOSRomBuilder] UnityFramework version updated. Version={_romConfig.AppVersion}, Build={_iOSConfig.BuildNumber}" );
+                Debug.Log( $"[iOSRomBuilder] UnityFramework version updated. Version={_romConfig.AppVersion}, Build={_romConfig.BuildNumber}" );
             }
             else
             {
                 Debug.LogError( $"[iOSRomBuilder] UnityFramework Info.plist not found: {frameworkInfoPlistPath}" );
             }
 
-            Debug.Log( $"[iOSRomBuilder] Info.plist updated. Version={_romConfig.AppVersion}, Build={_iOSConfig.BuildNumber}" );
+            Debug.Log( $"[iOSRomBuilder] Info.plist updated. Version={_romConfig.AppVersion}, Build={_romConfig.BuildNumber}" );
         }
 
         private void AddUrlSchemeIfNeeded( PlistElementDict root, string urlScheme )
@@ -549,7 +545,7 @@ namespace LiveAppCore.Editor.Infrastructure
             pbx.SetBuildProperty( targetGuids, "MARKETING_VERSION", _romConfig.AppVersion );
 
             // Unity-iPhone과 UnityFramework의 Build
-            pbx.SetBuildProperty( targetGuids, "CURRENT_PROJECT_VERSION", _iOSConfig.BuildNumber.ToString() );
+            pbx.SetBuildProperty( targetGuids, "CURRENT_PROJECT_VERSION", _romConfig.BuildNumber.ToString() );
 
             // 자동 서명
             pbx.SetBuildProperty( targetGuids, "CODE_SIGN_STYLE", "Automatic" );
