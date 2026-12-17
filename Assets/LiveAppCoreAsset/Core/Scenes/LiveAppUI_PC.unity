@@ -1143,7 +1143,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 564772396074407428, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00025695423
+      value: 0.0000067999395
       objectReference: {fileID: 0}
     - target: {fileID: 630025813285495451, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1155,7 +1155,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 873010737266811815, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0004086533
+      value: 0.000069932525
       objectReference: {fileID: 0}
     - target: {fileID: 914902428677726665, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1275,7 +1275,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2231913488943685617, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00023212843
+      value: 0.000006162007
       objectReference: {fileID: 0}
     - target: {fileID: 2323272927686537109, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -4285,6 +4285,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13437c98bb8b3e6478612547dcc9fd15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StudioResourceSDK.Application.SystemResourceSDKInstaller
+  _transformChannelSettings: {fileID: 11400000, guid: 3d8d7f54cdc952b4eb6fc0c162ed4fc4, type: 2}
 --- !u!1 &1974568581
 GameObject:
   m_ObjectHideFlags: 0
