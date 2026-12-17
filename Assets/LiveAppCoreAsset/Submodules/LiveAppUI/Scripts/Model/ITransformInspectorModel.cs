@@ -19,6 +19,9 @@ namespace LiveAppUI.Model
         /// </summary>
         IObservable<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> OnValueChanged { get; }
 
+        /// <summary>비율 고정 scale 상태 </summary>
+        bool IsScaleLocked { get; }
+
         /// <summary>
         /// Inspector 대상 리소스오브젝트 지정
         /// </summary>
@@ -32,5 +35,9 @@ namespace LiveAppUI.Model
         /// 대상은 model이 기억하니 setvalue시 대상은 안 보내도 됨
         /// </summary>
         void SetValue(InspectorTransformProperty prop, InspectorTransformAxis axis, float value);
+
+        /// <summary>비율 고정 scale on/off</summary>
+        /// <remarks> 리소스 별 잠금 상태를 가지는 것이 아닌 전역으로 관리</remarks>
+        void SetScaleLock(bool isLocked);
     }
 }

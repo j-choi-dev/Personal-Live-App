@@ -14,6 +14,10 @@ namespace LiveAppUI.Presenter
         /// slider 조작으로 값 변경 시 발행
         /// </summary>
         IObservable<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)> OnValueChanged { get; }
+        /// <summary>
+        /// 비율 고정 scale 토글 변경 시 발행
+        /// </summary>
+        IObservable<bool> OnScaleLockChanged { get; }
 
         /// <summary>
         /// 이미 표시 중인 슬라이더의 값만 갱신. 이벤트 발생 안 함
@@ -25,5 +29,10 @@ namespace LiveAppUI.Presenter
         /// </summary>
         void ShowChannel(InspectorTransformProperty property, InspectorTransformAxis axis, ValueRange range, float value);
         void ShowEmpty();
+
+        /// <summary>
+        /// 비율 고정 scale 토글 표시만 갱신. 이벤트 발생 안 함
+        /// </summary>
+        void SetScaleLockWithoutNotify(bool isLocked);
     }
 }

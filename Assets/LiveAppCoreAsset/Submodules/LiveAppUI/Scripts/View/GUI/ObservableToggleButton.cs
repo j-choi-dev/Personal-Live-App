@@ -42,20 +42,22 @@ namespace LiveAppUI.View
 			set { _button.image.sprite = value; }
 		}
 
+        public void SetActiveWithoutNotify(bool isActive)
+        {
+            IsActive = isActive;
+            UpdateVisual();
+        }
+
         private void ApplyActive()
         {
-            if ( IsActive )
-            {
-                _active.gameObject.SetActive( true );
-                _inactive.gameObject.SetActive( false );
-
-            }
-            else
-            {
-                _active.gameObject.SetActive( false );
-                _inactive.gameObject.SetActive( true );
-            }
-            _onActiveChange.OnNext( IsActive );
+            UpdateVisual();
+            _onActiveChange.OnNext(IsActive);
         }
-	}
+
+        private void UpdateVisual()
+        {
+            _active.gameObject.SetActive(IsActive);
+            _inactive.gameObject.SetActive(IsActive == false);
+        }
+    }
 }

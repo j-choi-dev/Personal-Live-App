@@ -27,6 +27,8 @@ namespace LiveAppUI.Model
         private bool _hasTarget = false;
         private DomainResourceType _targetType;
         private string _targetId;
+        private bool _isScaleLocked = true;
+        public bool IsScaleLocked => _isScaleLocked;
 
         public TransformInspectorModel(ITransformInspectorContext context)
         {
@@ -41,7 +43,7 @@ namespace LiveAppUI.Model
         //----------------------implement----------------------------
         public void SetTarget(ResourceType type, string id)
         {
-            if( string.IsNullOrEmpty( id ) )
+            if (string.IsNullOrEmpty(id))
             {
                 ClearTarget();
                 return;
@@ -51,7 +53,7 @@ namespace LiveAppUI.Model
             _targetType = type.ToDomain();
             _targetId = id;
 
-            _onTargetChanged.OnNext( BuildData() );
+            _onTargetChanged.OnNext(BuildData());
         }
         public void ClearTarget()
         {
@@ -62,17 +64,28 @@ namespace LiveAppUI.Model
         }
         public void SetValue(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)
         {
-            if(_hasTarget == false)
+            if (_hasTarget == false)
             {
                 return;
             }
 
-            bool result = _context.SetValue(_targetType, _targetId, prop.ToDomain(), axis.ToDomain(), value);
-            if(result == false)
+            bool result;
+            if (prop == InspectorTransformProperty.Scale && _isScaleLocked)
             {
-                UnityEngine.Debug.LogWarning($"[TransformInspectorModel] SetValue 실패. {_targetType} {_targetId} {prop}.{axis}={value}");
+                result = _context.TryScaleWithRatioLock(_targetType, _targetId, axis.ToDomain(), value);
+            }
+            else
+            {
+                result = _context.TrySetValue(_targetType, _targetId, prop.ToDomain(), axis.ToDomain(), value);
+            }
+
+            if (result == false)
+            {
+                UnityEngine.Debug.LogWarning($"[TransformInspectorModel] SetValue 실패. {_targetType} {_targetId} {prop}.{axis}={value} (Lock={_isScaleLocked})");
             }
         }
+
+        public void SetScaleLock(bool isLocked) => _isScaleLocked = isLocked;
         //----------------------implement----------------------------
 
         /// <summary>

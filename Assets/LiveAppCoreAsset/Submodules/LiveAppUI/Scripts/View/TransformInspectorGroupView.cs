@@ -1,12 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Amazon.S3.Model;
-using LiveAppCore;
+﻿using LiveAppCore;
 using LiveAppUI.Domain;
-using LiveAppUI.Presenter;
+using System;
+using System.Collections.Generic;
 using UniRx;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace LiveAppUI.View
@@ -31,37 +27,37 @@ namespace LiveAppUI.View
         private const float ValueSyncTolerance = 0.001f;
         private bool _isInitialized = false;
         [SerializeField] private List<SliderEntry> _entries = new List<SliderEntry>();
+        /// <summary>Optional 항목 scale 비율 고정이 있는 그룹만 연결</summary>
+        [SerializeField] private ObservableToggleButton _lockToggle = null;
 
         private Dictionary<(InspectorTransformProperty, InspectorTransformAxis), ObservableSlider> _table
             = new Dictionary<(InspectorTransformProperty, InspectorTransformAxis), ObservableSlider>();
-
-        private Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> _onValueChanged 
-            = new Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)>();
-
-        /// <summary>슬라이더 조작으로 값 변경 시 발행</summary>
-        public IObservable<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
-
-
         /// <summary>
         /// 해당 그룹이 담당하는 (속성, 축) 목록. Initialize 이후에 유효
         /// </summary>
         public IReadOnlyCollection<(InspectorTransformProperty, InspectorTransformAxis)> Keys => _table.Keys;
 
+        private Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> _onValueChanged 
+            = new Subject<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)>();
+        /// <summary>슬라이더 조작으로 값 변경 시 발행</summary>
+        public IObservable<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
 
+        private Subject<bool> _onLockChanged = new Subject<bool>();
+        public IObservable<bool> OnLockChanged => _onLockChanged;
 
 
         public void Initialize()
         {
-            if(_isInitialized)
+            if (_isInitialized)
             {
                 return;
             }
 
             _isInitialized = true;
 
-            foreach(SliderEntry entry in _entries)
+            foreach (SliderEntry entry in _entries)
             {
-                if(entry.Slider == null)
+                if (entry.Slider == null)
                 {
                     Debug.LogWarning($"[TransformInspectorGroupView] 슬라이더가 비어 있습니다. {entry.Property}.{entry.Axis}", this);
                     continue;
@@ -84,16 +80,23 @@ namespace LiveAppUI.View
                     .Subscribe(value => _onValueChanged.OnNext((prop, axis, value)))
                     .AddTo(this);
             }
+
+            if (_lockToggle != null)
+            {
+                _lockToggle.OnActiveChange
+                    .Subscribe(_onLockChanged.OnNext)
+                    .AddTo(this);
+            }
         }
 
         public void Show(InspectorTransformProperty prop, InspectorTransformAxis axis, ValueRange range, float value)
         {
-            if(_table.TryGetValue( (prop,axis), out ObservableSlider slider) == false )
+            if (_table.TryGetValue((prop, axis), out ObservableSlider slider) == false)
             {
                 return;
             }
 
-            if(gameObject.activeSelf == false)
+            if (gameObject.activeSelf == false)
             {
                 //활성화하면 미뤄졌던 slider들의 awake 실행
                 //활성화 후에 그룹 전체를 비워야 awake의 초기화로 인한 값이 덮어씌워지지 않음
@@ -102,6 +105,11 @@ namespace LiveAppUI.View
             }
 
             slider.Interactable = true;
+
+            if (_lockToggle != null)
+            {
+                _lockToggle.Interactable = true;
+            }
 
             //범위 먼저 설정 후 값을 설정해야 clamp된 값이 문제 없음
             slider.SetRangeWithoutNotify(range.min, range.max);
@@ -116,18 +124,18 @@ namespace LiveAppUI.View
 
         public void UpdateValue(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)
         {
-            if(_table.TryGetValue((prop, axis), out ObservableSlider slider) == false)
+            if (_table.TryGetValue((prop, axis), out ObservableSlider slider) == false)
             {
                 return;
             }
 
             //표시 중이 아닌 슬라이더는 갱신하지 않음
-            if(slider.Interactable == false)
+            if (slider.Interactable == false)
             {
                 return;
             }
 
-            if(Mathf.Abs(slider.Value - value) < ValueSyncTolerance)
+            if (Mathf.Abs(slider.Value - value) < ValueSyncTolerance)
             {
                 return;
             }
@@ -135,12 +143,25 @@ namespace LiveAppUI.View
             slider.SetValueWithoutNotify(value);
         }
 
+        public void SetLockWithoutNotify(bool isLocked)
+        {
+            if (_lockToggle != null)
+            {
+                _lockToggle.SetActiveWithoutNotify(isLocked);
+            }
+        }
+
         private void ClearAll()
         {
-            foreach(ObservableSlider slider in _table.Values)
+            foreach (ObservableSlider slider in _table.Values)
             {
                 slider.SetIndeterminateValue();
                 slider.Interactable = false;
+            }
+
+            if (_lockToggle != null)
+            {
+                _lockToggle.Interactable = false;
             }
         }
 
@@ -148,7 +169,8 @@ namespace LiveAppUI.View
         {
             _onValueChanged.OnCompleted();
             _onValueChanged.Dispose();
+            _onLockChanged.OnCompleted();
+            _onLockChanged.Dispose();
         }
-
     }
 }

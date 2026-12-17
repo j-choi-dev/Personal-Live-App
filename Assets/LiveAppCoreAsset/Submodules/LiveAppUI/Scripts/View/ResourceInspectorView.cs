@@ -1,10 +1,8 @@
-using Amazon.S3.Model;
 using LiveApp.UI;
 using LiveApp.UI.Presenter;
 using LiveAppCore;
 using LiveAppUI.Domain;
 using LiveAppUI.Presenter;
-using StudioResourceSDK.Domain;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -54,6 +52,10 @@ namespace LiveAppUI.View
             = new Subject<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)>();
         public IObservable<(InspectorTransformProperty property, InspectorTransformAxis axis, float value)> OnValueChanged => _onValueChanged;
 
+        private Subject<bool> _onScaleLockChanged = new Subject<bool>();
+        public IObservable<bool> OnScaleLockChanged => _onScaleLockChanged;
+
+
         private void Awake()
         {
             foreach (TransformInspectorGroupView group in _groups)
@@ -80,6 +82,14 @@ namespace LiveAppUI.View
 
                 group.OnValueChanged
                     .Subscribe(_onValueChanged.OnNext)
+                    .AddTo(this);
+            }
+
+            //scale 그룹의 토글을 비율 고정 토글로 사용
+            if (TryGetScaleGroup(out TransformInspectorGroupView scaleGroup))
+            {
+                scaleGroup.OnLockChanged
+                    .Subscribe(_onScaleLockChanged.OnNext)
                     .AddTo(this);
             }
 
@@ -174,10 +184,27 @@ namespace LiveAppUI.View
             }
         }
 
+        public void SetScaleLockWithoutNotify(bool isLocked)
+        {
+            if (TryGetScaleGroup(out TransformInspectorGroupView scaleGroup))
+            {
+                scaleGroup.SetLockWithoutNotify(isLocked);
+            }
+        }
+
+        /// <summary>scale 채널을 담당하는 그룹</summary>
+        /// <remarks>x축 기준으로 찾음</remarks>
+        private bool TryGetScaleGroup(out TransformInspectorGroupView group)
+        {
+            return _table.TryGetValue((InspectorTransformProperty.Scale, InspectorTransformAxis.X), out group);
+        }
+
         private void OnDestroy()
         {
             _onValueChanged.OnCompleted();
             _onValueChanged.Dispose();
+            _onScaleLockChanged.OnCompleted();
+            _onScaleLockChanged.Dispose();
         }
     }
 }

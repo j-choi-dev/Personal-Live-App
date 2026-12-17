@@ -32,9 +32,12 @@ namespace LiveAppUI.Presenter
 
         private void SubscribeView()
         {
-            
             _view.OnValueChanged
                 .Subscribe(data => _model.SetValue(data.property, data.axis, data.value))
+                .AddTo(this);
+
+            _view.OnScaleLockChanged
+                .Subscribe(isLocked => _model.SetScaleLock(isLocked))
                 .AddTo(this);
         }
 
@@ -53,11 +56,12 @@ namespace LiveAppUI.Presenter
         {
             _view.ShowEmpty();
 
-            foreach(TransformInspectorChannelData channel in data._channels)
+            foreach (TransformInspectorChannelData channel in data._channels)
             {
                 _view.ShowChannel(channel.Property, channel.Axis, channel.Range, channel.Value);
             }
-        }
 
+            _view.SetScaleLockWithoutNotify(_model.IsScaleLocked);
+        }
     }
 }
