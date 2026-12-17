@@ -14,14 +14,6 @@ namespace StudioResourceSDK.Application
     /// </summary>
     public class TransformInspectorContext : ITransformInspectorContext
     {
-        // 표시 단위 -> 로컬 단위 변환 계수 (slider value 50 -> 로컬 0.5)
-        // @OH 채널 관련 정보들 세세한 설정을 SO로 변경 시 추후 해당 상수들도 이동할 예정 2026.12.16
-        private const float CharacterPositionScale = 0.01f;
-        private const float PropPositionScale = 0.01f;
-        /// <summary>
-        /// 배경은 UI라 계수 다르게 설정 (slider value 50 -> 500px)
-        /// </summary>
-        private const float BackgroundPositionScale = 10f;
         /// <summary>
         /// Scale 오프셋은 배율의 지수 (배율 = 2^값, 0 = 원래 크기)
         /// View의 배율 라벨 표시도 같은 밑을 사용하므로 수정 시 함께 수정할 것 <see cref="LiveAppUI.View.ObservableExponentSliderUGUI"/>
@@ -35,8 +27,8 @@ namespace StudioResourceSDK.Application
         /// <remarks> 현재는 읽기만 하며 Add,Remove등 함수는 사용하지 않음</remarks>
         private ISceneResourceListDomain _listDomain;
 
-        /// <summary>리소스 타입에 따른 슬라이더 정보dict</summary>
-        private Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>> _channels;
+        /// <summary> 타입별 채널 정의와 위치 계수 </summary>
+        private ITransformChannelSettings _channelSettings;
 
         /// <summary>대상 별 속성들 기준 상태</summary>
         private Dictionary<ITransformData, TransformBase> _bases = new Dictionary<ITransformData, TransformBase>();
@@ -53,10 +45,10 @@ namespace StudioResourceSDK.Application
         private Subject<TransformOffsetChangedData> _onOffsetChanged = new Subject<TransformOffsetChangedData>();
         public IObservable<TransformOffsetChangedData> OnOffsetChanged => _onOffsetChanged;
 
-        public TransformInspectorContext(ISceneResourceListDomain listDomain)
+        public TransformInspectorContext(ISceneResourceListDomain listDomain, ITransformChannelSettings settings)
         {
             _listDomain = listDomain;
-            _channels = CreateChannels();
+            _channelSettings = settings;
 
             // 리소스가 로드, 삭제 될 때마다 구독 대상을 목록에 맞춤
             Observable.Merge(
@@ -73,10 +65,9 @@ namespace StudioResourceSDK.Application
         //--------------implements-------------------------------
         public IReadOnlyList<TransformChannelInfo> GetChannels(ResourceType type)
         {
-            return _channels.TryGetValue(type, out IReadOnlyList<TransformChannelInfo> channels)
-                ? channels
-                : EmptyChannels;
+            return _channelSettings.GetChannels(type) ?? EmptyChannels;
         }
+
         public bool TryGetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, out float value)
         {
             value = 0f;
@@ -334,7 +325,7 @@ namespace StudioResourceSDK.Application
         /// <summary>
         /// offset -> 실제값 적용
         /// </summary>
-        private static void ApplyOffset(ResourceType type, ITransformData data,TransformBase tBase, TransformProperty prop, TransformAxis axis, float offset)
+        private void ApplyOffset(ResourceType type, ITransformData data,TransformBase tBase, TransformProperty prop, TransformAxis axis, float offset)
         {
             switch(prop)
             {
@@ -352,20 +343,9 @@ namespace StudioResourceSDK.Application
         }
 
         /// <summary>type에 따른 position 변경 시의 스케일 배율 값 반환</summary>
-        private static float GetPositionScale(ResourceType type)
+        private  float GetPositionScale(ResourceType type)
         {
-            switch (type)
-            {
-                case ResourceType.Character:
-                    return CharacterPositionScale;
-                case ResourceType.Prop:
-                    return PropPositionScale;
-                case ResourceType.BackGround:
-                    return BackgroundPositionScale;
-                default:
-                    return 1.0f;
-            }
-
+            return _channelSettings.GetPositionScale(type);
         }
 
         /// <summary>(속성, 축)에 일치하는 case에 값 get</summary>
@@ -475,49 +455,6 @@ namespace StudioResourceSDK.Application
 
             return Observable.Empty<float>();
 
-        }
-
-        /// <summary>
-        /// 프로퍼티에 따른 지원 가능한 목록들을 정적으로 미리 정의
-        /// </summary>
-        /// <remarks>
-        /// 현재는 모든 타입이 같은 채널 정보를 통해 만들어지도록 하였음
-        /// 추후 타입 별로 지원 항목 조정 필요 시 반영할 예정 @OH 26.12.16
-        /// </remarks>
-        private static Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>> CreateChannels()
-        {
-            return new Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>>
-            {
-                { ResourceType.Character,  CreateAllChannels() },
-                { ResourceType.Prop,       CreateAllChannels() },
-                { ResourceType.BackGround, CreateAllChannels()  },
-            };
-        }
-
-        // TODO @OH 여기서 코드로 작성하는 Channel 정보들은 추후 SO로 작성하고 주입하는 방식으로 변경할 예정 2026.12.16
-        /// <summary> 채널 정보 세팅</summary>
-        private static IReadOnlyList<TransformChannelInfo> CreateAllChannels()
-        {
-            return new List<TransformChannelInfo>
-            {
-                Channel(TransformProperty.Position, TransformAxis.X, -100f, 100f),
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f, 100f),
-                Channel(TransformProperty.Position, TransformAxis.Z, -100f, 100f),
-                Channel(TransformProperty.Rotation, TransformAxis.X, -180f, 180f),
-                Channel(TransformProperty.Rotation, TransformAxis.Y, -180f, 180f),
-                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f, 180f),
-                Channel(TransformProperty.Scale, TransformAxis.X, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
-                Channel(TransformProperty.Scale, TransformAxis.Y, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
-                Channel(TransformProperty.Scale, TransformAxis.Z, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
-            };
-        }
-
-        /// <summary>
-        /// 항목 하나 생성. 위 create부분에서 정의부가 너무 길어져서 유틸함수로 추가함
-        /// </summary>
-        private static TransformChannelInfo Channel(TransformProperty property, TransformAxis axis, float min, float max)
-        {
-            return new TransformChannelInfo(property, axis, new ValueRange(min, max));
         }
 
         private bool TryFindChannel(ResourceType type, TransformProperty prop, TransformAxis axis, out TransformChannelInfo channel)
