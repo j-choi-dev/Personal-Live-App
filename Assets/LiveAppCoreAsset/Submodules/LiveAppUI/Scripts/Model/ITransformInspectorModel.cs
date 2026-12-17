@@ -19,6 +19,9 @@ namespace LiveAppUI.Model
         /// </summary>
         IObservable<(InspectorTransformProperty prop, InspectorTransformAxis axis, float value)> OnValueChanged { get; }
 
+        /// <summary>비율 고정 scale 상태 </summary>
+        bool IsScaleLocked { get; }
+
         /// <summary>
         /// Inspector 대상 리소스오브젝트 지정
         /// </summary>
