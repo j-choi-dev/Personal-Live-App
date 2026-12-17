@@ -24,6 +24,5 @@ namespace StudioResourceSDK.Application
         bool TryGetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, out float value);
         /// <returns> 대상이 없거나 조절 가능한 항목이 아니면 false</returns>
         bool SetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, float value);
-
     }
 }

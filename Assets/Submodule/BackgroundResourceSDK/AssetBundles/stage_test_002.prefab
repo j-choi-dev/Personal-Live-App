@@ -52,6 +52,7 @@ MonoBehaviour:
   viewport: {fileID: 7911424641160218057}
   imageRect: {fileID: 7911424641160218057}
   image: {fileID: 978187491224781176}
+  _transformPivot: {fileID: 7911424641160218057}
 --- !u!1 &9075573715043784473
 GameObject:
   m_ObjectHideFlags: 0

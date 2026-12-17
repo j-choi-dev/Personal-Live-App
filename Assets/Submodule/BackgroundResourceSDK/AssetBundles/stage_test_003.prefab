@@ -127,3 +127,4 @@ MonoBehaviour:
   viewport: {fileID: 2649176542244169673}
   imageRect: {fileID: 2649176542244169673}
   image: {fileID: 4943820560171623288}
+  _transformPivot: {fileID: 2649176542244169673}

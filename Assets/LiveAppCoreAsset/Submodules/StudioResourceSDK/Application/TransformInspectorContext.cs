@@ -15,8 +15,13 @@ namespace StudioResourceSDK.Application
     public class TransformInspectorContext : ITransformInspectorContext
     {
         // 표시 단위 -> 로컬 단위 변환 계수 (slider value 50 -> 로컬 0.5)
+        // @OH 채널 관련 정보들 세세한 설정을 SO로 변경 시 추후 해당 상수들도 이동할 예정 2026.12.16
         private const float CharacterPositionScale = 0.01f;
         private const float PropPositionScale = 0.01f;
+        /// <summary>
+        /// 배경은 UI라 계수 다르게 설정 (slider value 50 -> 500px)
+        /// </summary>
+        private const float BackgroundPositionScale = 10f;
 
         /// <summary>
         /// Scale 오프셋은 배율의 지수 (배율 = 2^값, 0 = 원래 크기)
@@ -54,7 +59,8 @@ namespace StudioResourceSDK.Application
             // 리소스가 로드, 삭제 될 때마다 구독 대상을 목록에 맞춤
             Observable.Merge(
                 _listDomain.OnChangedCharacterList.AsUnitObservable(),
-                _listDomain.OnChangedPropList.AsUnitObservable())
+                _listDomain.OnChangedPropList.AsUnitObservable(),
+                _listDomain.OnChangedBackGroundList.AsUnitObservable())
                 .Subscribe(_ => SyncSubscriptions())
                 .AddTo(_disposable);
 
@@ -125,6 +131,14 @@ namespace StudioResourceSDK.Application
                 }
             }
 
+            foreach(var bg in _listDomain.BackGroundList)
+            {
+                if(bg is ITransformData data && data.CanTransform)
+                {
+                    alive[data] = (ResourceType.BackGround, bg.ID);
+                }
+            }
+
             //사라진 리소스가 있다면 구독 해제 및 기준 상태 정리
             foreach(ITransformData key in _subscriptions.Keys.ToList())
             {
@@ -178,6 +192,9 @@ namespace StudioResourceSDK.Application
                     break;
                 case ResourceType.Prop:
                     data = _listDomain.PropList.FirstOrDefault(arg => arg.ID == id) as ITransformData;
+                    break;
+                case ResourceType.BackGround:
+                    data = _listDomain.BackGroundList.FirstOrDefault(arg => arg.ID == id) as ITransformData;
                     break;
                 default:
                     data = null;
@@ -235,17 +252,17 @@ namespace StudioResourceSDK.Application
 
                 case TransformProperty.Scale:
                     {
-                        float baseScale = tBase.ScaleX; //현재는 비율 고정이라 x축을 대표로 사용 @OH 26.11.12
-                        float currentScale = data.ScaleX;
+                        float baseScale = tBase.Get(prop, axis); //axis마다 자기 기준값 대비 배율의 지수 ex) 2배 -> 1, 0.5배 -> -1
+                        float currentScale = GetRaw(data, prop, axis);
                         if (baseScale <= 0.0f || currentScale <= 0.0f)
                         {
                             return 0.0f; // 0 이하는 로그 계산 불가
                         }
                         return UnityEngine.Mathf.Log(currentScale / baseScale, ScaleExponentBase);
                     }
+
                 default:
                     return 0.0f;
-
             }
         }
 
@@ -263,16 +280,9 @@ namespace StudioResourceSDK.Application
                     SetRaw(data, prop, axis, tBase.Get(prop, axis) + offset);
                     break;
                 case TransformProperty.Scale:
-                    {
-                        // 세 축에 같은 배율을 곱해 원래 비율 유지
-                        // Z까지 스케일링하는 이유: 불균일 스케일로 인한 렌더링 왜곡 방지
-                        // Z 변경으로 깊이 순서 문제가 생기면 Z만 기준값(transformBase.ScaleZ)을 유지할 것
-                        float multiplier = UnityEngine.Mathf.Pow(ScaleExponentBase, offset);
-                        data.SetScaleX(tBase.ScaleX * multiplier);
-                        data.SetScaleY(tBase.ScaleY * multiplier);
-                        data.SetScaleZ(tBase.ScaleZ * multiplier);
-                        break;
-                    }
+                    //axis마다 자기 기준값에 배율(2^offset) 곱셈해서 적용
+                    SetRaw(data, prop, axis, tBase.Get(prop, axis) * UnityEngine.Mathf.Pow(ScaleExponentBase, offset));
+                    break;
             }    
         }
 
@@ -285,6 +295,8 @@ namespace StudioResourceSDK.Application
                     return CharacterPositionScale;
                 case ResourceType.Prop:
                     return PropPositionScale;
+                case ResourceType.BackGround:
+                    return BackgroundPositionScale;
                 default:
                     return 1.0f;
             }
@@ -401,46 +413,40 @@ namespace StudioResourceSDK.Application
         }
 
         /// <summary>
-        /// 프로퍼티에 따른 지원 가능한 목록들 정적으로 미리 정의
+        /// 프로퍼티에 따른 지원 가능한 목록들을 정적으로 미리 정의
         /// </summary>
-        /// // @OH Background 지원 작업 해야함 26.12.16
+        /// <remarks>
+        /// 현재는 모든 타입이 같은 채널 정보를 통해 만들어지도록 하였음
+        /// 추후 타입 별로 지원 항목 조정 필요 시 반영할 예정 @OH 26.12.16
+        /// </remarks>
         private static Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>> CreateChannels()
         {
             return new Dictionary<ResourceType, IReadOnlyList<TransformChannelInfo>>
             {
-                { ResourceType.Character, CreateCharacterChannels() },
-                { ResourceType.Prop,      CreatePropChannels() },
-                //{ ResourceType.BackGround, }
+                { ResourceType.Character,  CreateAllChannels() },
+                { ResourceType.Prop,       CreateAllChannels() },
+                { ResourceType.BackGround, CreateAllChannels()  },
             };
         }
 
-        private static IReadOnlyList<TransformChannelInfo> CreateCharacterChannels()
+        // TODO @OH 여기서 코드로 작성하는 Channel 정보들은 추후 SO로 작성하고 주입하는 방식으로 변경할 예정 2026.12.16
+        /// <summary> 채널 정보 세팅</summary>
+        private static IReadOnlyList<TransformChannelInfo> CreateAllChannels()
         {
             return new List<TransformChannelInfo>
             {
-                Channel(TransformProperty.Position, TransformAxis.X, -50f,50f),
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f,100f),
-                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f,180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Position, TransformAxis.X, -100f, 100f),
+                Channel(TransformProperty.Position, TransformAxis.Y, -100f, 100f),
+                Channel(TransformProperty.Position, TransformAxis.Z, -100f, 100f),
+                Channel(TransformProperty.Rotation, TransformAxis.X, -180f, 180f),
+                Channel(TransformProperty.Rotation, TransformAxis.Y, -180f, 180f),
+                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f, 180f),
+                Channel(TransformProperty.Scale, TransformAxis.X, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.Y, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
+                Channel(TransformProperty.Scale, TransformAxis.Z, -2f, 2f),//2^-2 ~ 2^2 = 0.25배 ~ 4배
             };
         }
 
-        private static IReadOnlyList<TransformChannelInfo> CreatePropChannels()
-        {
-            return new List<TransformChannelInfo>
-            {
-                Channel(TransformProperty.Position, TransformAxis.X, -50f,50f),
-                Channel(TransformProperty.Position, TransformAxis.Y, -100f,100f),
-                Channel(TransformProperty.Rotation, TransformAxis.Z, -180f,180f),
-                Channel(TransformProperty.Scale, TransformAxis.Uniform, -2f, 2f), //2^-2 ~ 2^2 = 0.25배 ~ 4배
-            };
-        }
-
-        // @OH Background 지원 작업 해야함 26.12.16
-        private static IReadOnlyList<TransformChannelInfo> CreateBGChannels()
-        {
-            return new List<TransformChannelInfo>();
-        }
         /// <summary>
         /// 항목 하나 생성. 위 create부분에서 정의부가 너무 길어져서 유틸함수로 추가함
         /// </summary>

@@ -86,8 +86,7 @@ namespace StudioResourceSDK.Application
                 case TransformProperty.Scale:
                     switch (axis)
                     {
-                        case TransformAxis.X:
-                        case TransformAxis.Uniform: return ScaleX;
+                        case TransformAxis.X: return ScaleX;
                         case TransformAxis.Y: return ScaleY;
                         case TransformAxis.Z: return ScaleZ;
                     }
