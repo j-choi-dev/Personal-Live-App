@@ -519,6 +519,16 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6736994054291169668}
     m_Modifications:
+    - target: {fileID: 419196238078616890, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
+      propertyPath: m_text
+      value: 'Z
+
+'
+      objectReference: {fileID: 0}
+    - target: {fileID: 419196238078616890, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
+      propertyPath: m_HorizontalAlignment
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1636551668623692776, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -545,7 +555,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2373108640818748786, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2373108640818748786, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_SizeDelta.x
@@ -589,7 +599,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2373108640818748786, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 25
+      value: -400
       objectReference: {fileID: 0}
     - target: {fileID: 2373108640818748786, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -603,9 +613,21 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6417621106813940778, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 6417621106813940778, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -20
+      objectReference: {fileID: 0}
     - target: {fileID: 7705241732003066145, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
       propertyPath: m_Name
       value: ZAxisSlider
+      objectReference: {fileID: 0}
+    - target: {fileID: 7705241732003066145, guid: 9d99aedac30bfa24f9047d34ce93177f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
