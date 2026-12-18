@@ -5,6 +5,7 @@ using StudioResourceSDK.Infrastructure;
 using StudioSystemSDK.Domain;
 using StudioSystemSDK.Infrastructure;
 using System;
+using UnityEngine;
 using Zenject;
 
 
@@ -12,6 +13,7 @@ namespace StudioResourceSDK.Installer
 {
     public class SystemResourceSDKInstaller : MonoInstaller
     {
+        [SerializeField] private TransformChannelSettings _transformChannelSettings = null;
 
         public override void InstallBindings()
         {
@@ -60,6 +62,10 @@ namespace StudioResourceSDK.Installer
                 .Bind<ITransformInspectorContext>()
                 .To<TransformInspectorContext>()
                 .AsSingle();
+
+            Container
+                .Bind<ITransformChannelSettings>()
+                .FromInstance(_transformChannelSettings);
 
             Container
                 .Bind<IResourceTableLoadDomain>()
