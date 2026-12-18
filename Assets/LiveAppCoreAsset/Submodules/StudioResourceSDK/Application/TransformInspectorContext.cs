@@ -15,13 +15,10 @@ namespace StudioResourceSDK.Application
     public class TransformInspectorContext : ITransformInspectorContext
     {
         /// <summary>
-        /// Scale 오프셋은 배율의 지수 (배율 = 2^값, 0 = 원래 크기)
+        /// 리소스 타입이 뭐든 해당 밑은 유지하고 min, max는 해당 밑의 지수를 통해 조절(scale 배율 = 2^값, 0 = 원래 크기)
         /// View의 배율 라벨 표시도 같은 밑을 사용하므로 수정 시 함께 수정할 것 <see cref="LiveAppUI.View.ObservableExponentSliderUGUI"/>
         /// </summary>
         private const float ScaleExponentBase = 2.0f;
-
-        /// <summary>지원하지 않는 항목은 미리 만들어 놓은 해당 빈채널로 처리</summary>
-        private IReadOnlyList<TransformChannelInfo> EmptyChannels = Array.Empty<TransformChannelInfo>();
 
         /// <summary>목록 조회 및 로드,삭제 알림용. </summary>
         /// <remarks> 현재는 읽기만 하며 Add,Remove등 함수는 사용하지 않음</remarks>
@@ -65,7 +62,7 @@ namespace StudioResourceSDK.Application
         //--------------implements-------------------------------
         public IReadOnlyList<TransformChannelInfo> GetChannels(ResourceType type)
         {
-            return _channelSettings.GetChannels(type) ?? EmptyChannels;
+            return _channelSettings.GetChannels(type);
         }
 
         public bool TryGetValue(ResourceType type, string id, TransformProperty prop, TransformAxis axis, out float value)

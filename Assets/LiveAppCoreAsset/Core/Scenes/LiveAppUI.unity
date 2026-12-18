@@ -2792,7 +2792,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13437c98bb8b3e6478612547dcc9fd15, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StudioResourceSDK.Application.SystemResourceSDKInstaller
-  _transformChannelSettings: {fileID: 11400000, guid: 3d8d7f54cdc952b4eb6fc0c162ed4fc4, type: 2}
+  _transformChannelSettings: {fileID: 11400000, guid: b07c7fb8806aa3e46ad92e16fed0a705, type: 2}
 --- !u!1 &1974568581
 GameObject:
   m_ObjectHideFlags: 0
