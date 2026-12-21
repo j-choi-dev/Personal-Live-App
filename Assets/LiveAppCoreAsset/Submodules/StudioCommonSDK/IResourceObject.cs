@@ -1,4 +1,5 @@
-﻿
+﻿using System;
+
 namespace StudioCommonSDK.Domain
 {
     /// <summary>
@@ -12,7 +13,20 @@ namespace StudioCommonSDK.Domain
     /// 그렇다면 해당 enum을 common으로 옮길 지
     public interface IResourceObject
     {
+        /// <summary>
+        /// 리소스 오브젝트의 고유한 ID, 한 번 설정하면 변경 못하도록 할 것
+        /// </summary>
         string ID { get; } 
+
+        /// <summary>
+        /// 씬에 로드된 오브젝트 활성화 상태
+        /// </summary>
+        bool IsActive { get; }
+
+        /// <summary>
+        /// IsActive 값이 실제로 바뀌었을 때만 발행
+        /// </summary>
+        IObservable<bool> OnActiveChanged { get; }
 
         /// <summary>
         /// 로드 직후 생성하는 쪽이 한 번만 호출하고 이미 ID가 있으면 무시
@@ -30,5 +44,10 @@ namespace StudioCommonSDK.Domain
         /// 현재 외부에서 해당 인터페이스를 호출하는 곳이 없고 각 infra의 내부 start,awake에서 호출하는 중
         /// 리소스는 초기화 단계를 거친다는 정의 용도인지, 외부에서 호출할 계획이 없다면 인터페이스에서 삭제할 지
         void Init();
+
+        /// <summary>
+        /// 씬에 로드된 오브젝트 활성화 상태 변경 
+        /// </summary>
+        void SetActive(bool isActive);
     }
 }
