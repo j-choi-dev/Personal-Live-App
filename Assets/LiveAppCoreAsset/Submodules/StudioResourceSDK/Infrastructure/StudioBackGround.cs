@@ -15,6 +15,10 @@ namespace StudioResourceSDK.Infrastructure
         [SerializeField] private Transform _transformPivot = null;
 
         public string ID { get; private set; }
+        public bool IsActive => gameObject.activeSelf;
+
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
         //----------------------------------------------ITransformData Field
         public Transform TransformPivot => _transformPivot;
         public bool CanTransform => _transformPivot != null;
@@ -150,6 +154,17 @@ namespace StudioResourceSDK.Infrastructure
             }
 
             ID = id;
+        }
+
+        public void SetActive(bool isActive)
+        {
+            if (gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
         }
 
         public void SetPositionX(float positionX)

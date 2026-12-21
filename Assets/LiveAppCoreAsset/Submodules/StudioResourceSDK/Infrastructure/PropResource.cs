@@ -58,6 +58,10 @@ namespace StudioResourceSDK.Infrastructure
         private const float RotationSyncTolerance = 0.1f;
 
         public string ID { get; private set; }
+        public bool IsActive => gameObject.activeSelf;
+
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
 
         public void SetID(string id)
         {
@@ -84,10 +88,20 @@ namespace StudioResourceSDK.Infrastructure
                 Debug.Log($"[PropResource] _transformPivot이 연결되지 않아 Transform 조작이 불가합니다. Name={name}", this);
             }
         }
+        public void SetActive(bool isActive)
+        {
+            if (gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
+        }
 
         //-----------------------------------------------------------------Transform methods
         //setter들은 실제로 값이 바뀌었을 때만 이벤트 발행하도록 했음
-       
+
         public void SetPositionX(float positionX)
         {
             Vector3 position = _transformPivot.localPosition;

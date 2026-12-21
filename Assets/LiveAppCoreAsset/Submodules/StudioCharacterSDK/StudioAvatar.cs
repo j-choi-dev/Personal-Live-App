@@ -58,6 +58,7 @@ namespace StudioCharacterSDK.Infrastructure
         public bool IsInitialized => _isInitialized;
 
         public string ID { get; private set; }
+        public bool IsActive => gameObject.activeSelf;
 
         public float FaceAngleX => _updateFaceAngleX;
 
@@ -122,6 +123,8 @@ namespace StudioCharacterSDK.Infrastructure
         private Subject<float> _onChangeBodyAngleZ = new Subject<float>();
         public IObservable<float> OnChangeBodyAngleZ => _onChangeBodyAngleZ;
 
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
         //---------------------------------------------------------------------------------------ITransformData
         public Transform TransformPivot => _transformPivot;
         public bool CanTransform => _transformPivot != null;
@@ -321,6 +324,17 @@ namespace StudioCharacterSDK.Infrastructure
         public void SetBodyAngleX( float value ) => _updateBodyAngleX = value;
         public void SetBodyAngleY( float value ) => _updateBodyAngleY = value;
         public void SetBodyAngleZ( float value ) => _updateBodyAngleZ = value;
+
+        public void SetActive(bool isActive)
+        {
+            if(gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
+        }
 
         private void ApplyLipSyncValue( LipSyncVowelData value )
         {
