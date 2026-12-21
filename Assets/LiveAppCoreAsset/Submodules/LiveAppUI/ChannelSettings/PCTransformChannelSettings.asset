@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 837443c080baa644894a8a29e6bbd532, type: 3}
+  m_Name: PCTransformChannelSettings
+  m_EditorClassIdentifier: Assembly-CSharp::StudioResourceSDK.Infrastructure.TransformChannelSettings
+  _types:
+  - Type: 1
+    PositionScale: 0.01
+    Channels:
+    - Property: 0
+      Axis: 0
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 1
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 2
+      Min: -100
+      Max: 100
+    - Property: 1
+      Axis: 0
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 1
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 2
+      Min: -180
+      Max: 180
+    - Property: 2
+      Axis: 0
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 1
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 2
+      Min: -2
+      Max: 2
+  - Type: 3
+    PositionScale: 0.01
+    Channels:
+    - Property: 0
+      Axis: 0
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 1
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 2
+      Min: -100
+      Max: 100
+    - Property: 1
+      Axis: 0
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 1
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 2
+      Min: -180
+      Max: 180
+    - Property: 2
+      Axis: 0
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 1
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 2
+      Min: -2
+      Max: 2
+  - Type: 2
+    PositionScale: 10
+    Channels:
+    - Property: 0
+      Axis: 0
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 1
+      Min: -100
+      Max: 100
+    - Property: 0
+      Axis: 2
+      Min: -100
+      Max: 100
+    - Property: 1
+      Axis: 0
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 1
+      Min: -180
+      Max: 180
+    - Property: 1
+      Axis: 2
+      Min: -180
+      Max: 180
+    - Property: 2
+      Axis: 0
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 1
+      Min: -2
+      Max: 2
+    - Property: 2
+      Axis: 2
+      Min: -2
+      Max: 2
