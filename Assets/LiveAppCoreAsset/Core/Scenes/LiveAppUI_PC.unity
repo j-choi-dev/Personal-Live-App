@@ -1143,7 +1143,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 564772396074407428, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0005828416
+      value: 0.00009570193
       objectReference: {fileID: 0}
     - target: {fileID: 630025813285495451, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1155,7 +1155,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 873010737266811815, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0006557968
+      value: 0.00008400619
       objectReference: {fileID: 0}
     - target: {fileID: 914902428677726665, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1211,6 +1211,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1086547977939116326, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1086547977939116326, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+      propertyPath: m_AnchorMin.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1110068024272263406, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
@@ -1331,7 +1335,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2231913488943685617, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.000586494
+      value: 0.000094266914
       objectReference: {fileID: 0}
     - target: {fileID: 2323272927686537109, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1783,11 +1787,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8195697903274969271, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 780
+      value: 880
+      objectReference: {fileID: 0}
+    - target: {fileID: 8195697903274969271, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 600
       objectReference: {fileID: 0}
     - target: {fileID: 8195697903274969271, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 300
+      value: 320
       objectReference: {fileID: 0}
     - target: {fileID: 8195697903274969271, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
