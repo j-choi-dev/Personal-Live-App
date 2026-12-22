@@ -1,4 +1,5 @@
 ﻿using System;
+using StudioNetworkSDK.Domain;
 
 namespace StudioCommonSDK.Domain
 {
@@ -30,6 +31,11 @@ namespace StudioCommonSDK.Domain
         /// TODO @OH 26.12.22 해당 부분에 구현은 추후 카메라 컬링 작업 시 진행할 예정 
         /// </remarks>
         ResourceDiplayMode DisplayMode { get; }
+
+        /// <summary>
+        /// 해당 리소스 오브젝트를 다운로드한 스테이징 서버
+        /// </summary>
+        ServerType Server { get; }
 
         /// <summary>
         /// IsActive 값이 실제로 바뀌었을 때만 발행
@@ -75,5 +81,10 @@ namespace StudioCommonSDK.Domain
         /// 구현 시 Cubism의 커스텀 렌더 패스에 Culling Mask가 적용되는 지와 Background가 layer 컬링이 적용되는 지 체크 
         /// </remarks>
         void SetDisplayMode(ResourceDiplayMode mode);
+
+        /// <summary>
+        /// 로드 직후 Loader가 한 번만 호출하고 이미 설정되었으면 무시
+        /// </summary>
+        void SetServer(ServerType server);
     }
 }
