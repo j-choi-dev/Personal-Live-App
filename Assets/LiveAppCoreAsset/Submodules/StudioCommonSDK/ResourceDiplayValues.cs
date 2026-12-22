@@ -7,7 +7,7 @@ namespace StudioCommonSDK.Domain
     /// <remarks>
     /// Inspector UI의 Show filter 드롭다운과 같아야 함 @OH 26.12.22
     /// </remarks>
-    public enum ResourceDiplayMode
+    public enum ResourceDisplayMode
     {
         Show,       //모든 카메라에 출력
         Preview,    //미리 보기용 카메라에만 출력 
