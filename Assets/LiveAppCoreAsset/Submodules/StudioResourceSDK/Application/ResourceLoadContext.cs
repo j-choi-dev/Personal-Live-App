@@ -70,6 +70,7 @@ namespace StudioResourceSDK.Application
                         characterRawObj.transform.localScale = Vector3.one;
                         var character = characterRawObj.GetComponent<ICharacter>();
                         character.SetID(resourceId);
+                        character.SetServer(serverType);
 
                         _sceneResourceListDomain.AddCharacter(character);
                         if (characterRawObj.GetComponent<EventCollection>() != null)
@@ -93,6 +94,7 @@ namespace StudioResourceSDK.Application
                         }
                         var bg = bgRawObj.GetComponent<IBackground>();
                         bg.SetID(resourceId);
+                        bg.SetServer(serverType);
                         _sceneResourceListDomain.AddBackGround(bg);
                         _sceneResourceLifecycleContext.RegisterGimmick(resourceId, bgRawObj);
                         break;
@@ -101,7 +103,7 @@ namespace StudioResourceSDK.Application
                         propRawObj.transform.localScale = Vector3.one;
                         var prop = propRawObj.GetComponent<IProp>();
                         prop.SetID(resourceId);
-
+                        prop.SetServer(serverType);
                         _sceneResourceListDomain.AddProp(prop);
                         if (propRawObj.GetComponent<EventCollection>() != null)
                         {
