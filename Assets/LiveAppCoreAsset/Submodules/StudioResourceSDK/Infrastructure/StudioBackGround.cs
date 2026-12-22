@@ -1,4 +1,5 @@
 using StudioResourceSDK.Domain;
+using StudioCommonSDK.Domain;
 using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
@@ -66,6 +67,19 @@ namespace StudioResourceSDK.Infrastructure
         /// </summary>
         /// 아래 변수값보다 크면 회전 값 갱신
         private const float RotationSyncTolerance = 0.1f;
+
+        //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
+        //-----------------------------camera culling area
+        private ResourceDiplayMode _displayMode = ResourceDiplayMode.Show;
+        public ResourceDiplayMode DisplayMode => _displayMode;
+
+        public IObservable<ResourceDiplayMode> OnDisplayModeChanged => Observable.Never<ResourceDiplayMode>();
+
+        public void SetDisplayMode(ResourceDiplayMode mode)
+        {
+            Debug.LogWarning("[StudioBackGround] SetDisplayMode는 아직 미구현 상태입니다.");
+        }
+        //-----------------------------/camera culling area
 
 
         private void Awake()

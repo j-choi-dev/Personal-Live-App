@@ -1,7 +1,8 @@
+using StudioCommonSDK.Domain;
 using StudioResourceSDK.Domain;
-using UnityEngine;
-using UniRx;
 using System;
+using UniRx;
+using UnityEngine;
 
 namespace StudioResourceSDK.Infrastructure
 {
@@ -41,6 +42,19 @@ namespace StudioResourceSDK.Infrastructure
         public float ScaleX => _transformPivot.localScale.x;
         public float ScaleY => _transformPivot.localScale.y;
         public float ScaleZ => _transformPivot.localScale.z;
+
+        //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
+        //-----------------------------camera culling area
+        private ResourceDiplayMode _displayMode = ResourceDiplayMode.Show;
+        public ResourceDiplayMode DisplayMode => _displayMode;
+
+        public IObservable<ResourceDiplayMode> OnDisplayModeChanged => Observable.Never<ResourceDiplayMode>();
+
+        public void SetDisplayMode(ResourceDiplayMode mode)
+        {
+            Debug.LogWarning("[PropResource] SetDisplayMode는 아직 미구현 상태입니다.");
+        }
+        //-----------------------------/camera culling area
 
         //---------------------------------------------------------------------------------------/ITransformData
 
