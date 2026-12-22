@@ -111,7 +111,7 @@ namespace StudioResourceSDK.Infrastructure
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             Debug.Log($"Prop :: {ID} Init");
 

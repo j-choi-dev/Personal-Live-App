@@ -196,7 +196,7 @@ namespace StudioCharacterSDK.Infrastructure
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             _isInitialized = false;
 

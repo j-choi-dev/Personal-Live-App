@@ -60,18 +60,9 @@ namespace StudioResourceSDK.Domain
         void SetID(string id);
 
         /// <summary>
-        /// 리소스 오브젝트 초기화 세팅
-        /// </summary>
-        /// @OH 리팩토링 요소 26.12.21
-        /// 현재 외부에서 해당 인터페이스를 호출하는 곳이 없고 각 infra의 내부 start,awake에서 호출하는 중
-        /// 리소스는 초기화 단계를 거친다는 정의 용도인 것인지, 외부에서 호출할 계획이 없다면 인터페이스에서 삭제할 지 고려해볼 것 
-        void Init();
-
-        /// <summary>
         /// 씬에 로드된 오브젝트 활성화 상태 변경 
         /// </summary>
         void SetActive(bool isActive);
-
 
         /// <summary>
         /// 표시 모드 변경

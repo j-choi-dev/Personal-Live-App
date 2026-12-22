@@ -93,7 +93,7 @@ namespace StudioResourceSDK.Infrastructure
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             if( viewport == null || imageRect == null || image == null || image.sprite == null )
             {
