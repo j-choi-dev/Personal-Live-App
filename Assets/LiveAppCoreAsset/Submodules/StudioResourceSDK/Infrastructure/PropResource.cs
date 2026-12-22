@@ -1,5 +1,6 @@
 using StudioCommonSDK.Domain;
 using StudioResourceSDK.Domain;
+using StudioNetworkSDK.Domain;
 using System;
 using UniRx;
 using UnityEngine;
@@ -43,6 +44,8 @@ namespace StudioResourceSDK.Infrastructure
         public float ScaleY => _transformPivot.localScale.y;
         public float ScaleZ => _transformPivot.localScale.z;
 
+        //---------------------------------------------------------------------------------------/ITransformData
+
         //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
         //-----------------------------camera culling area
         private ResourceDiplayMode _displayMode = ResourceDiplayMode.Show;
@@ -55,8 +58,6 @@ namespace StudioResourceSDK.Infrastructure
             Debug.LogWarning("[PropResource] SetDisplayMode는 아직 미구현 상태입니다.");
         }
         //-----------------------------/camera culling area
-
-        //---------------------------------------------------------------------------------------/ITransformData
 
         /// <summary>
         /// 마지막으로 설정한 회전 각도 캐싱
@@ -72,6 +73,7 @@ namespace StudioResourceSDK.Infrastructure
         private const float RotationSyncTolerance = 0.1f;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
         public bool IsActive => gameObject.activeSelf;
 
         private Subject<bool> _onActiveChanged = new Subject<bool>();
@@ -86,6 +88,23 @@ namespace StudioResourceSDK.Infrastructure
             }
 
             ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if (Server != ServerType.None)
+            {
+                Debug.LogWarning($"[PropResource] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if (server == ServerType.None)
+            {
+                Debug.LogWarning($"[PropResource] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
         }
 
         private void Awake()

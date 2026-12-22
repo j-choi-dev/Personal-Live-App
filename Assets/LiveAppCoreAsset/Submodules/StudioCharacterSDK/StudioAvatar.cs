@@ -6,6 +6,7 @@ using System;
 using System.Linq;
 using UniRx;
 using UnityEngine;
+using StudioNetworkSDK.Domain;
 
 namespace StudioCharacterSDK.Infrastructure
 {
@@ -59,6 +60,8 @@ namespace StudioCharacterSDK.Infrastructure
         public bool IsInitialized => _isInitialized;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
+
         public bool IsActive => gameObject.activeSelf;
 
         public float FaceAngleX => _updateFaceAngleX;
@@ -186,6 +189,7 @@ namespace StudioCharacterSDK.Infrastructure
             Debug.LogWarning("[StudioAvatar] SetDisplayMode는 아직 미구현 상태입니다.");
         }
         //-----------------------------/camera culling area
+
 
         private void Awake()
         {
@@ -398,6 +402,23 @@ namespace StudioCharacterSDK.Infrastructure
             }
 
             ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if(Server != ServerType.None)
+            {
+                Debug.LogWarning($"[StudioAvatar] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if(server == ServerType.None)
+            {
+                Debug.LogWarning($"[StudioAvatar] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
         }
 
         public void SetLipSync( LipSyncVowelData value )

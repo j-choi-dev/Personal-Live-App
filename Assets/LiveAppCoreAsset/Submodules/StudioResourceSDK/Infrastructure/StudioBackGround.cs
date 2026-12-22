@@ -1,5 +1,6 @@
 using StudioResourceSDK.Domain;
 using StudioCommonSDK.Domain;
+using StudioNetworkSDK.Domain;
 using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
@@ -16,6 +17,7 @@ namespace StudioResourceSDK.Infrastructure
         [SerializeField] private Transform _transformPivot = null;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
         public bool IsActive => gameObject.activeSelf;
 
         private Subject<bool> _onActiveChanged = new Subject<bool>();
@@ -168,6 +170,23 @@ namespace StudioResourceSDK.Infrastructure
             }
 
             ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if (Server != ServerType.None)
+            {
+                Debug.LogWarning($"[StudioBackGround] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if (server == ServerType.None)
+            {
+                Debug.LogWarning($"[StudioBackGround] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
         }
 
         public void SetActive(bool isActive)
