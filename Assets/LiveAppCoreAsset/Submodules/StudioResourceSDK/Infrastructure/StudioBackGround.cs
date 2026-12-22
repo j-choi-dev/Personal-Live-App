@@ -149,7 +149,7 @@ namespace StudioResourceSDK.Infrastructure
         {
             if (string.IsNullOrEmpty(ID) == false)
             {
-                Debug.LogWarning($"[StudioBackGround] {GetType().Name} ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
+                Debug.LogWarning($"[StudioBackGround] ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
                 return;
             }
 

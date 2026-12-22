@@ -67,7 +67,7 @@ namespace StudioResourceSDK.Infrastructure
         {
             if (string.IsNullOrEmpty(ID) == false)
             {
-                Debug.LogWarning($"[PropResource] {GetType().Name} ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
+                Debug.LogWarning($"[PropResource] ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
                 return;
             }
 
@@ -83,9 +83,9 @@ namespace StudioResourceSDK.Infrastructure
         {
             Debug.Log($"Prop :: {ID} Init");
 
-            if (CanTransform)
+            if (CanTransform == false)
             {
-                Debug.Log($"[PropResource] _transformPivot이 연결되지 않아 Transform 조작이 불가합니다. Name={name}", this);
+                Debug.LogError($"[PropResource] _transformPivot이 연결되지 않아 Transform 조작이 불가합니다. Name={name}", this);
             }
         }
         public void SetActive(bool isActive)
