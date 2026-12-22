@@ -72,12 +72,12 @@ namespace StudioResourceSDK.Infrastructure
 
         //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
         //-----------------------------camera culling area
-        private ResourceDiplayMode _displayMode = ResourceDiplayMode.Show;
-        public ResourceDiplayMode DisplayMode => _displayMode;
+        private ResourceDisplayMode _displayMode = ResourceDisplayMode.Show;
+        public ResourceDisplayMode DisplayMode => _displayMode;
 
-        public IObservable<ResourceDiplayMode> OnDisplayModeChanged => Observable.Never<ResourceDiplayMode>();
+        public IObservable<ResourceDisplayMode> OnDisplayModeChanged => Observable.Never<ResourceDisplayMode>();
 
-        public void SetDisplayMode(ResourceDiplayMode mode)
+        public void SetDisplayMode(ResourceDisplayMode mode)
         {
             Debug.LogWarning("[StudioBackGround] SetDisplayMode는 아직 미구현 상태입니다.");
         }
