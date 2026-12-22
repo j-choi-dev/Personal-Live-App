@@ -24,9 +24,25 @@ namespace StudioCommonSDK.Domain
         bool IsActive { get; }
 
         /// <summary>
+        /// 현재 리소스 오브젝트의 표시 모드
+        /// </summary>
+        /// <remarks>
+        /// TODO @OH 26.12.22 해당 부분에 구현은 추후 카메라 컬링 작업 시 진행할 예정 
+        /// </remarks>
+        ResourceDiplayMode DisplayMode { get; }
+
+        /// <summary>
         /// IsActive 값이 실제로 바뀌었을 때만 발행
         /// </summary>
         IObservable<bool> OnActiveChanged { get; }
+
+        /// <summary>
+        /// 표시 모드가 실제로 바꼈을 때만 이벤트 발행
+        /// </summary>
+        /// <remarks>
+        /// TODO @OH 26.12.22 해당 부분에 구현은 추후 카메라 컬링 작업 시 진행할 예정 
+        /// </remarks>
+        IObservable<ResourceDiplayMode> OnDisplayModeChanged { get; }
 
         /// <summary>
         /// 로드 직후 생성하는 쪽이 한 번만 호출하고 이미 ID가 있으면 무시
@@ -42,12 +58,22 @@ namespace StudioCommonSDK.Domain
         /// </summary>
         /// @OH 리팩토링 요소 26.12.21
         /// 현재 외부에서 해당 인터페이스를 호출하는 곳이 없고 각 infra의 내부 start,awake에서 호출하는 중
-        /// 리소스는 초기화 단계를 거친다는 정의 용도인지, 외부에서 호출할 계획이 없다면 인터페이스에서 삭제할 지
+        /// 리소스는 초기화 단계를 거친다는 정의 용도인 것인지, 외부에서 호출할 계획이 없다면 인터페이스에서 삭제할 지 고려해볼 것 
         void Init();
 
         /// <summary>
         /// 씬에 로드된 오브젝트 활성화 상태 변경 
         /// </summary>
         void SetActive(bool isActive);
+
+
+        /// <summary>
+        /// 표시 모드 변경
+        /// </summary>
+        /// <remarks>
+        /// TODO @OH 26.12.22 해당 부분에 구현은 추후 카메라 컬링 작업 시 진행할 예정 
+        /// 구현 시 Cubism의 커스텀 렌더 패스에 Culling Mask가 적용되는 지와 Background가 layer 컬링이 적용되는 지 체크 
+        /// </remarks>
+        void SetDisplayMode(ResourceDiplayMode mode);
     }
 }
