@@ -1,7 +1,6 @@
 ﻿using Live2D.Cubism.Core;
 using StudioCharacterSDK.Domain;
 using StudioResourceSDK.Domain;
-using StudioCommonSDK.Domain;
 using System;
 using System.Linq;
 using UniRx;

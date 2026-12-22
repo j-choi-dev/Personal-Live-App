@@ -1,5 +1,4 @@
-﻿
-namespace StudioCommonSDK.Domain
+﻿namespace StudioResourceSDK.Domain
 {
     /// <summary>
     /// 리소스의 카메라 컬링모드 정의 enum 

@@ -1,7 +1,7 @@
 ﻿using System;
 using StudioNetworkSDK.Domain;
 
-namespace StudioCommonSDK.Domain
+namespace StudioResourceSDK.Domain
 {
     /// <summary>
     /// 리소스 오브젝트가 무엇인지 정의하는 최상위 추상화 인터페이스

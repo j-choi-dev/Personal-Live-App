@@ -1,4 +1,4 @@
-using StudioCommonSDK.Domain;
+using StudioResourceSDK.Domain;
 
 namespace StudioResourceSDK.Domain
 {

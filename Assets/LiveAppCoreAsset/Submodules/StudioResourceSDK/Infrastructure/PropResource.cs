@@ -1,4 +1,3 @@
-using StudioCommonSDK.Domain;
 using StudioResourceSDK.Domain;
 using StudioNetworkSDK.Domain;
 using System;

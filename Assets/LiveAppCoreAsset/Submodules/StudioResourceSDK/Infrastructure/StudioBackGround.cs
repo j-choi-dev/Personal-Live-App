@@ -1,5 +1,4 @@
 using StudioResourceSDK.Domain;
-using StudioCommonSDK.Domain;
 using StudioNetworkSDK.Domain;
 using UnityEngine;
 using UnityEngine.UI;
