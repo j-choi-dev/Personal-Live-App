@@ -1,4 +1,5 @@
 using StudioResourceSDK.Domain;
+using StudioNetworkSDK.Domain;
 using UnityEngine;
 using UnityEngine.UI;
 using UniRx;
@@ -15,6 +16,11 @@ namespace StudioResourceSDK.Infrastructure
         [SerializeField] private Transform _transformPivot = null;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
+        public bool IsActive => gameObject.activeSelf;
+
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
         //----------------------------------------------ITransformData Field
         public Transform TransformPivot => _transformPivot;
         public bool CanTransform => _transformPivot != null;
@@ -63,6 +69,19 @@ namespace StudioResourceSDK.Infrastructure
         /// 아래 변수값보다 크면 회전 값 갱신
         private const float RotationSyncTolerance = 0.1f;
 
+        //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
+        //-----------------------------camera culling area
+        private ResourceDisplayMode _displayMode = ResourceDisplayMode.Show;
+        public ResourceDisplayMode DisplayMode => _displayMode;
+
+        public IObservable<ResourceDisplayMode> OnDisplayModeChanged => Observable.Never<ResourceDisplayMode>();
+
+        public void SetDisplayMode(ResourceDisplayMode mode)
+        {
+            Debug.LogWarning("[StudioBackGround] SetDisplayMode는 아직 미구현 상태입니다.");
+        }
+        //-----------------------------/camera culling area
+
 
         private void Awake()
         {
@@ -74,7 +93,7 @@ namespace StudioResourceSDK.Infrastructure
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             if( viewport == null || imageRect == null || image == null || image.sprite == null )
             {
@@ -142,7 +161,43 @@ namespace StudioResourceSDK.Infrastructure
         }
 
         public void SetID(string id)
-            => ID = id;
+        {
+            if (string.IsNullOrEmpty(ID) == false)
+            {
+                Debug.LogWarning($"[StudioBackGround] ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
+                return;
+            }
+
+            ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if (Server != ServerType.None)
+            {
+                Debug.LogWarning($"[StudioBackGround] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if (server == ServerType.None)
+            {
+                Debug.LogWarning($"[StudioBackGround] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
+        }
+
+        public void SetActive(bool isActive)
+        {
+            if (gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
+        }
 
         public void SetPositionX(float positionX)
         {

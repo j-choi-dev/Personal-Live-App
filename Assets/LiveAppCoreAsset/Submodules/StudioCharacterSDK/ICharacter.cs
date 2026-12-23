@@ -1,9 +1,9 @@
-﻿namespace StudioCharacterSDK.Domain
+﻿using StudioResourceSDK.Domain;
+
+namespace StudioCharacterSDK.Domain
 {
-    public interface ICharacter
+    public interface ICharacter : IResourceObject
     {
-        string ID { get; } // TODO 리소스 오브젝트 공용 IF로 뺄 것 @Choi 26.07.28
-        void SetID(string id);
-        void Init();
+
     }
 }

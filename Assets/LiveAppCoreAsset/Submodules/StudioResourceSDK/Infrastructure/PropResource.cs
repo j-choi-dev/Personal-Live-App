@@ -1,7 +1,8 @@
 using StudioResourceSDK.Domain;
-using UnityEngine;
-using UniRx;
+using StudioNetworkSDK.Domain;
 using System;
+using UniRx;
+using UnityEngine;
 
 namespace StudioResourceSDK.Infrastructure
 {
@@ -44,6 +45,19 @@ namespace StudioResourceSDK.Infrastructure
 
         //---------------------------------------------------------------------------------------/ITransformData
 
+        //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
+        //-----------------------------camera culling area
+        private ResourceDisplayMode _displayMode = ResourceDisplayMode.Show;
+        public ResourceDisplayMode DisplayMode => _displayMode;
+
+        public IObservable<ResourceDisplayMode> OnDisplayModeChanged => Observable.Never<ResourceDisplayMode>();
+
+        public void SetDisplayMode(ResourceDisplayMode mode)
+        {
+            Debug.LogWarning("[PropResource] SetDisplayMode는 아직 미구현 상태입니다.");
+        }
+        //-----------------------------/camera culling area
+
         /// <summary>
         /// 마지막으로 설정한 회전 각도 캐싱
         /// </summary>
@@ -58,28 +72,68 @@ namespace StudioResourceSDK.Infrastructure
         private const float RotationSyncTolerance = 0.1f;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
+        public bool IsActive => gameObject.activeSelf;
+
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
 
         public void SetID(string id)
-            => ID = id;
+        {
+            if (string.IsNullOrEmpty(ID) == false)
+            {
+                Debug.LogWarning($"[PropResource] ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
+                return;
+            }
+
+            ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if (Server != ServerType.None)
+            {
+                Debug.LogWarning($"[PropResource] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if (server == ServerType.None)
+            {
+                Debug.LogWarning($"[PropResource] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
+        }
 
         private void Awake()
         {
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             Debug.Log($"Prop :: {ID} Init");
 
-            if (CanTransform)
+            if (CanTransform == false)
             {
                 Debug.LogError($"[PropResource] _transformPivot이 연결되지 않아 Transform 조작이 불가합니다. Name={name}", this);
             }
         }
+        public void SetActive(bool isActive)
+        {
+            if (gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
+        }
 
         //-----------------------------------------------------------------Transform methods
         //setter들은 실제로 값이 바뀌었을 때만 이벤트 발행하도록 했음
-       
+
         public void SetPositionX(float positionX)
         {
             Vector3 position = _transformPivot.localPosition;

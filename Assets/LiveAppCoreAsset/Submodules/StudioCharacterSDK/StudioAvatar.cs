@@ -5,6 +5,7 @@ using System;
 using System.Linq;
 using UniRx;
 using UnityEngine;
+using StudioNetworkSDK.Domain;
 
 namespace StudioCharacterSDK.Infrastructure
 {
@@ -58,6 +59,9 @@ namespace StudioCharacterSDK.Infrastructure
         public bool IsInitialized => _isInitialized;
 
         public string ID { get; private set; }
+        public ServerType Server { get; private set; }
+
+        public bool IsActive => gameObject.activeSelf;
 
         public float FaceAngleX => _updateFaceAngleX;
 
@@ -122,6 +126,8 @@ namespace StudioCharacterSDK.Infrastructure
         private Subject<float> _onChangeBodyAngleZ = new Subject<float>();
         public IObservable<float> OnChangeBodyAngleZ => _onChangeBodyAngleZ;
 
+        private Subject<bool> _onActiveChanged = new Subject<bool>();
+        public IObservable<bool> OnActiveChanged => _onActiveChanged;
         //---------------------------------------------------------------------------------------ITransformData
         public Transform TransformPivot => _transformPivot;
         public bool CanTransform => _transformPivot != null;
@@ -170,13 +176,27 @@ namespace StudioCharacterSDK.Infrastructure
         private const float RotationSyncTolerance = 0.1f;
 
 
+        //TODO @OH 26.12.22 추후 show필터를 통한 카메라 컬링 작업 시 구현
+        //-----------------------------camera culling area
+        private ResourceDisplayMode _displayMode = ResourceDisplayMode.Show;
+        public ResourceDisplayMode DisplayMode => _displayMode;
+
+        public IObservable<ResourceDisplayMode> OnDisplayModeChanged => Observable.Never<ResourceDisplayMode>();
+
+        public void SetDisplayMode(ResourceDisplayMode mode)
+        {
+            Debug.LogWarning("[StudioAvatar] SetDisplayMode는 아직 미구현 상태입니다.");
+        }
+        //-----------------------------/camera culling area
+
+
         private void Awake()
         {
             InitTransform();
             Init();
         }
 
-        public void Init()
+        private void Init()
         {
             _isInitialized = false;
 
@@ -322,6 +342,17 @@ namespace StudioCharacterSDK.Infrastructure
         public void SetBodyAngleY( float value ) => _updateBodyAngleY = value;
         public void SetBodyAngleZ( float value ) => _updateBodyAngleZ = value;
 
+        public void SetActive(bool isActive)
+        {
+            if(gameObject.activeSelf == isActive)
+            {
+                return;
+            }
+
+            gameObject.SetActive(isActive);
+            _onActiveChanged.OnNext(isActive);
+        }
+
         private void ApplyLipSyncValue( LipSyncVowelData value )
         {
             // E, I가 강하면 양수 방향, O, U가 강하면 음수 방향, A는 형태상 중립이므로 포함X
@@ -362,7 +393,32 @@ namespace StudioCharacterSDK.Infrastructure
         }
 
         public void SetID( string id )
-            => ID = id;
+        {
+            if(string.IsNullOrEmpty(ID) == false)
+            {
+                Debug.LogWarning($"[StudioAvatar] ID는 한 번만 설정할 수 있습니다. 현재={ID}, 요청={id}", this);
+                return;
+            }
+
+            ID = id;
+        }
+
+        public void SetServer(ServerType server)
+        {
+            //서버는 한 번만 설정 가능
+            if(Server != ServerType.None)
+            {
+                Debug.LogWarning($"[StudioAvatar] Server는 한 번만 설정할 수 있습니다. 현재={Server}, 요청={server}", this);
+                return;
+            }
+            if(server == ServerType.None)
+            {
+                Debug.LogWarning($"[StudioAvatar] None은 서버로 설정할 수 없습니다.", this);
+                return;
+            }
+
+            Server = server;
+        }
 
         public void SetLipSync( LipSyncVowelData value )
         {
