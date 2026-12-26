@@ -57,7 +57,7 @@ namespace ObsAgent
         [Header("Required Status")]
         [SerializeField] private TMP_Text statusText;
 
-        private const string AuthFileName = "Auth.bin";
+        private const string AuthFileName = "youtubeAuth.bin";
 
         [Header("Crypto")]
         [SerializeField] private CryptoKeySetting cryptoKeySetting;
