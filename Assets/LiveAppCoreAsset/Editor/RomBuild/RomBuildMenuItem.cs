@@ -11,6 +11,7 @@ namespace LiveAppCore.Editor
     {
         private const string MENU_NAME_iOS_BUILD_ONLY = "LiveAppTool/Rom Build/ROM(iOS) Build";
         private const string MENU_NAME_PC_BUILD_ONLY = "LiveAppTool/Rom Build/ROM(PC-Win) Build";
+        private const string MENU_NAME_PC_OBS_AGENT_BUILD_ONLY = "LiveAppTool/Rom Build/ROM(PC-Win OBS Agent) Build";
 
 
         [MenuItem(MENU_NAME_iOS_BUILD_ONLY, priority = 10)]
@@ -33,6 +34,18 @@ namespace LiveAppCore.Editor
 
         [MenuItem(MENU_NAME_PC_BUILD_ONLY, true)]
         private static bool WindowsRomBuildValidate()
+        {
+            return CanBuild(BuildTarget.StandaloneWindows64);
+        }
+
+        [MenuItem(MENU_NAME_PC_OBS_AGENT_BUILD_ONLY, priority = 12)]
+        private static void ObsAgentRomBuild()
+        {
+            RomBuildView.ExecuteObsAgentRomBuild().Forget();
+        }
+
+        [MenuItem(MENU_NAME_PC_OBS_AGENT_BUILD_ONLY, true)]
+        private static bool ObsAgentRomBuildValidate()
         {
             return CanBuild(BuildTarget.StandaloneWindows64);
         }

@@ -85,5 +85,31 @@ namespace LiveAppCore.Editor.View
             }
             return config;
         }
+
+        /// <summary>
+        /// OBS Agent 단독 Rom Build 실행. (Windows x64, non-STANDALONE)
+        /// </summary>
+        public static async UniTask<bool> ExecuteObsAgentRomBuild()
+        {
+            try
+            {
+                var commonConfig = LoadConfig<CommonRomBuildConfig>(CommonConfigPath);
+                IRomBuildDomain domain = new ObsAgentRomBuilder(commonConfig);
+
+                var application = new RomBuildContext(domain);
+                var result = await application.ExecuteRomBuild(BuildTargetGroup.Standalone);
+                if (result == false)
+                {
+                    throw new Exception("OBS Agent ROM Build Failed");
+                }
+                Debug.Log("OBS Agent ROM Build Success");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError(ex.Message);
+                return false;
+            }
+        }
     }
 }
