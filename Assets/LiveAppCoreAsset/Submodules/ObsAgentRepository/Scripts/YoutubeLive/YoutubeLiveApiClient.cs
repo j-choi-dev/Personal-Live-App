@@ -1,3 +1,4 @@
+#if UNITY_EDITOR_WIN || UNITY_EDITOR_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
 using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -282,3 +283,4 @@ namespace ObsAgent
         }
     }
 }
+#endif

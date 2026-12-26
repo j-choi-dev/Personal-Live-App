@@ -1,3 +1,4 @@
+#if UNITY_EDITOR_WIN || UNITY_EDITOR_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
 using System;
 using System.IO;
 using System.Net.WebSockets;
@@ -341,3 +342,4 @@ namespace ObsAgent
         }
     }
 }
+#endif

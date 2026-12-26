@@ -1,3 +1,4 @@
+#if UNITY_EDITOR_WIN || UNITY_EDITOR_OSX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -442,3 +443,4 @@ namespace ObsAgent
         }
     }
 }
+#endif
