@@ -4,10 +4,10 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace ObsAgent
+namespace ObsAgentLaunchAgent
 {
     [Serializable]
-    public sealed class ObsAgentConfiguration
+    public sealed class ObsAgentLaunchConfiguration
     {
         [Header("Agent HTTP Server")]
         public int listenPort = 7443;
@@ -33,9 +33,9 @@ namespace ObsAgent
         public bool startRecordingAfterLaunch;
         public bool startStreamingAfterLaunch;
 
-        public ObsAgentConfiguration Clone()
+        public ObsAgentLaunchConfiguration Clone()
         {
-            return new ObsAgentConfiguration
+            return new ObsAgentLaunchConfiguration
             {
                 listenPort = listenPort,
                 allowLanClients = allowLanClients,
@@ -59,7 +59,7 @@ namespace ObsAgent
     }
 
     [Serializable]
-    public sealed class AgentApiResponse
+    public sealed class AgentLaunchApiResponse
     {
         public bool success;
         public string message;
@@ -67,12 +67,12 @@ namespace ObsAgent
         public bool launched;
         public string utcTime;
 
-        public static AgentApiResponse Ok(
+        public static AgentLaunchApiResponse Ok(
             string message,
             bool obsRunning,
             bool launched = false )
         {
-            return new AgentApiResponse
+            return new AgentLaunchApiResponse
             {
                 success = true,
                 message = message,
@@ -82,11 +82,11 @@ namespace ObsAgent
             };
         }
 
-        public static AgentApiResponse Error(
+        public static AgentLaunchApiResponse Error(
             string message,
             bool obsRunning )
         {
-            return new AgentApiResponse
+            return new AgentLaunchApiResponse
             {
                 success = false,
                 message = message,
@@ -116,29 +116,29 @@ namespace ObsAgent
         public static string ConfigPath =>
             Path.Combine( Application.persistentDataPath, FileName );
 
-        public static ObsAgentConfiguration Load()
+        public static ObsAgentLaunchConfiguration Load()
         {
             try
             {
                 if( !File.Exists( ConfigPath ) )
                 {
-                    return new ObsAgentConfiguration();
+                    return new ObsAgentLaunchConfiguration();
                 }
 
                 string json = File.ReadAllText(ConfigPath);
-                ObsAgentConfiguration config =
-                    JsonUtility.FromJson<ObsAgentConfiguration>(json);
+                ObsAgentLaunchConfiguration config =
+                    JsonUtility.FromJson<ObsAgentLaunchConfiguration>(json);
 
-                return config ?? new ObsAgentConfiguration();
+                return config ?? new ObsAgentLaunchConfiguration();
             }
             catch( Exception exception )
             {
                 Debug.LogException( exception );
-                return new ObsAgentConfiguration();
+                return new ObsAgentLaunchConfiguration();
             }
         }
 
-        public static void Save( ObsAgentConfiguration config )
+        public static void Save(ObsAgentLaunchConfiguration config )
         {
             if( config == null )
             {

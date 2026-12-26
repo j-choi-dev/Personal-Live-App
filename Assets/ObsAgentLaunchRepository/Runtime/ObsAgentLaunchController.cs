@@ -13,7 +13,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace ObsAgent
+namespace ObsAgentLaunchAgent
 {
     /// <summary>
     /// Windows용 OBS Agent의 최소 UI 컨트롤러.
@@ -27,7 +27,7 @@ namespace ObsAgent
     /// - OBS 연결 테스트 버튼
     /// - 상태 텍스트
     /// </summary>
-    public sealed class ObsAgentController : MonoBehaviour
+    public sealed class ObsAgentLaunchController : MonoBehaviour
     {
         private const int AgentPort = 7443;
         private const int ObsWebSocketPort = 4455;
@@ -62,9 +62,9 @@ namespace ObsAgent
         private readonly object _configLock = new object();
 
         private readonly ConcurrentQueue<string> _pendingLogs = new ConcurrentQueue<string>();
-        private ObsAgentConfiguration _currentConfig;
-        private ObsAgentOperations _operations;
-        private ObsAgentHttpServer _httpServer;
+        private ObsAgentLaunchConfiguration _currentConfig;
+        private ObsAgentLaunchOperations _operations;
+        private ObsAgentLaunchHttpServer _httpServer;
 
         private CancellationTokenSource _lifetimeCancellation;
 
@@ -92,8 +92,8 @@ namespace ObsAgent
 
             ObsAgentConfigStore.Save(_currentConfig);
             ApplyConfigurationToUi(_currentConfig);
-            _operations = new ObsAgentOperations(GetConfigSnapshot, EnqueueLog);
-            _httpServer = new ObsAgentHttpServer(GetConfigSnapshot, _operations, EnqueueLog);
+            _operations = new ObsAgentLaunchOperations(GetConfigSnapshot, EnqueueLog);
+            _httpServer = new ObsAgentLaunchHttpServer(GetConfigSnapshot, _operations, EnqueueLog);
 
             RegisterButtonEvents();
 
@@ -159,7 +159,7 @@ namespace ObsAgent
             RunOperation(token => _operations.TestConnectionAsync(token));
         }
 
-        private async void RunOperation(Func<CancellationToken, Task<AgentApiResponse>> operation)
+        private async void RunOperation(Func<CancellationToken, Task<AgentLaunchApiResponse>> operation)
         {
             if (_isCommandRunning)
             {
@@ -174,7 +174,7 @@ namespace ObsAgent
             {
                 ApplyUiToConfiguration();
                 ObsAgentConfigStore.Save(GetConfigSnapshot());
-                AgentApiResponse response = await operation(_lifetimeCancellation.Token);
+                AgentLaunchApiResponse response = await operation(_lifetimeCancellation.Token);
                 EnqueueLog(response.success ? response.message : $"실패: {response.message}");
             }
             catch (OperationCanceledException)
@@ -196,12 +196,12 @@ namespace ObsAgent
         /// <summary>
         /// 기존 설정을 Compact Agent에 맞는 고정 설정으로 변환한다.
         /// </summary>
-        private static ObsAgentConfiguration
-            CreateCompactConfiguration(ObsAgentConfiguration loaded)
+        private static ObsAgentLaunchConfiguration
+            CreateCompactConfiguration(ObsAgentLaunchConfiguration loaded)
         {
-            loaded ??= new ObsAgentConfiguration();
+            loaded ??= new ObsAgentLaunchConfiguration();
 
-            return new ObsAgentConfiguration
+            return new ObsAgentLaunchConfiguration
             {
                 listenPort = AgentPort,
                 allowLanClients = true,
@@ -226,7 +226,7 @@ namespace ObsAgent
             };
         }
 
-        private void ApplyConfigurationToUi(ObsAgentConfiguration config)
+        private void ApplyConfigurationToUi(ObsAgentLaunchConfiguration config)
         {
             obsExecutablePathInput.SetTextWithoutNotify(config.obsExecutablePath);
             obsWebSocketPasswordInput.SetTextWithoutNotify(config.obsWebSocketPassword);
@@ -249,7 +249,7 @@ namespace ObsAgent
                 throw new InvalidOperationException($"Agent Token은 {AgentTokenLength}자 이상이어야 합니다.");
             }
 
-            var updated = new ObsAgentConfiguration
+            var updated = new ObsAgentLaunchConfiguration
             {
                 listenPort = AgentPort,
                 allowLanClients = true,
@@ -279,7 +279,7 @@ namespace ObsAgent
             }
         }
 
-        private ObsAgentConfiguration GetConfigSnapshot()
+        private ObsAgentLaunchConfiguration GetConfigSnapshot()
         {
             lock (_configLock)
             {

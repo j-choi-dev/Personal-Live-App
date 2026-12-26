@@ -10,17 +10,17 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ObsAgent
+namespace ObsAgentLaunchAgent
 {
-    public sealed class ObsAgentOperations
+    public sealed class ObsAgentLaunchOperations
     {
-        private readonly Func<ObsAgentConfiguration> _configProvider;
+        private readonly Func<ObsAgentLaunchConfiguration> _configProvider;
         private readonly Action<string> _log;
         private readonly SemaphoreSlim _commandGate =
             new SemaphoreSlim(1, 1);
 
-        public ObsAgentOperations(
-            Func<ObsAgentConfiguration> configProvider,
+        public ObsAgentLaunchOperations(
+            Func<ObsAgentLaunchConfiguration> configProvider,
             Action<string> log )
         {
             _configProvider = configProvider
@@ -51,14 +51,14 @@ namespace ObsAgent
             }
         }
 
-        public async Task<AgentApiResponse> LaunchObsAsync(
+        public async Task<AgentLaunchApiResponse> LaunchObsAsync(
             CancellationToken cancellationToken )
         {
             await _commandGate.WaitAsync( cancellationToken );
 
             try
             {
-                ObsAgentConfiguration config =
+                ObsAgentLaunchConfiguration config =
                     _configProvider().Clone();
 
                 ValidateConfig( config );
@@ -116,7 +116,7 @@ namespace ObsAgent
                     }
                 }
 
-                return AgentApiResponse.Ok(
+                return AgentLaunchApiResponse.Ok(
                     launched
                         ? "OBS를 실행하고 초기 설정을 적용했습니다."
                         : "실행 중인 OBS에 설정을 적용했습니다.",
@@ -127,7 +127,7 @@ namespace ObsAgent
             {
                 _log( $"OBS 실행 실패: {exception.Message}" );
 
-                return AgentApiResponse.Error(
+                return AgentLaunchApiResponse.Error(
                     exception.Message,
                     IsObsRunning() );
             }
@@ -137,7 +137,7 @@ namespace ObsAgent
             }
         }
 
-        public Task<AgentApiResponse> TestConnectionAsync(
+        public Task<AgentLaunchApiResponse> TestConnectionAsync(
             CancellationToken cancellationToken )
         {
             return ExecuteSimpleRequestAsync(
@@ -146,7 +146,7 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        public Task<AgentApiResponse> StartRecordAsync(
+        public Task<AgentLaunchApiResponse> StartRecordAsync(
             CancellationToken cancellationToken )
         {
             return ExecuteSimpleRequestAsync(
@@ -155,7 +155,7 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        public Task<AgentApiResponse> StopRecordAsync(
+        public Task<AgentLaunchApiResponse> StopRecordAsync(
             CancellationToken cancellationToken )
         {
             return ExecuteSimpleRequestAsync(
@@ -164,7 +164,7 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        public Task<AgentApiResponse> StartStreamAsync(
+        public Task<AgentLaunchApiResponse> StartStreamAsync(
             CancellationToken cancellationToken )
         {
             return ExecuteSimpleRequestAsync(
@@ -173,7 +173,7 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        public Task<AgentApiResponse> StopStreamAsync(
+        public Task<AgentLaunchApiResponse> StopStreamAsync(
             CancellationToken cancellationToken )
         {
             return ExecuteSimpleRequestAsync(
@@ -182,20 +182,20 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        public async Task<AgentApiResponse> SetSceneAsync(
+        public async Task<AgentLaunchApiResponse> SetSceneAsync(
             string sceneName,
             CancellationToken cancellationToken )
         {
             if( string.IsNullOrWhiteSpace( sceneName ) )
             {
-                return AgentApiResponse.Error(
+                return AgentLaunchApiResponse.Error(
                     "sceneName이 비어 있습니다.",
                     IsObsRunning() );
             }
 
             if( sceneName.Length > 256 )
             {
-                return AgentApiResponse.Error(
+                return AgentLaunchApiResponse.Error(
                     "sceneName은 256자를 초과할 수 없습니다.",
                     IsObsRunning() );
             }
@@ -204,7 +204,7 @@ namespace ObsAgent
 
             try
             {
-                ObsAgentConfiguration config =
+                ObsAgentLaunchConfiguration config =
                     _configProvider().Clone();
 
                 using( var timeout =
@@ -228,7 +228,7 @@ namespace ObsAgent
 
                 _log( $"OBS 장면 변경: {sceneName}" );
 
-                return AgentApiResponse.Ok(
+                return AgentLaunchApiResponse.Ok(
                     $"OBS 장면을 '{sceneName}'(으)로 변경했습니다.",
                     true );
             }
@@ -236,7 +236,7 @@ namespace ObsAgent
             {
                 _log( $"장면 변경 실패: {exception.Message}" );
 
-                return AgentApiResponse.Error(
+                return AgentLaunchApiResponse.Error(
                     exception.Message,
                     IsObsRunning() );
             }
@@ -246,7 +246,7 @@ namespace ObsAgent
             }
         }
 
-        private async Task<AgentApiResponse> ExecuteSimpleRequestAsync(
+        private async Task<AgentLaunchApiResponse> ExecuteSimpleRequestAsync(
             string requestType,
             string successMessage,
             CancellationToken cancellationToken )
@@ -255,7 +255,7 @@ namespace ObsAgent
 
             try
             {
-                ObsAgentConfiguration config =
+                ObsAgentLaunchConfiguration config =
                     _configProvider().Clone();
 
                 using( var timeout =
@@ -277,7 +277,7 @@ namespace ObsAgent
 
                 _log( successMessage );
 
-                return AgentApiResponse.Ok(
+                return AgentLaunchApiResponse.Ok(
                     successMessage,
                     true );
             }
@@ -285,7 +285,7 @@ namespace ObsAgent
             {
                 _log( $"{requestType} 실패: {exception.Message}" );
 
-                return AgentApiResponse.Error(
+                return AgentLaunchApiResponse.Error(
                     exception.Message,
                     IsObsRunning() );
             }
@@ -296,7 +296,7 @@ namespace ObsAgent
         }
 
         private static async Task SetSceneAsync(
-            ObsWebSocketClient client,
+            ObsLaunchWebSocketClient client,
             string sceneName,
             CancellationToken cancellationToken )
         {
@@ -313,17 +313,17 @@ namespace ObsAgent
                 cancellationToken );
         }
 
-        private ObsWebSocketClient CreateWebSocketClient(
-            ObsAgentConfiguration config )
+        private ObsLaunchWebSocketClient CreateWebSocketClient(
+            ObsAgentLaunchConfiguration config )
         {
-            return new ObsWebSocketClient(
+            return new ObsLaunchWebSocketClient(
                 "127.0.0.1",
                 config.obsWebSocketPort,
                 config.obsWebSocketPassword );
         }
 
         private async Task<bool> EnsureObsStartedAsync(
-            ObsAgentConfiguration config,
+            ObsAgentLaunchConfiguration config,
             CancellationToken cancellationToken )
         {
             if( IsObsRunning() )
@@ -392,7 +392,7 @@ namespace ObsAgent
         }
 
         private static string BuildLaunchArguments(
-            ObsAgentConfiguration config )
+            ObsAgentLaunchConfiguration config )
         {
             var arguments = new List<string>();
 
@@ -534,7 +534,7 @@ namespace ObsAgent
         }
 
         private static void ValidateConfig(
-            ObsAgentConfiguration config )
+            ObsAgentLaunchConfiguration config )
         {
             if( config.obsWebSocketPort < 1 ||
                 config.obsWebSocketPort > 65535 )

@@ -9,9 +9,9 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ObsAgent
+namespace ObsAgentLaunchAgent
 {
-    public sealed class ObsWebSocketClient : IDisposable
+    public sealed class ObsLaunchWebSocketClient : IDisposable
     {
         private const int MaxMessageBytes = 1024 * 1024;
 
@@ -20,7 +20,7 @@ namespace ObsAgent
 
         private ClientWebSocket _socket;
 
-        public ObsWebSocketClient(
+        public ObsLaunchWebSocketClient(
             string host,
             int port,
             string password )

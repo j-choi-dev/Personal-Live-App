@@ -10,16 +10,16 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace ObsAgent
+namespace ObsAgentLaunchAgent
 {
-    public sealed class ObsAgentHttpServer
+    public sealed class ObsAgentLaunchHttpServer
     {
         private const int MaxRequestBytes = 64 * 1024;
         private const int MaxBodyBytes = 32 * 1024; 
         private const int AgentTokenLength = 8;
 
-        private readonly Func<ObsAgentConfiguration> _configProvider;
-        private readonly ObsAgentOperations _operations;
+        private readonly Func<ObsAgentLaunchConfiguration> _configProvider;
+        private readonly ObsAgentLaunchOperations _operations;
         private readonly Action<string> _log;
 
         private TcpListener _listener;
@@ -31,9 +31,9 @@ namespace ObsAgent
             _cancellation != null &&
             !_cancellation.IsCancellationRequested;
 
-        public ObsAgentHttpServer(
-            Func<ObsAgentConfiguration> configProvider,
-            ObsAgentOperations operations,
+        public ObsAgentLaunchHttpServer(
+            Func<ObsAgentLaunchConfiguration> configProvider,
+            ObsAgentLaunchOperations operations,
             Action<string> log )
         {
             _configProvider = configProvider;
@@ -48,7 +48,7 @@ namespace ObsAgent
                 return;
             }
 
-            ObsAgentConfiguration config =
+            ObsAgentLaunchConfiguration config =
                 _configProvider().Clone();
 
             if( config.listenPort < 1024 ||
@@ -189,7 +189,7 @@ namespace ObsAgent
                             await WriteJsonAsync(
                                 stream,
                                 500,
-                                AgentApiResponse.Error(
+                                AgentLaunchApiResponse.Error(
                                     exception.Message,
                                     _operations.IsObsRunning() ),
                                 CancellationToken.None );
@@ -226,7 +226,7 @@ namespace ObsAgent
                 await WriteJsonAsync(
                     stream,
                     200,
-                    AgentApiResponse.Ok(
+                    AgentLaunchApiResponse.Ok(
                         "OBS Agent가 실행 중입니다.",
                         _operations.IsObsRunning() ),
                     cancellationToken );
@@ -239,7 +239,7 @@ namespace ObsAgent
                 await WriteJsonAsync(
                     stream,
                     401,
-                    AgentApiResponse.Error(
+                    AgentLaunchApiResponse.Error(
                         "Authorization Bearer Token이 올바르지 않습니다.",
                         _operations.IsObsRunning() ),
                     cancellationToken );
@@ -252,7 +252,7 @@ namespace ObsAgent
                 await WriteJsonAsync(
                     stream,
                     405,
-                    AgentApiResponse.Error(
+                    AgentLaunchApiResponse.Error(
                         "지원하지 않는 HTTP Method입니다.",
                         _operations.IsObsRunning() ),
                     cancellationToken );
@@ -260,7 +260,7 @@ namespace ObsAgent
                 return;
             }
 
-            AgentApiResponse response;
+            AgentLaunchApiResponse response;
 
             switch( path )
             {
@@ -314,7 +314,7 @@ namespace ObsAgent
                     await WriteJsonAsync(
                         stream,
                         404,
-                        AgentApiResponse.Error(
+                        AgentLaunchApiResponse.Error(
                             "API 경로를 찾을 수 없습니다.",
                             _operations.IsObsRunning() ),
                         cancellationToken );
@@ -331,7 +331,7 @@ namespace ObsAgent
 
         private bool IsAuthorized( HttpRequestData request )
         {
-            ObsAgentConfiguration config =
+            ObsAgentLaunchConfiguration config =
                 _configProvider().Clone();
 
             if( !request.Headers.TryGetValue(
@@ -582,7 +582,7 @@ namespace ObsAgent
         private static async Task WriteJsonAsync(
             NetworkStream stream,
             int statusCode,
-            AgentApiResponse response,
+            AgentLaunchApiResponse response,
             CancellationToken cancellationToken )
         {
             string json = JsonUtility.ToJson(response);
