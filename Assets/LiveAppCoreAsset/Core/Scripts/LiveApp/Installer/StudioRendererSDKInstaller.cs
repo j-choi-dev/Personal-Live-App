@@ -21,12 +21,6 @@ namespace LiveAppCore.Installer
                 .Bind<IRenderSendContext>()
                 .To<RenderSendContext>()
                 .AsSingle();
-
-            Container
-                .Bind<IObsAgentControlDomain>()
-                .To<ObsAgentController>()
-                .AsSingle()
-                .NonLazy();
             Container
                 .Bind<IWebRtcSenderSessionDomain>()
                 .FromInstance( _obsRenderSendSession )
@@ -35,6 +29,20 @@ namespace LiveAppCore.Installer
                 .Bind<IObsVideoSource>()
                 .FromInstance( _obsRenderSource )
                 .AsSingle();
+
+#if LIVEAPP_STANDALONE
+            Container
+                .BindInterfacesTo<ObsAgentProcessController>()
+                .AsSingle()
+                .NonLazy();
+#else
+            // 별도 OBS Agent 앱에 HTTP로 접속
+            Container
+                .Bind<IObsAgentControlDomain>()
+                .To<ObsAgentController>()
+                .AsSingle()
+                .NonLazy();
+#endif
             //Container
             //    .Bind( typeof(IObsVideoSource),
             //        typeof( IWebRtcSenderSessionDomain)
