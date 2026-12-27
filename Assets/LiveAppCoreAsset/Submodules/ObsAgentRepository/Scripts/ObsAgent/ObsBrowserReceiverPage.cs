@@ -82,7 +82,7 @@ namespace ObsAgent
             background: transparent;
         }
 
-        #receiver-video
+        video#receiver-video
         {
             display: block;
             width: 100%;
@@ -91,7 +91,7 @@ namespace ObsAgent
             background: transparent;
         }
 
-        #status
+        div#status
         {
             position: fixed;
             left: 12px;
