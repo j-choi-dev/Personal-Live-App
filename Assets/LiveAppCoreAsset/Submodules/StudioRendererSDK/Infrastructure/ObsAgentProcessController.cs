@@ -13,13 +13,15 @@ using AgentHost = global::ObsAgent.ObsAgentHost;
 using AgentResponse = global::ObsAgent.AgentApiResponse;
 using AgentYoutubePrepareRequest = global::ObsAgent.YoutubeLivePrepareRequest;
 using AgentYoutubeStatus = global::ObsAgent.YoutubeLiveStatusResponse;
+using AgentConfiguration = global::ObsAgent.ObsAgentConfiguration;
+using AgentUserSettings = global::ObsAgent.ObsAgentUserSettings;
 
 namespace StudioRendererSDK.Infrastructure
 {
     /// <summary>
-    /// LIVEAPP_STANDALONE 전용 IObsAgentControlDomain 구현
+    /// LIVEAPP_STANDALONE 전용 IObsAgentControlDomain / IObsAgentSettingDomain 구현
     /// </summary>
-    public sealed class ObsAgentProcessController : IObsAgentControlDomain, IDisposable
+    public sealed class ObsAgentProcessController : IObsAgentControlDomain, IObsAgentSettingDomain, IDisposable
     {
         // 기존 HTTP 클라이언트(ObsAgentController)와 같은 키를 사용하여 입력값을 이어서 사용
         private const string StreamKeyPreferenceKey = "YoutubeCOnfig.StreamKey";
@@ -49,6 +51,11 @@ namespace StudioRendererSDK.Infrastructure
         private readonly Subject<bool> _onRecordingChanged = new Subject<bool>();
         public IObservable<bool> OnRecordingChanged => _onRecordingChanged;
 
+        private readonly ReplaySubject<ObsAgentSettingData> _onSettingChanged = new ReplaySubject<ObsAgentSettingData>( 1 );
+        public IObservable<ObsAgentSettingData> OnSettingChanged => _onSettingChanged;
+
+        public bool IsAvailable => true;
+
         private readonly CompositeDisposable _disposables = new CompositeDisposable();
         private readonly ICryptoKeySettingDomain _cryptoKeySetting;
 
@@ -75,6 +82,7 @@ namespace StudioRendererSDK.Infrastructure
             _onEndPointChanged.OnNext( LocalEndpoint );
             _onAgentTokenChanged.OnNext( _host.GetConfigSnapshot().agentToken );
             _onStreamKeyChanged.OnNext( PlayerPrefsUtil.GetStringValueByKey( StreamKeyPreferenceKey ) );
+            PublishSetting( _host.GetConfigSnapshot() );
 
             InitializeAsync().Forget();
         }
@@ -198,40 +206,120 @@ namespace StudioRendererSDK.Infrastructure
 
         #endregion
 
-        #region Private
+        #region IObsAgentSettingDomain
 
-        /// <summary>
-        /// ObsAgentOperations 호출 결과(AgentApiResponse)를 bool + 메시지로 변환
-        /// </summary>
-        private async UniTask<bool> RunOperationAsync( Func<CancellationToken, Task<AgentResponse>> operation )
+        public ObsAgentSettingResult ApplySetting( ObsAgentSettingData data )
+        {
+            if( _host == null || data == null )
+            {
+                return ObsAgentSettingResult.Fail( "[Error] 저장할 설정이 없습니다." );
+            }
+
+            ObsAgentSettingResult result;
+            try
+            {
+                var settings = new AgentUserSettings
+                {
+                    obsExecutablePath = data.obsExecutablePath,
+                    obsWebSocketPassword = data.obsWebSocketPassword,
+                    // Token 은 이 화면에서 편집하지 않으므로 현재 값을 유지
+                    agentToken = _host.GetConfigSnapshot().agentToken,
+                    obsSceneName = data.obsSceneName,
+                    obsSourceName = data.obsSourceName
+                };
+
+                // 검증 실패 시 InvalidOperationException
+                AgentConfiguration applied = _host.ApplySettings( settings );
+                PublishSetting( applied );
+                StartServer();
+
+                result = ObsAgentSettingResult.Ok( "[SYSTEM] OBS 설정을 저장했습니다." );
+            }
+            catch( Exception exception )
+            {
+                result = ObsAgentSettingResult.Fail( $"[Error] {exception.Message}" );
+            }
+
+            PublishMessage( result.message );
+            return result;
+        }
+
+        public ObsAgentSettingResult RegenerateAgentToken()
         {
             if( _host == null )
             {
-                return false;
+                return ObsAgentSettingResult.Fail( "[Error] 내장 Agent가 정리된 상태입니다." );
             }
 
+            ObsAgentSettingResult result;
+            try
+            {
+                string token = _host.RegenerateAgentToken();
+                // ObsConfigView 의 Token 칸 갱신
+                _onAgentTokenChanged.OnNext( token );
+                result = ObsAgentSettingResult.Ok( "[SYSTEM] Agent Token을 재생성했습니다.\nOBS Browser Source URL의 token도 다시 등록하세요." );
+            }
+            catch( Exception exception )
+            {
+                result = ObsAgentSettingResult.Fail( $"[Error] {exception.Message}" );
+            }
+
+            PublishMessage( result.message );
+            return result;
+        }
+
+        public async UniTask<ObsAgentSettingResult> LaunchObsProcess()
+            => await ExecuteOperationAsync( t => _host.Operations.LaunchObsAsync( t ) );
+
+        #endregion
+
+        #region Private
+
+        /// <summary>
+        /// ObsAgentOperations 호출 결과(AgentApiResponse)를 bool 로 변환
+        /// </summary>
+        private async UniTask<bool> RunOperationAsync( Func<CancellationToken, Task<AgentResponse>> operation )
+        {
+            ObsAgentSettingResult result = await ExecuteOperationAsync( operation );
+            return result.success;
+        }
+
+        /// <summary>
+        /// ObsAgentOperations 실행 후 결과 메시지를 OnSystemMessageChanged 로 통지
+        /// </summary>
+        private async UniTask<ObsAgentSettingResult> ExecuteOperationAsync( Func<CancellationToken, Task<AgentResponse>> operation )
+        {
+            if( _host == null )
+            {
+                return ObsAgentSettingResult.Fail( "[Error] 내장 Agent가 정리된 상태입니다." );
+            }
+
+            ObsAgentSettingResult result;
             try
             {
                 AgentResponse response = await operation( _host.LifetimeToken );
                 if( response == null )
                 {
-                    PublishMessage( "[Error] 내장 Agent가 올바르지 않은 응답을 반환했습니다." );
-                    return false;
+                    result = ObsAgentSettingResult.Fail( "[Error] 내장 Agent가 올바르지 않은 응답을 반환했습니다." );
                 }
-
-                PublishMessage( response.success ? $"[SYSTEM] {response.message}" : $"[Error] {response.message}" );
-                return response.success;
+                else
+                {
+                    result = response.success
+                        ? ObsAgentSettingResult.Ok( $"[SYSTEM] {response.message}" )
+                        : ObsAgentSettingResult.Fail( $"[Error] {response.message}" );
+                }
             }
             catch( OperationCanceledException )
             {
-                PublishMessage( "[SYSTEM] 작업이 취소되었습니다." );
-                return false;
+                result = ObsAgentSettingResult.Fail( "[SYSTEM] 작업이 취소되었습니다." );
             }
             catch( Exception exception )
             {
-                PublishMessage( $"[Error] {exception.Message}" );
-                return false;
+                result = ObsAgentSettingResult.Fail( $"[Error] {exception.Message}" );
             }
+
+            PublishMessage( result.message );
+            return result;
         }
 
         /// <summary>
@@ -290,6 +378,22 @@ namespace StudioRendererSDK.Infrastructure
                 Debug.Log( $"[InProcessObsAgent] {message}" );
                 _onSystemMessageChanged.OnNext( message );
             }
+        }
+
+        private void PublishSetting( AgentConfiguration config )
+        {
+            if( config == null )
+            {
+                return;
+            }
+
+            _onSettingChanged.OnNext( new ObsAgentSettingData
+            {
+                obsExecutablePath = config.obsExecutablePath,
+                obsWebSocketPassword = config.obsWebSocketPassword,
+                obsSceneName = config.youtubeObsSceneName,
+                obsSourceName = config.youtubeObsSourceName
+            } );
         }
 
         private void PublishMessage( string message )

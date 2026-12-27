@@ -18,19 +18,24 @@ namespace LiveAppCore.Installer
                 .To<ObsAgentContext>()
                 .AsSingle();
             Container
+                .Bind<IObsAgentSettingContext>()
+                .To<ObsAgentSettingContext>()
+                .AsSingle();
+            Container
                 .Bind<IRenderSendContext>()
                 .To<RenderSendContext>()
                 .AsSingle();
             Container
                 .Bind<IWebRtcSenderSessionDomain>()
-                .FromInstance( _obsRenderSendSession )
+                .FromInstance(_obsRenderSendSession)
                 .AsSingle();
             Container
                 .Bind<IObsVideoSource>()
-                .FromInstance( _obsRenderSource )
+                .FromInstance(_obsRenderSource)
                 .AsSingle();
 
 #if LIVEAPP_STANDALONE
+            // IObsAgentControlDomain + IObsAgentSettingDomain + IDisposable 을 같은 인스턴스로 바인딩
             Container
                 .BindInterfacesTo<ObsAgentProcessController>()
                 .AsSingle()
@@ -42,6 +47,10 @@ namespace LiveAppCore.Installer
                 .To<ObsAgentController>()
                 .AsSingle()
                 .NonLazy();
+            Container
+                .Bind<IObsAgentSettingDomain>()
+                .To<InvalidObsAgentSettingController>()
+                .AsSingle();
 #endif
             //Container
             //    .Bind( typeof(IObsVideoSource),
