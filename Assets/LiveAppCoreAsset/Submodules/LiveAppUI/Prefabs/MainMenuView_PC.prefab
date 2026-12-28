@@ -22009,7 +22009,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_Pivot.x
-      value: 0
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_Pivot.y
@@ -22033,7 +22033,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 900
+      value: 1100
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_SizeDelta.y
@@ -22069,7 +22069,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 300
+      value: 650
       objectReference: {fileID: 0}
     - target: {fileID: 2418928175915528405, guid: de35349fe5b7a6247aa0e0056a125961, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -23218,7 +23218,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6001617012728296596, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.00021369093
+      value: 0.000010120198
       objectReference: {fileID: 0}
     - target: {fileID: 6076467107186056843, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_AnchorMax.x
@@ -23422,7 +23422,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9028077450721356845, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_Size
-      value: 0.99997413
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9179171389773236171, guid: 4a1008b2e0d5e9e499c2bb3344a6a762, type: 3}
       propertyPath: m_fontSize
@@ -23652,7 +23652,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4899151928390838367, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_Size
-      value: 0.9999312
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 4934740234685804971, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_Pivot.y
@@ -23712,7 +23712,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7925599509421125862, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0002835563
+      value: 0.000010120198
       objectReference: {fileID: 0}
     - target: {fileID: 8157125517962540315, guid: f9532445225eeef47bb77b5d02bcb5ad, type: 3}
       propertyPath: m_AnchorMax.y
