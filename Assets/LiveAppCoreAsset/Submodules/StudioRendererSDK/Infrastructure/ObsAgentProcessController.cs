@@ -74,6 +74,9 @@ namespace StudioRendererSDK.Infrastructure
             // ObsAgentHost는 생성자에서 UnityEngine API를 사용하므로 메인 스레드(Zenject 생성 시점)에서 생성
             _host = new AgentHost( UnityEngine.Application.persistentDataPath, DefaultObsSceneName, DefaultObsSourceName );
 
+            // OBS 창으로 포커스가 이동해도 렌더링 / WebRTC 송신이 멈추지 않도록 함
+            UnityEngine.Application.runInBackground = true;
+
             // Host 로그는 백그라운드 스레드에서도 쌓이므로 메인 스레드(Update)에서 꺼내서 전달
             Observable.EveryUpdate()
                 .Subscribe( _ => FlushHostLogs() )
@@ -257,7 +260,7 @@ namespace StudioRendererSDK.Infrastructure
                 string token = _host.RegenerateAgentToken();
                 // ObsConfigView 의 Token 칸 갱신
                 _onAgentTokenChanged.OnNext( token );
-                result = ObsAgentSettingResult.Ok( "[SYSTEM] Agent Token을 재생성했습니다.\nOBS Browser Source URL의 token도 다시 등록하세요." );
+                result = ObsAgentSettingResult.Ok( "[SYSTEM] Agent Token을 재생성했습니다.\nOBS Browser Source 속성에서 '현재 페이지의 캐시 새로 고침'을 눌러주세요." );
             }
             catch( Exception exception )
             {
