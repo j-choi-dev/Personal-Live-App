@@ -1,6 +1,7 @@
 using Cysharp.Threading.Tasks;
 using LiveAppCore.Editor.Domain;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -41,6 +42,13 @@ namespace LiveAppCore.Editor.Infrastructure
         private const string BuildRootDirectory = "Builds/ObsAgent";
         private const string BuildInfoFileName = "build_info.json";
 
+        // Agent 실행에 필요한 StreamingAssets (StreamingAssets 기준 상대 경로).
+        // 이외의 파일(본 앱용 auth.bin / awsConfig.bin / ResourceInfo.bin 등)은 빌드 결과물에서 삭제한다.
+        private static readonly string[] RequiredStreamingAssets =
+        {
+            "Config/youtubeAuth.bin"
+        };
+
         private static readonly string[] ScenePaths =
         {
             "Assets/LiveAppCoreAsset/Submodules/ObsAgentRepository/Scene/OBSAgent.unity"
@@ -56,6 +64,7 @@ namespace LiveAppCore.Editor.Infrastructure
         private string OutputDirectory => Path.Combine(BuildRootDirectory, _projectDirectoryName);
         private string ExecutablePath => Path.Combine(OutputDirectory, $"{ExecutableName}.exe");
         private string DataDirectoryPath => Path.Combine(OutputDirectory, $"{ExecutableName}_Data");
+        private string StreamingAssetsPath => Path.Combine(DataDirectoryPath, "StreamingAssets");
 
         private bool _isResult = false;
 
@@ -177,6 +186,8 @@ namespace LiveAppCore.Editor.Infrastructure
             {
                 ValidateBuildOutput();
 
+                StripStreamingAssets();
+
                 WriteBuildInfo();
 
                 Debug.Log($"[ObsAgentRomBuilder] PostProcess completed. Output: {OutputDirectory}");
@@ -228,9 +239,6 @@ namespace LiveAppCore.Editor.Infrastructure
         /// <summary>
         /// non-STANDALONE 빌드이므로 LIVEAPP_STANDALONE 심볼을 제거
         /// </summary>
-        /// <remarks>
-        /// BuildPlayerOptions.extraScriptingDefines는 심볼 "추가"만 가능하므로 PlayerSettings에서 직접 제거한다.
-        /// </remarks>
         private void RemoveEnvironmentSymbol()
         {
             PlayerSettings.GetScriptingDefineSymbols(NamedTarget, out string[] defines);
@@ -298,6 +306,60 @@ namespace LiveAppCore.Editor.Infrastructure
 
             Debug.Log("[ObsAgentRomBuilder] Build output validated.");
         }
+
+        /// <summary>
+        /// Agent에 필요 없는 StreamingAssets 파일을 빌드 결과물에서 삭제
+        /// </summary>
+        private void StripStreamingAssets()
+        {
+            if (Directory.Exists(StreamingAssetsPath) == false)
+            {
+                throw new DirectoryNotFoundException($"StreamingAssets not found: {StreamingAssetsPath}");
+            }
+
+            var required = new HashSet<string>(
+                RequiredStreamingAssets.Select(NormalizeRelativePath),
+                StringComparer.OrdinalIgnoreCase);
+
+            // 필요한 파일이 빠져 있으면 Agent가 YouTube 기능을 쓸 수 없으므로 실패 처리
+            foreach (string relativePath in required)
+            {
+                string fullPath = Path.Combine(StreamingAssetsPath, relativePath);
+                if (File.Exists(fullPath) == false)
+                {
+                    throw new FileNotFoundException($"Required StreamingAssets file not found: {fullPath}");
+                }
+            }
+
+            int deletedCount = 0;
+            foreach (string filePath in Directory.GetFiles(StreamingAssetsPath, "*", SearchOption.AllDirectories))
+            {
+                string relativePath = NormalizeRelativePath(Path.GetRelativePath(StreamingAssetsPath, filePath));
+                if (required.Contains(relativePath))
+                {
+                    continue;
+                }
+
+                File.Delete(filePath);
+                deletedCount++;
+                Debug.Log($"[ObsAgentRomBuilder] StreamingAssets removed: {relativePath}");
+            }
+
+            // 비어 있는 폴더 정리 (깊은 경로부터)
+            foreach (string directoryPath in Directory.GetDirectories(StreamingAssetsPath, "*", SearchOption.AllDirectories)
+                         .OrderByDescending(path => path.Length))
+            {
+                if (Directory.EnumerateFileSystemEntries(directoryPath).Any() == false)
+                {
+                    Directory.Delete(directoryPath);
+                }
+            }
+
+            Debug.Log($"[ObsAgentRomBuilder] StreamingAssets stripped. Removed: {deletedCount}, Kept: {string.Join(", ", required)}");
+        }
+
+        private static string NormalizeRelativePath(string path)
+            => path.Replace('\\', '/').TrimStart('/');
 
         private void WriteBuildInfo()
         {
