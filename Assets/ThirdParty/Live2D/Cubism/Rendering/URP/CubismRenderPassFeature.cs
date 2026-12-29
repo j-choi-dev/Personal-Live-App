@@ -411,7 +411,11 @@ namespace Live2D.Cubism.Rendering.URP
             /// <summary>
             /// Checks and sets the skip rendering flag for each renderer.
             /// </summary>
-            private static void CheckRenderingSkip()
+            //[원본]
+            //private static void CheckRenderingSkip()
+            //[수정] @OH 26.12.29
+            // 유니티 카메라의 컬링마스크 추가
+            private static void CheckRenderingSkip(int cullingMask)
             {
                 // Reset skip rendering flag for each renderer.
                 for (var groupIndex = 0; groupIndex < _sortedRendererGroupDataArray.Length; groupIndex++)
@@ -444,7 +448,10 @@ namespace Live2D.Cubism.Rendering.URP
                                      || !renderer.RenderController.enabled
                                      || !renderer.gameObject.activeSelf
                                      || !renderer.MeshRenderer
-                                     || !renderer.MeshRenderer.enabled;
+                                     || !renderer.MeshRenderer.enabled
+                                     //[추가] @OH 26.12.29
+                                     // 컬링 마스크 비교로 렌더링 스킵 조건 추가
+                                     || (cullingMask & (1 << renderer.RenderController.gameObject.layer)) == 0; 
 
                         switch (renderer.DrawObjectType)
                         {
@@ -578,7 +585,10 @@ namespace Live2D.Cubism.Rendering.URP
                 CubismOffscreenRenderTextureManager.GetInstance().ClearRenderTextures(_commandBuffer);
 
                 // Check and set skip rendering flags for each renderer.
-                CheckRenderingSkip();
+                //[원본]
+                //CheckRenderingSkip();
+                //[수정] @OH 26.12.29
+                CheckRenderingSkip(data.CameraData.camera.cullingMask);
 
                 for (var groupIndex = 0; groupIndex < _sortedRendererGroupDataArray?.Length; groupIndex++)
                 {
