@@ -872,7 +872,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 564772396074407428, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000026843577
+      value: 0.00005010842
       objectReference: {fileID: 0}
     - target: {fileID: 774387955503117335, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1012,7 +1012,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2231913488943685617, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.0000026843577
+      value: 0.00005010842
       objectReference: {fileID: 0}
     - target: {fileID: 2323272927686537109, guid: 0b55f11056e2567469615e23f7a37f6c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2898,8 +2898,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::StudioRendererSDK.Infrastructure.ObsWebRtcSenderSession
   videoTrackProvider: {fileID: 1277043255}
   sessionId: iphone-main
-  bitrate: 5000000
-  frameRate: 30
+  bitrate: 8000000
+  frameRate: 60
   requestTimeoutSeconds: 10
   iceGatheringTimeoutSeconds: 10
   answerTimeoutSeconds: 20
