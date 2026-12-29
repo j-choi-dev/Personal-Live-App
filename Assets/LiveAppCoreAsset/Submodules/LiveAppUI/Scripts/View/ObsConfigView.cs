@@ -15,6 +15,7 @@ namespace LiveAppUI.View
         [SerializeField] private ObservableToggle _streamingToggle = null;
         [SerializeField] private ObservableToggle _recToggle = null;
         [SerializeField] private TMP_Text _statusText = null;
+        [SerializeField] private GameObject[] _remoteAgentOnlyObjects = null;
 
         public IObservable<bool> OnConnectionChanged => _connectToggle.OnActiveChanged;
         public IObservable<bool> OnStreamingChanged => _streamingToggle.OnActiveChanged;
@@ -100,5 +101,21 @@ namespace LiveAppUI.View
 
         public void SetAgentTokenWithoutNotify( string val )
             => _agentTokenInput.SetTextWithoutNotify( val );
+
+        public void SetRemoteAgentFieldsVisible(bool isVisible)
+        {
+            if (_remoteAgentOnlyObjects == null)
+            {
+                return;
+            }
+
+            foreach (var target in _remoteAgentOnlyObjects)
+            {
+                if (target != null)
+                {
+                    target.SetActive(isVisible);
+                }
+            }
+        }
     }
 }
