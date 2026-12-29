@@ -27,6 +27,8 @@ namespace LiveAppUI.Installer
         [SerializeField] private ConfigMenuView _configMenuView;
         [SerializeField] private ObsConfigView _obsConfigView;
         [SerializeField] private YoutubeConfigView _youtubeConfigView;
+        // TODO ConfigMenuView_PC 의 Agent 탭 (모바일 Scene 에서는 사용X) @Choi
+        [SerializeField] private ObsAgentSettingView _obsAgentSettingView;
         [SerializeField] private ResourceGimmickView _gimmickControlView;
         [SerializeField] private SystemMenuView _systemMenuView;
         [SerializeField] private PickableAreaView _playAreaView;
@@ -43,19 +45,19 @@ namespace LiveAppUI.Installer
         {
             Container
                 .Bind<IMainMenuView>()
-                .FromInstance( _mainMenuView );
+                .FromInstance(_mainMenuView);
             Container
                 .Bind<IResourceMenuView>()
-                .FromInstance( _resourceMenuView );
+                .FromInstance(_resourceMenuView);
             Container
                 .Bind<IServerModalView>()
-                .FromInstance( _serverModalView );
+                .FromInstance(_serverModalView);
             Container
                 .Bind<IRoomModalView>()
-                .FromInstance( _roomModalView );
+                .FromInstance(_roomModalView);
             Container
                 .Bind<IResourceListView>()
-                .FromInstance( _resourceListView);
+                .FromInstance(_resourceListView);
 #if (UNITY_EDITOR && UNITY_STANDALONE) || LIVEAPP_STANDALONE
             Container
                 .Bind(typeof(ITransformInspectorView),
@@ -71,13 +73,19 @@ namespace LiveAppUI.Installer
 #endif
             Container
                 .Bind<IConfigMenuView>()
-                .FromInstance( _configMenuView );
+                .FromInstance(_configMenuView);
             Container
                 .Bind<IOBSConfigView>()
-                .FromInstance( _obsConfigView );
+                .FromInstance(_obsConfigView);
             Container
                 .Bind<IYoutubeConfigView>()
-                .FromInstance( _youtubeConfigView );
+                .FromInstance(_youtubeConfigView);
+            if (_obsAgentSettingView != null)
+            {
+                Container
+                    .Bind<IObsAgentSettingView>()
+                    .FromInstance(_obsAgentSettingView);
+            }
             Container
                 .Bind<IResourceGimmickView>()
                 .FromInstance(_gimmickControlView);
@@ -118,6 +126,11 @@ namespace LiveAppUI.Installer
             Container
                 .Bind<IObsAgentModel>()
                 .To<ObsAgentModel>()
+                .AsSingle();
+
+            Container
+                .Bind<IObsAgentSettingModel>()
+                .To<ObsAgentSettingModel>()
                 .AsSingle();
 
             Container

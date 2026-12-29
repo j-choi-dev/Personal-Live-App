@@ -26,7 +26,7 @@ namespace StudioRendererSDK.Infrastructure
         [SerializeField] private string sessionId = "iphone-main";
 
         [Header("Video")]
-        [SerializeField] private int bitrate = 5_000_000;
+        [SerializeField] private int bitrate = 8_000_000;
         [SerializeField] private int frameRate = 30;
 
         [Header("Timeout")]
@@ -106,7 +106,18 @@ namespace StudioRendererSDK.Infrastructure
                 PublishStatus("WebRTC Peer 연결 완료 대기 중");
                 await WaitForConnectionAsync(cancellationToken);
 
-                PublishStatus("iPhone 영상이 PC로 전송되고 있습니다.");
+                // Inspector 의 bitrate / frameRate 를 실제 송신에 반영 (실패해도 기본값으로 송신은 계속)
+                try
+                {
+                    videoTrackProvider.ApplyEncodingParameters(bitrate, frameRate);
+                    PublishStatus($"송신 설정 적용: {bitrate / 1000000f:0.#}Mbps / {frameRate}fps");
+                }
+                catch (Exception exception)
+                {
+                    PublishStatus($"송신 설정 적용 실패 (기본값으로 송신 계속)\n{exception.Message}");
+                }
+
+                PublishStatus("영상이 OBS Agent로 전송되고 있습니다.");
                 _onConnectionChanged.OnNext(true);
 
                 return true;
@@ -164,8 +175,7 @@ namespace StudioRendererSDK.Infrastructure
 
             RTCConfiguration configuration = default;
 
-            // 최초 LAN 테스트에서는 별도 STUN/TURN을
-            // 사용하지 않는다.
+            // 최초 LAN 테스트에서는 별도 STUN/TURN을 사용하지 않음.
             configuration.iceServers = Array.Empty<RTCIceServer>();
             _peerConnection = new RTCPeerConnection(ref configuration);
             _peerConnection.OnConnectionStateChange = OnConnectionStateChanged;
