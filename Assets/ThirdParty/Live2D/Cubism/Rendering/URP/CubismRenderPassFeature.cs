@@ -740,6 +740,22 @@ namespace Live2D.Cubism.Rendering.URP
                 // Sort the renderers by their sorting order.
                 SortingRendererGroups(data);
 
+                // @OH 26.12.29
+                // [Cubism R5 렌더링 관련 버그 대응]
+                // PC환경 Scene뷰의 Cameras Overlay 패널을 Main Camera로 선택하고 펼칠 경우
+                // Game뷰 상의 RawImage, RT_Output_PC에 캐릭터 리소스가 렌더링 되지 않던 버그를 해결하기 위해 추가한 코드 
+
+                // CurrenFrameBuffer는 크기가 다를 때만 갱신되어서 해상도가 같은 카메라가 둘이면 
+                // 이전 카메라의 텍스쳐에 모델이 그려짐
+                // 그래서 카메라마다 현재 카메라의 텍스쳐로 초기화
+                foreach (var controller in data.RenderControllers)
+                {
+                    if (controller)
+                    {
+                        controller.CurrentFrameBuffer = data.CommonRenderingTextureHandle;
+                    }
+                }
+
                 // Set render target with both color and depth buffers for proper depth testing
                 _commandBuffer.SetRenderTarget(data.CommonRenderingTextureHandle, data.CameraDepthTextureHandle);
                 _commandBuffer.ClearRenderTarget(false, true, Color.clear);
