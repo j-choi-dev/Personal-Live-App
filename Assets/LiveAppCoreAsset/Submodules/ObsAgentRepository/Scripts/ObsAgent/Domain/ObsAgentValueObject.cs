@@ -27,6 +27,20 @@ namespace StudioObsAgentSDK.Domain
         public const int YoutubeTitleMaxLength = 100;
 
         public const int MaxSessionIdLength = 128;
+
+        // OBS WebSocket 명령 시간 제한 (초)
+        public const int ObsCommandTimeoutSeconds = 10;
+        public const int ObsYoutubeOutputTimeoutSeconds = 15;
+
+        // YouTube 송출 시 OBS 출력 프레임레이트 (30 / 1 = 30fps)
+        public const int ObsOutputFpsNumerator = 30;
+        public const int ObsOutputFpsDenominator = 1;
+
+        // HTTP 요청을 통지한 뒤 Context 의 응답을 기다리는 최대 시간 (초)
+        public const int AgentResponseTimeoutSeconds = 60;
+
+        // Access Token 만료 직전에 미리 재발급하는 여유 시간 (분)
+        public const int AccessTokenRefreshMarginMinutes = 1;
     }
 
     #region Configuration
@@ -216,6 +230,21 @@ namespace StudioObsAgentSDK.Domain
     {
         Live,
         Complete
+    }
+
+    /// <summary>
+    /// 저장된 Refresh Token 을 Google 이 거부한 경우 (invalid_grant : 취소 / 만료)
+    /// </summary>
+    /// <remarks>
+    /// 다시 시도해도 성공할 수 없으므로 브라우저 인증이 필요하다는 신호.
+    /// 통신 오류 등 다른 실패와 구분하기 위해 사용.
+    /// </remarks>
+    public sealed class YoutubeRefreshTokenRejectedException : Exception
+    {
+        public YoutubeRefreshTokenRejectedException(string message)
+            : base(message)
+        {
+        }
     }
 
     #endregion

@@ -17,77 +17,70 @@ namespace StudioObsAgentSDK.Infrastructure
     /// </remarks>
     public sealed class ObsWebSocketController : IObsWebSocketDomain, IDisposable
     {
-        private const int CommandTimeoutSeconds = 10;
-        private const int YoutubeOutputTimeoutSeconds = 15;
         private const int MaxSceneNameLength = 256;
 
-        // TODO Data Class에 이관할 것. @Choi 26.12.30
-        // YouTube 송출 시 OBS 출력 프레임레이트
-        private const int OutputFpsNumerator = 30;
-        private const int OutputFpsDenominator = 1;
+        private readonly SemaphoreSlim _commandGate = new SemaphoreSlim(1, 1);
 
-        private readonly SemaphoreSlim _commandGate = new SemaphoreSlim( 1, 1 );
-
-        public async Task<ObsCommandResult> WaitUntilReadyAsync( ObsConnectionValue connection, TimeSpan timeout, CancellationToken cancellationToken )
+        public async Task<ObsCommandResult> WaitUntilReadyAsync(ObsConnectionValue connection, TimeSpan timeout, CancellationToken cancellationToken)
         {
-            if( IsValidConnection( connection, out string error ) == false )
+            if (IsValidConnection(connection, out string error) == false)
             {
-                return ObsCommandResult.Fail( error );
+                return ObsCommandResult.Fail(error);
             }
 
-            bool isReady = await WaitForPortAsync( connection.Host, connection.Port, timeout, cancellationToken );
-            if( isReady == false )
+            bool isReady = await WaitForPortAsync(connection.Host, connection.Port, timeout, cancellationToken);
+            if (isReady == false)
             {
-                return ObsCommandResult.Fail( "OBS는 실행되었지만 WebSocket 서버가 준비되지 않았습니다. OBS의 도구 > WebSocket 서버 설정을 확인하세요. OBS가 비정상 종료된 뒤 안전 모드 확인창에서 대기 중인지도 확인하세요." );
+                return ObsCommandResult.Fail("OBS는 실행되었지만 WebSocket 서버가 준비되지 않았습니다. OBS의 도구 > WebSocket 서버 설정을 확인하세요. OBS가 비정상 종료된 뒤 안전 모드 확인창에서 대기 중인지도 확인하세요.");
             }
-            return ObsCommandResult.Ok( "OBS WebSocket 서버가 준비되었습니다." );
+            return ObsCommandResult.Ok("OBS WebSocket 서버가 준비되었습니다.");
         }
 
-        public Task<ObsCommandResult> RequestAsync( ObsConnectionValue connection, ObsRequestType requestType, CancellationToken cancellationToken )
+        public Task<ObsCommandResult> RequestAsync(ObsConnectionValue connection, ObsRequestType requestType, CancellationToken cancellationToken)
         {
             string requestName = requestType.ToString();
             return ExecuteAsync(
                 connection,
-                CommandTimeoutSeconds,
-                ( session, token ) => session.RequestAsync( requestName, token ),
-                GetSuccessMessage( requestType ),
-                cancellationToken );
+                ObsAgentConstValue.ObsCommandTimeoutSeconds,
+                (session, token) => session.RequestAsync(requestName, token),
+                GetSuccessMessage(requestType),
+                cancellationToken);
         }
 
-        public Task<ObsCommandResult> SetCurrentSceneAsync( ObsConnectionValue connection, string sceneName, CancellationToken cancellationToken )
+        public Task<ObsCommandResult> SetCurrentSceneAsync(ObsConnectionValue connection, string sceneName, CancellationToken cancellationToken)
         {
-            if( string.IsNullOrWhiteSpace( sceneName ) )
+            if (string.IsNullOrWhiteSpace(sceneName))
             {
-                return Task.FromResult( ObsCommandResult.Fail( "sceneName이 비어 있습니다." ) );
+                return Task.FromResult(ObsCommandResult.Fail("sceneName이 비어 있습니다."));
             }
-            if( sceneName.Length > MaxSceneNameLength )
+            if (sceneName.Length > MaxSceneNameLength)
             {
-                return Task.FromResult( ObsCommandResult.Fail( $"sceneName은 {MaxSceneNameLength}자를 초과할 수 없습니다." ) );
+                return Task.FromResult(ObsCommandResult.Fail($"sceneName은 {MaxSceneNameLength}자를 초과할 수 없습니다."));
             }
 
             string trimmed = sceneName.Trim();
-            string requestDataJson = JsonUtility.ToJson( new ObsSceneRequestData { sceneName = trimmed } );
+            string requestDataJson = JsonUtility.ToJson(new ObsSceneRequestData { sceneName = trimmed });
             return ExecuteAsync(
                 connection,
-                CommandTimeoutSeconds,
-                ( session, token ) => session.RequestAsync( "SetCurrentProgramScene", requestDataJson, token ),
+                ObsAgentConstValue.ObsCommandTimeoutSeconds,
+                (session, token) => session.RequestAsync("SetCurrentProgramScene", requestDataJson, token),
                 $"OBS 장면을 '{sceneName}'(으)로 변경했습니다.",
-                cancellationToken );
+                cancellationToken);
         }
 
-        public Task<ObsCommandResult> ApplyYoutubeOutputAsync( ObsConnectionValue connection, ObsYoutubeOutputValue output, CancellationToken cancellationToken )
+        public Task<ObsCommandResult> ApplyYoutubeOutputAsync(ObsConnectionValue connection, ObsYoutubeOutputValue output, CancellationToken cancellationToken)
         {
-            if( output == null )
+            if (output == null)
             {
-                return Task.FromResult( ObsCommandResult.Fail( "OBS 출력 설정값이 비어 있습니다." ) );
+                return Task.FromResult(ObsCommandResult.Fail("OBS 출력 설정값이 비어 있습니다."));
             }
 
             return ExecuteAsync(
                 connection,
-                YoutubeOutputTimeoutSeconds,
-                ( session, token ) => ApplyYoutubeOutputCoreAsync( session, output, token ),
+                ObsAgentConstValue.ObsYoutubeOutputTimeoutSeconds,
+                (session, token) => ApplyYoutubeOutputCoreAsync(session, output, token),
                 $"OBS 출력 설정 완료: {output.Width}x{output.Height}",
-                cancellationToken );
+                cancellationToken);
         }
 
         public void Dispose()
@@ -104,31 +97,31 @@ namespace StudioObsAgentSDK.Infrastructure
             int timeoutSeconds,
             Func<ObsWebSocketSession, CancellationToken, Task> command,
             string successMessage,
-            CancellationToken cancellationToken )
+            CancellationToken cancellationToken)
         {
-            if( IsValidConnection( connection, out string error ) == false )
+            if (IsValidConnection(connection, out string error) == false)
             {
-                return ObsCommandResult.Fail( error );
+                return ObsCommandResult.Fail(error);
             }
 
-            await _commandGate.WaitAsync( cancellationToken );
+            await _commandGate.WaitAsync(cancellationToken);
             try
             {
-                using( var timeout = CancellationTokenSource.CreateLinkedTokenSource( cancellationToken ) )
+                using (var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
-                    timeout.CancelAfter( TimeSpan.FromSeconds( timeoutSeconds ) );
-                    using( var session = new ObsWebSocketSession( connection.Host, connection.Port, connection.Password ?? string.Empty ) )
+                    timeout.CancelAfter(TimeSpan.FromSeconds(timeoutSeconds));
+                    using (var session = new ObsWebSocketSession(connection.Host, connection.Port, connection.Password ?? string.Empty))
                     {
-                        await session.ConnectAsync( timeout.Token );
-                        await command( session, timeout.Token );
-                        await session.CloseAsync( timeout.Token );
+                        await session.ConnectAsync(timeout.Token);
+                        await command(session, timeout.Token);
+                        await session.CloseAsync(timeout.Token);
                     }
                 }
-                return ObsCommandResult.Ok( successMessage );
+                return ObsCommandResult.Ok(successMessage);
             }
-            catch( Exception exception )
+            catch (Exception exception)
             {
-                return ObsCommandResult.Fail( exception.Message );
+                return ObsCommandResult.Fail(exception.Message);
             }
             finally
             {
@@ -137,7 +130,7 @@ namespace StudioObsAgentSDK.Infrastructure
         }
 
 
-        private static async Task ApplyYoutubeOutputCoreAsync( ObsWebSocketSession session, ObsYoutubeOutputValue output, CancellationToken cancellationToken )
+        private static async Task ApplyYoutubeOutputCoreAsync(ObsWebSocketSession session, ObsYoutubeOutputValue output, CancellationToken cancellationToken)
         {
             var videoSettings = new ObsVideoSettingsRequest
             {
@@ -145,11 +138,11 @@ namespace StudioObsAgentSDK.Infrastructure
                 baseHeight = output.Height,
                 outputWidth = output.Width,
                 outputHeight = output.Height,
-                fpsNumerator = OutputFpsNumerator,
-                fpsDenominator = OutputFpsDenominator
+                fpsNumerator = ObsAgentConstValue.ObsOutputFpsNumerator,
+                fpsDenominator = ObsAgentConstValue.ObsOutputFpsDenominator
             };
 
-            await session.RequestAsync( "SetVideoSettings", JsonUtility.ToJson( videoSettings ), cancellationToken );
+            await session.RequestAsync("SetVideoSettings", JsonUtility.ToJson(videoSettings), cancellationToken);
 
             var streamService = new ObsStreamServiceRequest
             {
@@ -157,18 +150,18 @@ namespace StudioObsAgentSDK.Infrastructure
                 streamServiceSettings = new ObsStreamServiceSettings { server = output.RtmpsUrl, key = output.StreamKey }
             };
 
-            await session.RequestAsync( "SetStreamServiceSettings", JsonUtility.ToJson( streamService ), cancellationToken );
+            await session.RequestAsync("SetStreamServiceSettings", JsonUtility.ToJson(streamService), cancellationToken);
             var itemRequest = new ObsSceneItemIdRequest { sceneName = output.SceneName, sourceName = output.SourceName };
-            string itemResponseJson = await session.RequestRawAsync( "GetSceneItemId", JsonUtility.ToJson( itemRequest ), cancellationToken );
-            ObsSceneItemIdEnvelope envelope = JsonUtility.FromJson<ObsSceneItemIdEnvelope>( itemResponseJson );
+            string itemResponseJson = await session.RequestRawAsync("GetSceneItemId", JsonUtility.ToJson(itemRequest), cancellationToken);
+            ObsSceneItemIdEnvelope envelope = JsonUtility.FromJson<ObsSceneItemIdEnvelope>(itemResponseJson);
 
             int sceneItemId = envelope?.d?
                 .responseData?
                 .sceneItemId ?? -1;
 
-            if( sceneItemId < 0 )
+            if (sceneItemId < 0)
             {
-                throw new InvalidOperationException( "OBS Browser Source SceneItem을 찾지 못했습니다." );
+                throw new InvalidOperationException("OBS Browser Source SceneItem을 찾지 못했습니다.");
             }
 
             var transformRequest = new ObsSceneItemTransformRequest
@@ -189,12 +182,12 @@ namespace StudioObsAgentSDK.Infrastructure
                 }
             };
 
-            await session.RequestAsync( "SetSceneItemTransform", JsonUtility.ToJson( transformRequest ), cancellationToken );
+            await session.RequestAsync("SetSceneItemTransform", JsonUtility.ToJson(transformRequest), cancellationToken);
         }
 
-        private static string GetSuccessMessage( ObsRequestType requestType )
+        private static string GetSuccessMessage(ObsRequestType requestType)
         {
-            switch( requestType )
+            switch (requestType)
             {
                 case ObsRequestType.GetVersion:
                     return "OBS WebSocket 연결에 성공했습니다.";
@@ -211,15 +204,15 @@ namespace StudioObsAgentSDK.Infrastructure
             }
         }
 
-        private static bool IsValidConnection( ObsConnectionValue connection, out string error )
+        private static bool IsValidConnection(ObsConnectionValue connection, out string error)
         {
             error = string.Empty;
-            if( connection == null || string.IsNullOrWhiteSpace( connection.Host ) )
+            if (connection == null || string.IsNullOrWhiteSpace(connection.Host))
             {
                 error = "OBS WebSocket 접속 정보가 비어 있습니다.";
                 return false;
             }
-            if( connection.Port < 1 || connection.Port > 65535 )
+            if (connection.Port < 1 || connection.Port > 65535)
             {
                 error = "OBS WebSocket 포트가 올바르지 않습니다.";
                 return false;
@@ -231,20 +224,20 @@ namespace StudioObsAgentSDK.Infrastructure
             string host,
             int port,
             TimeSpan timeout,
-            CancellationToken cancellationToken )
+            CancellationToken cancellationToken)
         {
             DateTime deadline = DateTime.UtcNow + timeout;
-            while( DateTime.UtcNow < deadline )
+            while (DateTime.UtcNow < deadline)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                using( var tcpClient = new TcpClient() )
+                using (var tcpClient = new TcpClient())
                 {
                     try
                     {
                         Task connectTask = tcpClient.ConnectAsync(host, port);
-                        Task delayTask = Task.Delay( TimeSpan.FromMilliseconds(700), cancellationToken);
-                        Task completed = await Task.WhenAny( connectTask, delayTask);
-                        if( completed == connectTask )
+                        Task delayTask = Task.Delay(TimeSpan.FromMilliseconds(700), cancellationToken);
+                        Task completed = await Task.WhenAny(connectTask, delayTask);
+                        if (completed == connectTask)
                         {
                             await connectTask;
                             return true;
@@ -256,7 +249,7 @@ namespace StudioObsAgentSDK.Infrastructure
                     }
                 }
 
-                await Task.Delay( TimeSpan.FromMilliseconds( 300 ), cancellationToken );
+                await Task.Delay(TimeSpan.FromMilliseconds(300), cancellationToken);
             }
 
             return false;

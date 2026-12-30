@@ -19,7 +19,7 @@ namespace StudioObsAgentSDK.Domain
         /// <param name="client">OAuth Client 정보</param>
         /// <param name="cancellationToken">취소 Token</param>
         /// <returns>발급된 Token</returns>
-        Task<YoutubeOAuthTokenValue> AuthorizeAsync( YoutubeClientValue client, CancellationToken cancellationToken );
+        Task<YoutubeOAuthTokenValue> AuthorizeAsync(YoutubeClientValue client, CancellationToken cancellationToken);
 
         /// <summary>
         /// Refresh Token 으로 Access Token 재발급
@@ -28,7 +28,8 @@ namespace StudioObsAgentSDK.Domain
         /// <param name="refreshToken">저장된 Refresh Token</param>
         /// <param name="cancellationToken">취소 Token</param>
         /// <returns>재발급된 Token</returns>
-        Task<YoutubeOAuthTokenValue> RefreshAsync( YoutubeClientValue client, string refreshToken, CancellationToken cancellationToken );
+        /// <exception cref="YoutubeRefreshTokenRejectedException">Refresh Token 이 취소 / 만료되어 거부된 경우</exception>
+        Task<YoutubeOAuthTokenValue> RefreshAsync(YoutubeClientValue client, string refreshToken, CancellationToken cancellationToken);
     }
 }
 #endif

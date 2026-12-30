@@ -29,11 +29,11 @@ namespace StudioObsAgentSDK.Infrastructure
 
         private readonly HttpClient _httpClient = new HttpClient();
 
-        public async Task<YoutubeOAuthTokenValue> AuthorizeAsync( YoutubeClientValue client, CancellationToken cancellationToken )
+        public async Task<YoutubeOAuthTokenValue> AuthorizeAsync(YoutubeClientValue client, CancellationToken cancellationToken)
         {
-            ValidateClient( client );
+            ValidateClient(client);
             cancellationToken.ThrowIfCancellationRequested();
-            var listener = new TcpListener( IPAddress.Loopback, 0 );
+            var listener = new TcpListener(IPAddress.Loopback, 0);
             listener.Start();
 
             try
@@ -42,28 +42,28 @@ namespace StudioObsAgentSDK.Infrastructure
                 string redirectUri = $"http://127.0.0.1:{port}/";
 
                 string codeVerifier = CreateCodeVerifier();
-                string codeChallenge = CreateCodeChallenge( codeVerifier );
+                string codeChallenge = CreateCodeChallenge(codeVerifier);
                 string state = CreateState();
 
-                string authorizationUrl = BuildAuthorizationUrl( client.ClientId, redirectUri, state, codeChallenge );
+                string authorizationUrl = BuildAuthorizationUrl(client.ClientId, redirectUri, state, codeChallenge);
 
-                using( var oauthTimeout = CancellationTokenSource.CreateLinkedTokenSource( cancellationToken ) )
+                using (var oauthTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken))
                 {
-                    oauthTimeout.CancelAfter( TimeSpan.FromSeconds( TimeOutSeconds ) );
+                    oauthTimeout.CancelAfter(TimeSpan.FromSeconds(TimeOutSeconds));
 
                     try
                     {
-                        Debug.Log( "Google / YouTube OAuth 인증을 시작합니다." );
-                        OpenBrowser( authorizationUrl );
-                        string authorizationCode = await ReceiveAuthorizationCallbackAsync( listener, state, oauthTimeout.Token );
-                        OAuthTokenResponse token = await ExchangeAuthorizationCodeAsync( client, authorizationCode, redirectUri, codeVerifier, oauthTimeout.Token );
+                        Debug.Log("Google / YouTube OAuth 인증을 시작합니다.");
+                        OpenBrowser(authorizationUrl);
+                        string authorizationCode = await ReceiveAuthorizationCallbackAsync(listener, state, oauthTimeout.Token);
+                        OAuthTokenResponse token = await ExchangeAuthorizationCodeAsync(client, authorizationCode, redirectUri, codeVerifier, oauthTimeout.Token);
 
-                        Debug.Log( "Google / YouTube OAuth 인증이 완료되었습니다." );
-                        return ToTokenValue( token );
+                        Debug.Log("Google / YouTube OAuth 인증이 완료되었습니다.");
+                        return ToTokenValue(token);
                     }
-                    catch( OperationCanceledException ) when( oauthTimeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested )
+                    catch (OperationCanceledException) when (oauthTimeout.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
                     {
-                        throw new TimeoutException( "Google / YouTube OAuth 인증 시간이 초과되었습니다. 다시 방송 준비를 실행하세요." );
+                        throw new TimeoutException("Google / YouTube OAuth 인증 시간이 초과되었습니다. 다시 방송 준비를 실행하세요.");
                     }
                 }
             }
@@ -84,17 +84,17 @@ namespace StudioObsAgentSDK.Infrastructure
             string clientId,
             string redirectUri,
             string state,
-            string codeChallenge )
+            string codeChallenge)
         {
             return AuthorizationEndpoint
-                + "?client_id=" + Uri.EscapeDataString( clientId )
-                + "&redirect_uri=" + Uri.EscapeDataString( redirectUri )
+                + "?client_id=" + Uri.EscapeDataString(clientId)
+                + "&redirect_uri=" + Uri.EscapeDataString(redirectUri)
                 + "&response_type=code"
-                + "&scope=" + Uri.EscapeDataString( YoutubeScope )
+                + "&scope=" + Uri.EscapeDataString(YoutubeScope)
                 + "&access_type=offline"
                 + "&prompt=consent"
-                + "&state=" + Uri.EscapeDataString( state )
-                + "&code_challenge=" + Uri.EscapeDataString( codeChallenge )
+                + "&state=" + Uri.EscapeDataString(state)
+                + "&code_challenge=" + Uri.EscapeDataString(codeChallenge)
                 + "&code_challenge_method=S256";
         }
 
@@ -102,26 +102,26 @@ namespace StudioObsAgentSDK.Infrastructure
         {
             byte[] bytes = new byte[32];
 
-            using( RandomNumberGenerator random = RandomNumberGenerator.Create() )
+            using (RandomNumberGenerator random = RandomNumberGenerator.Create())
             {
-                random.GetBytes( bytes );
+                random.GetBytes(bytes);
             }
 
-            return Base64UrlEncode( bytes );
+            return Base64UrlEncode(bytes);
         }
 
-        private static string CreateCodeChallenge( string codeVerifier )
+        private static string CreateCodeChallenge(string codeVerifier)
         {
-            if( string.IsNullOrWhiteSpace( codeVerifier ) )
+            if (string.IsNullOrWhiteSpace(codeVerifier))
             {
-                throw new ArgumentException( "PKCE Code Verifier가 비어 있습니다.", nameof( codeVerifier ) );
+                throw new ArgumentException("PKCE Code Verifier가 비어 있습니다.", nameof(codeVerifier));
             }
 
             byte[] source = Encoding.ASCII.GetBytes(codeVerifier);
 
-            using( SHA256 sha256 = SHA256.Create() )
+            using (SHA256 sha256 = SHA256.Create())
             {
-                return Base64UrlEncode( sha256.ComputeHash( source ) );
+                return Base64UrlEncode(sha256.ComputeHash(source));
             }
         }
 
@@ -129,26 +129,26 @@ namespace StudioObsAgentSDK.Infrastructure
         {
             byte[] bytes = new byte[32];
 
-            using( RandomNumberGenerator random = RandomNumberGenerator.Create() )
+            using (RandomNumberGenerator random = RandomNumberGenerator.Create())
             {
-                random.GetBytes( bytes );
+                random.GetBytes(bytes);
             }
 
-            return Base64UrlEncode( bytes );
+            return Base64UrlEncode(bytes);
         }
 
-        private static string Base64UrlEncode( byte[] bytes )
+        private static string Base64UrlEncode(byte[] bytes)
         {
-            return Convert.ToBase64String( bytes )
-                .TrimEnd( '=' )
-                .Replace( '+', '-' )
-                .Replace( '/', '_' );
+            return Convert.ToBase64String(bytes)
+                .TrimEnd('=')
+                .Replace('+', '-')
+                .Replace('/', '_');
         }
 
-        private static async Task<string> ReceiveAuthorizationCallbackAsync( TcpListener listener, string expectedState, CancellationToken cancellationToken )
+        private static async Task<string> ReceiveAuthorizationCallbackAsync(TcpListener listener, string expectedState, CancellationToken cancellationToken)
         {
             TcpClient client = null;
-            using( cancellationToken.Register( () =>
+            using (cancellationToken.Register(() =>
             {
                 try
                 {
@@ -158,55 +158,55 @@ namespace StudioObsAgentSDK.Infrastructure
                 {
                     // 취소 시 Listener 종료 예외는 무시한다.
                 }
-            } ) )
+            }))
             {
                 try
                 {
                     client = await listener.AcceptTcpClientAsync();
                 }
-                catch( ObjectDisposedException ) when( cancellationToken.IsCancellationRequested )
+                catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
                 {
-                    throw new OperationCanceledException( cancellationToken );
+                    throw new OperationCanceledException(cancellationToken);
                 }
-                catch( SocketException ) when( cancellationToken.IsCancellationRequested )
+                catch (SocketException) when (cancellationToken.IsCancellationRequested)
                 {
-                    throw new OperationCanceledException( cancellationToken );
+                    throw new OperationCanceledException(cancellationToken);
                 }
             }
 
-            using( client )
-            using( NetworkStream stream = client.GetStream() )
+            using (client)
+            using (NetworkStream stream = client.GetStream())
             {
                 string requestTarget = await ReadRequestTargetAsync(stream);
 
-                Uri callbackUri = new Uri( "http://127.0.0.1" + requestTarget);
+                Uri callbackUri = new Uri("http://127.0.0.1" + requestTarget);
 
-                Dictionary<string, string> query = ParseQuery( callbackUri.Query);
+                Dictionary<string, string> query = ParseQuery(callbackUri.Query);
 
-                if( query.TryGetValue( "error", out string error ) )
+                if (query.TryGetValue("error", out string error))
                 {
-                    await WriteBrowserResponseAsync( stream, false, "YouTube 인증이 취소되었거나 실패했습니다. OBS Agent를 확인하세요." );
-                    throw new InvalidOperationException( $"Google OAuth 인증 실패: {error}" );
+                    await WriteBrowserResponseAsync(stream, false, "YouTube 인증이 취소되었거나 실패했습니다. OBS Agent를 확인하세요.");
+                    throw new InvalidOperationException($"Google OAuth 인증 실패: {error}");
                 }
 
-                if( !query.TryGetValue( "state", out string returnedState ) || !string.Equals( returnedState, expectedState, StringComparison.Ordinal ) )
+                if (!query.TryGetValue("state", out string returnedState) || !string.Equals(returnedState, expectedState, StringComparison.Ordinal))
                 {
-                    await WriteBrowserResponseAsync( stream, false, "OAuth 보안 검증에 실패했습니다. OBS Agent를 확인하세요." );
-                    throw new InvalidOperationException( "Google OAuth state 검증에 실패했습니다." );
+                    await WriteBrowserResponseAsync(stream, false, "OAuth 보안 검증에 실패했습니다. OBS Agent를 확인하세요.");
+                    throw new InvalidOperationException("Google OAuth state 검증에 실패했습니다.");
                 }
 
-                if( !query.TryGetValue( "code", out string authorizationCode ) || string.IsNullOrWhiteSpace( authorizationCode ) )
+                if (!query.TryGetValue("code", out string authorizationCode) || string.IsNullOrWhiteSpace(authorizationCode))
                 {
-                    await WriteBrowserResponseAsync( stream, false, "Authorization Code를 받지 못했습니다. OBS Agent를 확인하세요." );
-                    throw new InvalidOperationException( "Google OAuth Authorization Code가 없습니다." );
+                    await WriteBrowserResponseAsync(stream, false, "Authorization Code를 받지 못했습니다. OBS Agent를 확인하세요.");
+                    throw new InvalidOperationException("Google OAuth Authorization Code가 없습니다.");
                 }
-                await WriteBrowserResponseAsync( stream, true, "YouTube 인증이 완료되었습니다. 이 창을 닫아도 됩니다." );
+                await WriteBrowserResponseAsync(stream, true, "YouTube 인증이 완료되었습니다. 이 창을 닫아도 됩니다.");
 
                 return authorizationCode;
             }
         }
 
-        private async Task<OAuthTokenResponse> ExchangeAuthorizationCodeAsync( YoutubeClientValue client, string authorizationCode, string redirectUri, string codeVerifier, CancellationToken cancellationToken )
+        private async Task<OAuthTokenResponse> ExchangeAuthorizationCodeAsync(YoutubeClientValue client, string authorizationCode, string redirectUri, string codeVerifier, CancellationToken cancellationToken)
         {
             var form = new Dictionary<string, string>
             {
@@ -218,33 +218,33 @@ namespace StudioObsAgentSDK.Infrastructure
                 { "grant_type", "authorization_code" }
             };
 
-            using( var content = new FormUrlEncodedContent( form ) )
-            using( HttpResponseMessage response = await _httpClient.PostAsync( TokenEndpoint, content, cancellationToken ) )
+            using (var content = new FormUrlEncodedContent(form))
+            using (HttpResponseMessage response = await _httpClient.PostAsync(TokenEndpoint, content, cancellationToken))
             {
                 string json = await response.Content.ReadAsStringAsync();
 
-                if( !response.IsSuccessStatusCode )
+                if (!response.IsSuccessStatusCode)
                 {
-                    throw new InvalidOperationException( $"OAuth Token 교환 실패. HTTP={( int )response.StatusCode}, Response={json}" );
+                    throw new InvalidOperationException($"OAuth Token 교환 실패. HTTP={(int)response.StatusCode}, Response={json}");
                 }
 
                 OAuthTokenResponse token = JsonUtility.FromJson<OAuthTokenResponse>(json);
 
-                if( token == null || string.IsNullOrWhiteSpace( token.access_token ) )
+                if (token == null || string.IsNullOrWhiteSpace(token.access_token))
                 {
-                    throw new InvalidOperationException( "Google OAuth Access Token을 받지 못했습니다." );
+                    throw new InvalidOperationException("Google OAuth Access Token을 받지 못했습니다.");
                 }
 
                 return token;
             }
         }
 
-        public async Task<YoutubeOAuthTokenValue> RefreshAsync( YoutubeClientValue client, string refreshToken, CancellationToken cancellationToken )
+        public async Task<YoutubeOAuthTokenValue> RefreshAsync(YoutubeClientValue client, string refreshToken, CancellationToken cancellationToken)
         {
-            ValidateClient( client );
-            if( string.IsNullOrWhiteSpace( refreshToken ) )
+            ValidateClient(client);
+            if (string.IsNullOrWhiteSpace(refreshToken))
             {
-                throw new InvalidOperationException( "Refresh Token이 비어 있습니다." );
+                throw new InvalidOperationException("Refresh Token이 비어 있습니다.");
             }
 
             var form = new Dictionary<string, string>
@@ -255,36 +255,41 @@ namespace StudioObsAgentSDK.Infrastructure
                 { "grant_type", "refresh_token" }
             };
 
-            using( var content = new FormUrlEncodedContent( form ) )
-            using( HttpResponseMessage response = await _httpClient.PostAsync( TokenEndpoint, content, cancellationToken ) )
+            using (var content = new FormUrlEncodedContent(form))
+            using (HttpResponseMessage response = await _httpClient.PostAsync(TokenEndpoint, content, cancellationToken))
             {
                 string json = await response.Content.ReadAsStringAsync();
-                if( !response.IsSuccessStatusCode )
+                if (!response.IsSuccessStatusCode)
                 {
-                    throw new InvalidOperationException( $"OAuth Refresh 실패. HTTP={( int )response.StatusCode}, Response={json}" );
+                    // invalid_grant : Refresh Token 이 취소 / 만료됨 → 다시 시도해도 성공할 수 없음
+                    if (IsInvalidGrant((int)response.StatusCode, json))
+                    {
+                        throw new YoutubeRefreshTokenRejectedException("저장된 YouTube 인증이 만료되었거나 취소되었습니다.");
+                    }
+                    throw new InvalidOperationException($"OAuth Refresh 실패. HTTP={(int)response.StatusCode}, Response={json}");
                 }
 
                 OAuthTokenResponse token = JsonUtility.FromJson<OAuthTokenResponse>(json);
-                return ToTokenValue( token );
+                return ToTokenValue(token);
             }
         }
 
-        private static async Task<string> ReadRequestTargetAsync( NetworkStream stream )
+        private static async Task<string> ReadRequestTargetAsync(NetworkStream stream)
         {
-            using( var reader = new StreamReader( stream, Encoding.ASCII, false, 4096, true ) )
+            using (var reader = new StreamReader(stream, Encoding.ASCII, false, 4096, true))
             {
                 string firstLine = await reader.ReadLineAsync();
 
-                if( string.IsNullOrWhiteSpace( firstLine ) )
+                if (string.IsNullOrWhiteSpace(firstLine))
                 {
-                    throw new InvalidOperationException( "OAuth Callback 요청이 비어 있습니다." );
+                    throw new InvalidOperationException("OAuth Callback 요청이 비어 있습니다.");
                 }
 
                 string[] parts = firstLine.Split(' ');
 
-                if( parts.Length < 2 )
+                if (parts.Length < 2)
                 {
-                    throw new InvalidOperationException( "OAuth Callback 요청이 올바르지 않습니다." );
+                    throw new InvalidOperationException("OAuth Callback 요청이 올바르지 않습니다.");
                 }
 
                 string line;
@@ -293,13 +298,13 @@ namespace StudioObsAgentSDK.Infrastructure
                 {
                     line = await reader.ReadLineAsync();
                 }
-                while( line != null && line.Length > 0 );
+                while (line != null && line.Length > 0);
 
                 return parts[1];
             }
         }
 
-        private static async Task WriteBrowserResponseAsync( NetworkStream stream, bool success, string message )
+        private static async Task WriteBrowserResponseAsync(NetworkStream stream, bool success, string message)
         {
             string title = success ? "YouTube 인증 완료" : "YouTube 인증 실패";
 
@@ -324,19 +329,19 @@ namespace StudioObsAgentSDK.Infrastructure
 
             byte[] headerBytes = Encoding.ASCII.GetBytes(headers);
 
-            await stream.WriteAsync( headerBytes, 0, headerBytes.Length );
+            await stream.WriteAsync(headerBytes, 0, headerBytes.Length);
 
-            await stream.WriteAsync( bodyBytes, 0, bodyBytes.Length );
+            await stream.WriteAsync(bodyBytes, 0, bodyBytes.Length);
         }
 
-        private static void OpenBrowser( string url )
+        private static void OpenBrowser(string url)
         {
 #if UNITY_EDITOR_WIN || UNITY_STANDALONE_WIN
-            Process.Start( new ProcessStartInfo
+            Process.Start(new ProcessStartInfo
             {
                 FileName = url,
                 UseShellExecute = true
-            } );
+            });
 #elif UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX
             Process.Start( new ProcessStartInfo
             {
@@ -349,15 +354,15 @@ namespace StudioObsAgentSDK.Infrastructure
 #endif
         }
 
-        private static Dictionary<string, string> ParseQuery( string query )
+        private static Dictionary<string, string> ParseQuery(string query)
         {
-            var result = new Dictionary<string, string>( StringComparer.Ordinal);
+            var result = new Dictionary<string, string>(StringComparer.Ordinal);
 
             string source = query?.TrimStart('?') ?? string.Empty;
 
-            foreach( string pair in source.Split( '&' ) )
+            foreach (string pair in source.Split('&'))
             {
-                if( string.IsNullOrWhiteSpace( pair ) )
+                if (string.IsNullOrWhiteSpace(pair))
                 {
                     continue;
                 }
@@ -367,26 +372,26 @@ namespace StudioObsAgentSDK.Infrastructure
                 string key = separator >= 0 ? pair.Substring(0, separator) : pair;
                 string value = separator >= 0 ? pair.Substring(separator + 1) : string.Empty;
 
-                result[Uri.UnescapeDataString( key )] = Uri.UnescapeDataString( value );
+                result[Uri.UnescapeDataString(key)] = Uri.UnescapeDataString(value);
             }
             return result;
         }
 
-        private static void ValidateClient( YoutubeClientValue client )
+        private static void ValidateClient(YoutubeClientValue client)
         {
-            if( client == null )
+            if (client == null)
             {
-                throw new ArgumentNullException( nameof( client ) );
+                throw new ArgumentNullException(nameof(client));
             }
 
-            if( string.IsNullOrWhiteSpace( client.ClientId ) )
+            if (string.IsNullOrWhiteSpace(client.ClientId))
             {
-                throw new InvalidOperationException( "YouTube OAuth Client ID가 없습니다." );
+                throw new InvalidOperationException("YouTube OAuth Client ID가 없습니다.");
             }
 
-            if( string.IsNullOrWhiteSpace( client.ClientSecret ) )
+            if (string.IsNullOrWhiteSpace(client.ClientSecret))
             {
-                throw new InvalidOperationException( "YouTube OAuth Client Secret이 없습니다." );
+                throw new InvalidOperationException("YouTube OAuth Client Secret이 없습니다.");
             }
         }
 
@@ -399,20 +404,44 @@ namespace StudioObsAgentSDK.Infrastructure
         /// Token 응답을 Domain 값으로 변환 
         /// (기존 StoreAccessToken 의 검증·만료 계산과 동일)
         /// </summary>
-        private static YoutubeOAuthTokenValue ToTokenValue( OAuthTokenResponse token )
+        private static YoutubeOAuthTokenValue ToTokenValue(OAuthTokenResponse token)
         {
-            if( token == null || string.IsNullOrWhiteSpace( token.access_token ) )
+            if (token == null || string.IsNullOrWhiteSpace(token.access_token))
             {
-                throw new InvalidOperationException( "Access Token이 비어 있습니다." );
+                throw new InvalidOperationException("Access Token이 비어 있습니다.");
             }
 
-            int expiresIn = Mathf.Max( 60, token.expires_in );
+            int expiresIn = Mathf.Max(60, token.expires_in);
             return new YoutubeOAuthTokenValue
             {
                 AccessToken = token.access_token,
                 RefreshToken = token.refresh_token ?? string.Empty,
-                ExpiresUtc = DateTime.UtcNow.AddSeconds( expiresIn )
+                ExpiresUtc = DateTime.UtcNow.AddSeconds(expiresIn)
             };
+        }
+
+        private static bool IsInvalidGrant(int statusCode, string json)
+        {
+            if (statusCode != 400 && statusCode != 401)
+            {
+                return false;
+            }
+            try
+            {
+                OAuthErrorResponse error = JsonUtility.FromJson<OAuthErrorResponse>(json);
+                return string.Equals(error?.error, "invalid_grant", StringComparison.Ordinal);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        [Serializable]
+        private sealed class OAuthErrorResponse
+        {
+            public string error;
+            public string error_description;
         }
 
         [Serializable]
