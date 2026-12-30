@@ -8,7 +8,7 @@ namespace LiveAppUI.Model
     /// OBS Agent exe 의 서버 / 연결 정보 / 메시지 Model
     /// </summary>
     /// <remarks>
-    /// 모든 통지는 메인 스레드에서 발생한다.
+    /// 모든 통지는 메인 스레드에서 발생.
     /// </remarks>
     public interface IObsAgentServerModel
     {
@@ -39,6 +39,11 @@ namespace LiveAppUI.Model
         /// 현재 Agent Token
         /// </summary>
         string AgentToken { get; }
+
+        /// <summary>
+        /// youtubeAuth.bin 에서 읽은 YouTube OAuth Client ID (로드 실패 시 빈 문자열)
+        /// </summary>
+        string YoutubeOAuthClientId { get; }
 
         /// <summary>
         /// 설정 초기화 후 서버 시작

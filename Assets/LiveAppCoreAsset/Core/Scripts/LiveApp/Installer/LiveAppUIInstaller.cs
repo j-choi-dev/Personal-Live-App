@@ -128,10 +128,10 @@ namespace LiveAppUI.Installer
                 .To<ObsAgentModel>()
                 .AsSingle();
 
-            Container
-                .Bind<IObsAgentSettingModel>()
-                .To<ObsAgentSettingModel>()
-                .AsSingle();
+            //Container
+            //    .Bind<IObsAgentSettingModel>()
+            //    .To<ObsAgentSettingModel>()
+            //    .AsSingle();
 
             Container
                 .Bind<IObsAgentSettingModel>()

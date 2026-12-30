@@ -13,7 +13,6 @@ namespace LiveAppUI.Model
     /// OBS Agent exe 의 서버 / 연결 정보 / 메시지 Model
     /// </summary>
     /// <remarks>
-    /// 초기화는 IAgentConfigContext → (결과 성공 시) IAgentServerContext 순서로 분배한다.
     /// Context 의 통지는 Thread Pool 에서 올 수 있으므로 메인 스레드로 옮겨서 전달.
     /// </remarks>
     public class ObsAgentServerModel : IObsAgentServerModel
@@ -30,15 +29,15 @@ namespace LiveAppUI.Model
                 _agentServerContext.OnSystemMessageChanged,
                 _obsControlContext.OnSystemMessageChanged,
                 _youtubeLiveContext.OnSystemMessageChanged,
-                _youtubeLiveContext.OnStateChanged.Select( state => $"YouTube 상태: {state}" ),
-                _videoSignalingContext.OnSystemMessageChanged )
+                _youtubeLiveContext.OnStateChanged.Select(state => $"YouTube 상태: {state}"),
+                _videoSignalingContext.OnSystemMessageChanged)
             .ObserveOnMainThread();
 
         public IObservable<bool> OnServerRunningChanged => _agentServerContext.OnRunningChanged
             .ObserveOnMainThread();
 
         public IObservable<string> OnAgentTokenChanged => _agentConfigContext.OnConfigChanged
-            .Select( config => config.agentToken )
+            .Select(config => config.agentToken)
             .DistinctUntilChanged()
             .ObserveOnMainThread();
 
@@ -46,12 +45,13 @@ namespace LiveAppUI.Model
         public bool IsObsRunning => _obsControlContext.IsObsRunning;
         public string Endpoint => _agentConfigContext.GetEndpoint();
         public string AgentToken => _agentConfigContext.Current.agentToken;
+        public string YoutubeOAuthClientId => _agentConfigContext.Current.youtubeOAuthClientId ?? string.Empty;
 
-        public ObsAgentServerModel( IAgentConfigContext agentConfigContext,
+        public ObsAgentServerModel(IAgentConfigContext agentConfigContext,
             IAgentServerContext agentServerContext,
             IObsControlContext obsControlContext,
             IYoutubeLiveContext youtubeLiveContext,
-            IVideoSignalingContext videoSignalingContext )
+            IVideoSignalingContext videoSignalingContext)
         {
             _agentConfigContext = agentConfigContext;
             _agentServerContext = agentServerContext;
@@ -64,36 +64,36 @@ namespace LiveAppUI.Model
         {
             // 1. 설정 초기화 (youtubeAuth.bin 포함)
             ObsCommandResult initializeResult = await _agentConfigContext.InitializeAsync();
-            if( initializeResult.IsSuccess == false )
+            if (initializeResult.IsSuccess == false)
             {
-                return ToResult( initializeResult );
+                return ToResult(initializeResult);
             }
 
             // 2. 초기화된 설정으로 서버 시작
-            return ToResult( _agentServerContext.StartOrRestart() );
+            return ToResult(_agentServerContext.StartOrRestart());
         }
 
         public ObsAgentSettingResult RestartServer()
-            => ToResult( _agentServerContext.StartOrRestart() );
+            => ToResult(_agentServerContext.StartOrRestart());
 
         public async UniTask<ObsAgentSettingResult> TestObsConnectionAsync()
         {
-            ObsCommandResult result = await _obsControlContext.RequestAsync( ObsRequestType.GetVersion, CancellationToken.None );
-            return ToResult( result );
+            ObsCommandResult result = await _obsControlContext.RequestAsync(ObsRequestType.GetVersion, CancellationToken.None);
+            return ToResult(result);
         }
 
         public string CreateConnectionInfoText()
             => _agentConfigContext.CreateConnectionInfoText();
 
-        private static ObsAgentSettingResult ToResult( ObsCommandResult result )
+        private static ObsAgentSettingResult ToResult(ObsCommandResult result)
         {
-            if( result == null )
+            if (result == null)
             {
-                return ObsAgentSettingResult.Fail( "처리 결과가 없습니다." );
+                return ObsAgentSettingResult.Fail("처리 결과가 없습니다.");
             }
             return result.IsSuccess
-                ? ObsAgentSettingResult.Ok( result.Message )
-                : ObsAgentSettingResult.Fail( result.Message );
+                ? ObsAgentSettingResult.Ok(result.Message)
+                : ObsAgentSettingResult.Fail(result.Message);
         }
     }
 }

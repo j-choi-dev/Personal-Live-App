@@ -17,7 +17,10 @@ namespace LiveAppUI.View
         [SerializeField] private ObservableButton _copyConnectionInfoButton = null;
 
         [SerializeField] private TMP_Text _endpointText = null;
-        [SerializeField] private TMP_Text _agentTokenText = null;
+        // 선택 · 복사할 수 있도록 InputField 를 읽기 전용으로 사용
+        [SerializeField] private TMP_InputField _agentTokenInput = null;
+        [SerializeField] private TMP_Text _youtubeOAuthText = null;
+        // 선택 항목 (미연결 시 표시하지 않음)
         [SerializeField] private TMP_Text _runningStateText = null;
         [SerializeField] private TMP_Text _messageLogText = null;
 
@@ -25,6 +28,14 @@ namespace LiveAppUI.View
         [SerializeField] private int _maxMessageLines = 50;
 
         private readonly Queue<string> _messageLines = new Queue<string>();
+
+        private void Awake()
+        {
+            if (_agentTokenInput != null)
+            {
+                _agentTokenInput.readOnly = true;
+            }
+        }
 
         public IObservable<Unit> OnClickRestartServer => _restartServerButton.OnClick;
         public IObservable<Unit> OnClickTestObs => _testObsButton.OnClick;
@@ -34,41 +45,58 @@ namespace LiveAppUI.View
         public IObservable<Unit> OnClickCancle => Observable.Empty<Unit>();
         public bool IsActive => gameObject.activeSelf;
 
-        public void SetEndpoint( string endpoint )
-            => _endpointText.text = string.IsNullOrEmpty( endpoint ) ? "-" : endpoint;
+        public void SetEndpoint(string endpoint)
+            => _endpointText.text = string.IsNullOrEmpty(endpoint) ? "-" : endpoint;
 
-        public void SetAgentToken( string agentToken )
-            => _agentTokenText.text = string.IsNullOrEmpty( agentToken ) ? "-" : agentToken;
-
-        public void SetRunningState( bool isServerRunning, bool isObsRunning )
+        public void SetAgentToken(string agentToken)
         {
-            _runningStateText.text = $"Agent: {( isServerRunning ? "RUNNING" : "STOPPED" )}\n" +
-                $"OBS: {( isObsRunning ? "RUNNING" : "STOPPED" )}";
+            if (_agentTokenInput != null)
+            {
+                _agentTokenInput.SetTextWithoutNotify(agentToken ?? string.Empty);
+            }
         }
 
-        public void AppendMessage( string message )
+        public void SetYoutubeOAuthState(string stateText)
         {
-            if( string.IsNullOrEmpty( message ) )
+            if (_youtubeOAuthText != null)
+            {
+                _youtubeOAuthText.text = stateText ?? string.Empty;
+            }
+        }
+
+        public void SetRunningState(bool isServerRunning, bool isObsRunning)
+        {
+            if (_runningStateText == null)
+            {
+                return;
+            }
+            _runningStateText.text = $"Agent: {(isServerRunning ? "RUNNING" : "STOPPED")} / " +
+                $"OBS: {(isObsRunning ? "RUNNING" : "STOPPED")}";
+        }
+
+        public void AppendMessage(string message)
+        {
+            if (string.IsNullOrEmpty(message))
             {
                 return;
             }
 
-            _messageLines.Enqueue( $"[{DateTime.Now:HH:mm:ss}] {message}" );
-            while( _messageLines.Count > Mathf.Max( 1, _maxMessageLines ) )
+            _messageLines.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
+            while (_messageLines.Count > Mathf.Max(1, _maxMessageLines))
             {
                 _messageLines.Dequeue();
             }
 
-            if( _messageLogText != null )
+            if (_messageLogText != null)
             {
-                _messageLogText.text = string.Join( "\n", _messageLines );
+                _messageLogText.text = string.Join("\n", _messageLines);
             }
         }
 
-        public void CopyToClipboard( string text )
+        public void CopyToClipboard(string text)
             => GUIUtility.systemCopyBuffer = text ?? string.Empty;
 
-        public void SetInteractable( bool isInteractable )
+        public void SetInteractable(bool isInteractable)
         {
             _restartServerButton.Interactable = isInteractable;
             _testObsButton.Interactable = isInteractable;
@@ -76,7 +104,7 @@ namespace LiveAppUI.View
             _copyConnectionInfoButton.Interactable = true;
         }
 
-        public void SetActive( bool isActive )
-            => gameObject.SetActive( isActive );
+        public void SetActive(bool isActive)
+            => gameObject.SetActive(isActive);
     }
 }
