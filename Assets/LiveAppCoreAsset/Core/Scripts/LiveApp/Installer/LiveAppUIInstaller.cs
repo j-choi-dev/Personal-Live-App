@@ -134,6 +134,11 @@ namespace LiveAppUI.Installer
                 .AsSingle();
 
             Container
+                .Bind<IObsAgentSettingModel>()
+                .To<InvalidObsAgentSettingModel>()
+                .AsSingle();
+
+            Container
                 .Bind<IARKitFacialTrackingModel>()
                 .To<ARKitFacialTrackingModel>()
                 .AsSingle()

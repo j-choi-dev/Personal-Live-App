@@ -18,7 +18,7 @@ namespace LiveAppUI.Presenter
         [Inject]
         public void Initialize(IObsAgentSettingView settingView,
             IObsAgentSettingModel settingModel,
-            IOBSConfigView obsConfigView)
+            [InjectOptional] IOBSConfigView obsConfigView)
         {
             _settingView = settingView;
             _settingModel = settingModel;
@@ -28,7 +28,8 @@ namespace LiveAppUI.Presenter
         private void Awake()
         {
             // 같은 프로세스 안의 Agent 를 사용할 때는 Endpoint / Token 이 자동으로 채워지므로 입력 UI를 비표시.
-            _obsConfigView.SetRemoteAgentFieldsVisible(_settingModel.IsAvailable == false);
+            // (Agent exe 에는 ObsConfigView 가 없으므로 선택 주입)
+            _obsConfigView?.SetRemoteAgentFieldsVisible(_settingModel.IsAvailable == false);
 
             // non-STANDALONE (별도 OBS Agent 앱 사용) 에서는 탭 자체를 블록
             if (_settingModel.IsAvailable == false)
