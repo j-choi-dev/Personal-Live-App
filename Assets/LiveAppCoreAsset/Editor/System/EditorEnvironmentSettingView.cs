@@ -9,10 +9,10 @@ namespace LiveAppCore.Editor.View
         private const string EnvironmentModePath = "LiveAppTool/Environment/Is Stanalone Mode";
         private const string EnvironmentSymbol = "LIVEAPP_STANDALONE";
 
-        private static NamedBuildTarget CurrentTarget 
-            => NamedBuildTarget.FromBuildTargetGroup( BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));    
+        private static NamedBuildTarget CurrentTarget
+            => NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));
 
-     [MenuItem(EnvironmentModePath, priority = 0)]
+        [MenuItem(EnvironmentModePath, priority = 0)]
         private static void EnvironmentToggle()
         {
             PlayerSettings.GetScriptingDefineSymbols(CurrentTarget, out string[] defines);
@@ -30,10 +30,14 @@ namespace LiveAppCore.Editor.View
         private static bool EnvironmentToggleValidate()
         {
             PlayerSettings.GetScriptingDefineSymbols(CurrentTarget, out string[] defines);
-            Menu.SetChecked(EnvironmentModePath, defines.Contains(EnvironmentSymbol));
+            bool isOn = defines.Contains(EnvironmentSymbol);
+            Menu.SetChecked(EnvironmentModePath, isOn);
 
-            // Play 중이거나 컴파일 중이면 메뉴 Disable
-            return !EditorApplication.isPlayingOrWillChangePlaymode && !EditorApplication.isCompiling;
+            bool isStandaloneTarget = CurrentTarget.Equals(NamedBuildTarget.Standalone);
+
+            return !EditorApplication.isPlayingOrWillChangePlaymode
+                && !EditorApplication.isCompiling
+                && (isStandaloneTarget || isOn);
         }
     }
 }

@@ -12,6 +12,8 @@ namespace LiveAppUI.View
         [SerializeField] protected ObservableButton _cancleButton = null;
         [SerializeField] private ButtonViewPair _obsViewPair = null;
         [SerializeField] private ButtonViewPair _youtubeViewPair = null;
+        // 내장 OBS Agent 설정 탭 (ConfigMenuView_PC 전용. 모바일 Prefab 에서는 비워둔다)
+        [SerializeField] private ButtonViewPair _agentViewPair = null;
 
         private int _selectedIndex = -1;
 
@@ -23,20 +25,13 @@ namespace LiveAppUI.View
 
         private void Awake()
         {
-            _obsViewPair.button.OnClick
-                .Subscribe( arg =>
-                {
-                    _obsViewPair.view.SetActive(true);
-                    _youtubeViewPair.view.SetActive(false);
-                } )
-                .AddTo( this );
-            _youtubeViewPair.button.OnClick
-                .Subscribe( arg =>
-                {
-                    _obsViewPair.view.SetActive( false );
-                    _youtubeViewPair.view.SetActive( true );
-                } )
-                .AddTo( this );
+            foreach (var pair in TabPairs())
+            {
+                var target = pair;
+                target.button.OnClick
+                    .Subscribe(_ => ShowTab(target))
+                    .AddTo(this);
+            }
 
             _closeButton.OnClick
                 .Subscribe(arg => gameObject.SetActive(false))
@@ -53,13 +48,30 @@ namespace LiveAppUI.View
 
         private void Start()
         {
-            _obsViewPair.view.SetActive( true );
-            _youtubeViewPair.view.SetActive( false );
+            ShowTab(_obsViewPair);
         }
 
-        public void SetActive( bool isActive )
+        /// <summary>
+        /// 지정한 탭의 View 만 활성화
+        /// </summary>
+        private void ShowTab(ButtonViewPair target)
         {
-            gameObject.SetActive( isActive );
+            foreach (var pair in TabPairs())
+            {
+                pair.view.SetActive(pair == target);
+            }
+        }
+
+        private IEnumerable<ButtonViewPair> TabPairs()
+        {
+            if (_obsViewPair != null) yield return _obsViewPair;
+            if (_youtubeViewPair != null) yield return _youtubeViewPair;
+            if (_agentViewPair != null) yield return _agentViewPair;
+        }
+
+        public void SetActive(bool isActive)
+        {
+            gameObject.SetActive(isActive);
         }
     }
 }
