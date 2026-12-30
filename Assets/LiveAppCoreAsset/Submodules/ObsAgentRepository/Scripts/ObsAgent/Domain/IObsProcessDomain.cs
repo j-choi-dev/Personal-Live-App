@@ -15,9 +15,9 @@ namespace StudioObsAgentSDK.Domain
         bool IsRunning();
 
         /// <summary>
-        /// 현재 플랫폼의 기본 설치 경로에서 OBS 실행 파일 탐색
+        /// 현재 플랫폼의 기본 OBS 실행 파일 경로
         /// </summary>
-        /// <returns>찾은 실행 파일 경로 (없으면 빈 문자열)</returns>
+        /// <returns>기본 설치 경로 (실제 설치 여부와 관계없이 반환. 입력칸 기본값 용도)</returns>
         string FindDefaultExecutablePath();
 
         /// <summary>
@@ -25,15 +25,15 @@ namespace StudioObsAgentSDK.Domain
         /// </summary>
         /// <param name="inputPath">입력 경로</param>
         /// <returns>실행 파일 경로 (변환할 수 없으면 빈 문자열)</returns>
-        string ResolveExecutablePath( string inputPath );
+        string ResolveExecutablePath(string inputPath);
 
         /// <summary>
-        /// OBS 프로세스 실행
+        /// OBS 프로세스 실행 (실행 파일 존재 확인 포함)
         /// </summary>
-        /// <param name="executablePath">ResolveExecutablePath 로 변환한 실행 파일 경로</param>
+        /// <param name="launch">실행 파일 경로와 실행 인자</param>
         /// <param name="cancellationToken">취소 Token</param>
-        /// <returns>프로세스 시작 성공 여부</returns>
-        Task<bool> LaunchAsync( string executablePath, CancellationToken cancellationToken );
+        /// <returns>처리 결과 (실패 시 사유)</returns>
+        Task<ObsCommandResult> LaunchAsync(ObsLaunchValue launch, CancellationToken cancellationToken);
     }
 }
 #endif

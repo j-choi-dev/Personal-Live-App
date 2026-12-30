@@ -12,7 +12,8 @@ namespace StudioObsAgentSDK.Domain
         /// <param name="sessionId">정규화된 sessionId</param>
         /// <param name="agentToken">페이지에 포함할 Agent Token</param>
         /// <returns>HTML 문자열</returns>
-        string Build( string sessionId, string agentToken );
+        /// <exception cref="System.InvalidOperationException">sessionId 가 올바르지 않거나 agentToken 이 비어 있는 경우</exception>
+        string Build(string sessionId, string agentToken);
     }
 }
 #endif

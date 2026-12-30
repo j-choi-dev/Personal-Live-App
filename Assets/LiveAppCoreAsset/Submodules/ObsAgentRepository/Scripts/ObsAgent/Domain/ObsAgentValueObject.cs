@@ -14,7 +14,7 @@ namespace StudioObsAgentSDK.Domain
 
         public const string ObsWebSocketHost = "127.0.0.1";
         public const int ObsWebSocketPort = 4455;
-        public const int ObsReadyTimeoutSeconds = 15;
+        public const int ObsReadyTimeoutSeconds = 20;
 
         public const string AuthFileName = "youtubeAuth.bin";
         public const string ConfigFileName = "obs-agent-config.json";
@@ -233,6 +233,21 @@ namespace StudioObsAgentSDK.Domain
     }
 
     /// <summary>
+    /// OBS 프로세스 실행 설정값
+    /// </summary>
+    public sealed class ObsLaunchValue
+    {
+        public string ExecutablePath;
+
+        // 값이 비어 있으면 실행 인자에 포함하지 않음
+        public string ProfileName;
+        public string SceneCollectionName;
+        public string DefaultSceneName;
+
+        public bool MinimizeToTray;
+    }
+
+    /// <summary>
     /// 인자 없이 보내는 OBS WebSocket 요청
     /// </summary>
     public enum ObsRequestType
@@ -252,10 +267,10 @@ namespace StudioObsAgentSDK.Domain
         public bool IsSuccess { get; private set; }
         public string Message { get; private set; }
 
-        public static ObsCommandResult Ok( string message )
+        public static ObsCommandResult Ok(string message)
             => new ObsCommandResult { IsSuccess = true, Message = message ?? string.Empty };
 
-        public static ObsCommandResult Fail( string message )
+        public static ObsCommandResult Fail(string message)
             => new ObsCommandResult { IsSuccess = false, Message = message ?? string.Empty };
     }
 
@@ -363,7 +378,7 @@ namespace StudioObsAgentSDK.Domain
         public static VideoSessionValue Empty()
             => new VideoSessionValue { HasValue = false, Sdp = string.Empty, UpdatedUtc = null };
 
-        public static VideoSessionValue Value( string sdp, DateTime? updatedUtc )
+        public static VideoSessionValue Value(string sdp, DateTime? updatedUtc)
             => new VideoSessionValue { HasValue = true, Sdp = sdp, UpdatedUtc = updatedUtc };
 
         /// <summary>
@@ -373,28 +388,28 @@ namespace StudioObsAgentSDK.Domain
         /// <param name="normalized">정규화된 sessionId (실패 시 string.empty)</param>
         /// <param name="error">실패 사유 (성공 시 string.empty)</param>
         /// <returns>유효하면 true</returns>
-        public static bool TryNormalizeSessionId( string input, out string normalized, out string error )
+        public static bool TryNormalizeSessionId(string input, out string normalized, out string error)
         {
             normalized = string.Empty;
             error = string.Empty;
 
-            if( string.IsNullOrWhiteSpace( input ) )
+            if (string.IsNullOrWhiteSpace(input))
             {
                 error = "sessionId가 비어 있습니다.";
                 return false;
             }
 
             string value = input.Trim();
-            if( value.Length > ObsAgentConstValue.MaxSessionIdLength )
+            if (value.Length > ObsAgentConstValue.MaxSessionIdLength)
             {
                 error = $"sessionId는 {ObsAgentConstValue.MaxSessionIdLength}자를 초과할 수 없습니다.";
                 return false;
             }
 
-            foreach( char character in value )
+            foreach (char character in value)
             {
-                bool isValid = char.IsLetterOrDigit( character ) || character == '-' || character == '_' || character == '.';
-                if( isValid == false )
+                bool isValid = char.IsLetterOrDigit(character) || character == '-' || character == '_' || character == '.';
+                if (isValid == false)
                 {
                     error = "sessionId에는 영문자, 숫자, '-', '_', '.'만 사용할 수 있습니다.";
                     return false;
