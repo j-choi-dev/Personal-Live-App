@@ -14,14 +14,6 @@ namespace LiveAppCore.Installer
         public override void InstallBindings()
         {
             Container
-                .Bind<IObsAgentContext>()
-                .To<ObsAgentContext>()
-                .AsSingle();
-            Container
-                .Bind<IObsAgentSettingContext>()
-                .To<ObsAgentSettingContext>()
-                .AsSingle();
-            Container
                 .Bind<IRenderSendContext>()
                 .To<RenderSendContext>()
                 .AsSingle();
@@ -34,23 +26,27 @@ namespace LiveAppCore.Installer
                 .FromInstance(_obsRenderSource)
                 .AsSingle();
 
-#if LIVEAPP_STANDALONE
-            // IObsAgentControlDomain + IObsAgentSettingDomain + IDisposable 을 같은 인스턴스로 바인딩
+            // YouTube Stream Key 저장 (STANDALONE / HTTP 공통)
             Container
-                .BindInterfacesTo<ObsAgentProcessController>()
-                .AsSingle()
-                .NonLazy();
-#else
+                .Bind<IYoutubeStreamKeyDomain>()
+                .To<YoutubeStreamKeyInfrastructure>()
+                .AsSingle();
+            Container
+                .BindInterfacesTo<YoutubeStreamKeyContext>()
+                .AsSingle();
+
+#if !LIVEAPP_STANDALONE
             // 별도 OBS Agent 앱에 HTTP로 접속
+            // (STANDALONE 은 같은 프로세스 안의 OBS Agent 를 사용하므로 바인딩하지 않음. OBS 제어는 LocalObsAgentModel → StudioObsAgentSDK 의 Context) @Choi
+            Container
+                .Bind<IObsAgentContext>()
+                .To<ObsAgentContext>()
+                .AsSingle();
             Container
                 .Bind<IObsAgentControlDomain>()
                 .To<ObsAgentController>()
                 .AsSingle()
                 .NonLazy();
-            Container
-                .Bind<IObsAgentSettingDomain>()
-                .To<InvalidObsAgentSettingController>()
-                .AsSingle();
 #endif
             //Container
             //    .Bind( typeof(IObsVideoSource),

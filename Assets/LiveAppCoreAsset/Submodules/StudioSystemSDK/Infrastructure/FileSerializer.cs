@@ -20,7 +20,11 @@ namespace StudioSystemSDK.Infrastructure
             }
             catch( System.Exception e )
             {
-                Debug.LogError( $"JSON parse failed: {e.Message}\nJSON: {rawMessage}" );
+#if UNITY_EDITOR
+                Debug.LogError($"JSON parse failed: {e.Message}\nJSON: {rawMessage}");
+#else
+                Debug.LogError( $"JSON parse failed: {e.Message}" );
+#endif
                 return default;
             }
 

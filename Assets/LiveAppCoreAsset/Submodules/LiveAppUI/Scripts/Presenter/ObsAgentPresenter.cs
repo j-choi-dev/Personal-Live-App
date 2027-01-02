@@ -13,8 +13,8 @@ namespace LiveAppUI.Presenter
         private IObsAgentModel _obsAgentModel;
 
         [Inject]
-        public void Initialize( IOBSConfigView configMenuView,
-            IObsAgentModel obsAgentModel )
+        public void Initialize(IOBSConfigView configMenuView,
+            IObsAgentModel obsAgentModel)
         {
             _configMenuView = configMenuView;
             _obsAgentModel = obsAgentModel;
@@ -29,37 +29,38 @@ namespace LiveAppUI.Presenter
         private void SubscribeView()
         {
             _configMenuView.OnConnectionChanged
-                .Where( isOn => isOn )
-                .Subscribe( _ => _obsAgentModel.AgentConnectProcess( _configMenuView.EndPoint, _configMenuView.AgentToken ).Forget() )
-                .AddTo( this );
+                .Where(isOn => isOn)
+                .Subscribe(_ => _obsAgentModel.AgentConnectProcess(_configMenuView.EndPoint, _configMenuView.AgentToken).Forget())
+                .AddTo(this);
             _configMenuView.OnStreamingChanged
-                .Subscribe( isOn => _obsAgentModel.StreamingProcess( isOn ).Forget() )
-                .AddTo( this );
+                .Subscribe(isOn => _obsAgentModel.StreamingProcess(isOn).Forget())
+                .AddTo(this);
             _configMenuView.OnRecordingChanged
-                .Subscribe( isOn => _obsAgentModel.RecordingProcess( isOn ).Forget() )
-                .AddTo( this );
+                .Subscribe(isOn => _obsAgentModel.RecordingProcess(isOn).Forget())
+                .AddTo(this);
         }
 
         private void SubscribeModel()
         {
             _obsAgentModel.OnSystemMessageChanged
-                .Subscribe( msg => _configMenuView.AddLogText( msg ) )
-                .AddTo( this );
+                .Subscribe(msg => _configMenuView.AddLogText(msg))
+                .AddTo(this);
             _obsAgentModel.OnEndPointChanged
-                .Subscribe( endpoint =>
+                .Subscribe(endpoint =>
                 {
-                    Debug.Log( $"_configMenuView.SetEndPointWithoutNotify( {endpoint} )" );
-                    _configMenuView.SetEndPointWithoutNotify( endpoint );
-                } )
-                .AddTo( this );
+                    Debug.Log($"_configMenuView.SetEndPointWithoutNotify( {endpoint} )");
+                    _configMenuView.SetEndPointWithoutNotify(endpoint);
+                })
+                .AddTo(this);
 
             _obsAgentModel.OnAgentTokenChanged
-                .Subscribe( token =>
+                .Subscribe(token =>
                 {
-                    Debug.Log( $"_configMenuView.SetAgentTokenWithoutNotify( {token} )" );
-                    _configMenuView.SetAgentTokenWithoutNotify( token );
-                } )
-                .AddTo( this );
+                    // Agent Token 값은 로그에 남기지 않음
+                    Debug.Log("_configMenuView.SetAgentTokenWithoutNotify()");
+                    _configMenuView.SetAgentTokenWithoutNotify(token);
+                })
+                .AddTo(this);
         }
     }
 }

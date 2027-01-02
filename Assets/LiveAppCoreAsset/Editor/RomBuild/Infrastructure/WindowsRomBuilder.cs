@@ -30,8 +30,7 @@ namespace LiveAppCore.Editor.Infrastructure
         // const로 두면 분기문에서 CS0162(도달 불가 코드) 경고가 나므로 static readonly 사용
         private static readonly ScriptingImplementation ScriptingBackend = ScriptingImplementation.IL2CPP;
 
-        // TODO EditorEnvironmentSettingView와 심볼 상수를 한 곳으로 통합할 것
-        private const string EnvironmentSymbol = "LIVEAPP_STANDALONE";
+        private const string EnvironmentSymbol = EditorSymbolConstValue.LiveAppStandalone;
 
         private const string BuildRootDirectory = "Builds/Windows";
 

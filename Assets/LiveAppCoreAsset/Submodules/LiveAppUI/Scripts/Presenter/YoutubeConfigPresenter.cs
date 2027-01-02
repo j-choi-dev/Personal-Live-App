@@ -42,12 +42,13 @@ namespace LiveAppUI.Presenter
                 .AddTo(this);
 
             _obsAgentModel.OnStreamKeyChanged
-                .Subscribe( key =>
+                .Subscribe(key =>
                 {
-                    Debug.Log( $"_youtubeConfigView.SetStreamKeyWithoutNotify( {key} )" );
-                    _youtubeConfigView.SetStreamKeyWithoutNotify( key );
-                } )
-                .AddTo( this );
+                    // Stream Key 값은 로그에 남기지 않음
+                    Debug.Log("_youtubeConfigView.SetStreamKeyWithoutNotify()");
+                    _youtubeConfigView.SetStreamKeyWithoutNotify(key);
+                })
+                .AddTo(this);
         }
 
         private async UniTask<bool> PrepareProcessAsync()

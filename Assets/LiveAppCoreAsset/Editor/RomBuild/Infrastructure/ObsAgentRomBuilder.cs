@@ -19,6 +19,7 @@ namespace LiveAppCore.Editor.Infrastructure
     /// - EditorBuildSettings의 씬 목록은 사용/변경하지 않고, OBSAgent 씬만 지정해서 빌드.
     /// - 원본 Agent 프로젝트(obs-pc-agent)와 동일하게 Mono 백엔드로 빌드.
     /// - ProductName을 본 앱과 다르게 지정하여 persistentDataPath(설정 파일 저장 위치)를 분리.
+    ///  @Choi
     /// </remarks>
     public class ObsAgentRomBuilder : IRomBuildDomain
     {
@@ -28,11 +29,10 @@ namespace LiveAppCore.Editor.Infrastructure
         private const BuildTargetGroup TargetGroup = BuildTargetGroup.Standalone;
         private static readonly NamedBuildTarget NamedTarget = NamedBuildTarget.Standalone;
 
-        // const로 두면 분기문에서 CS0162(도달 불가 코드) 경고가 나므로 static readonly 사용
+        // const로 두면 분기문에서 CS0162(도달 불가 코드) 경고가 나므로 static readonly 사용 @Choi
         private static readonly ScriptingImplementation ScriptingBackend = ScriptingImplementation.Mono2x;
 
-        // TODO EditorEnvironmentSettingView / WindowsRomBuilder와 심볼 상수를 한 곳으로 통합할 것
-        private const string EnvironmentSymbol = "LIVEAPP_STANDALONE";
+        private const string EnvironmentSymbol = EditorSymbolConstValue.LiveAppStandalone;
 
         // 본 앱(Personal Live App)과 겹치지 않도록 Agent 전용 이름 사용
         private const string ProductName = "Personal Live App OBS Agent";
@@ -43,7 +43,7 @@ namespace LiveAppCore.Editor.Infrastructure
         private const string BuildInfoFileName = "build_info.json";
 
         // Agent 실행에 필요한 StreamingAssets (StreamingAssets 기준 상대 경로).
-        // 이외의 파일(본 앱용 auth.bin / awsConfig.bin / ResourceInfo.bin 등)은 빌드 결과물에서 삭제한다.
+        // 이외의 파일(본 앱용 auth.bin / awsConfig.bin / ResourceInfo.bin 등)은 빌드 결과물에서 삭제.
         private static readonly string[] RequiredStreamingAssets =
         {
             "Config/youtubeAuth.bin"
@@ -51,7 +51,7 @@ namespace LiveAppCore.Editor.Infrastructure
 
         private static readonly string[] ScenePaths =
         {
-            "Assets/LiveAppCoreAsset/Submodules/ObsAgentRepository/Scene/OBSAgent.unity"
+            "Assets/LiveAppCoreAsset/Submodules/StudioObsAgentSDK/Scene/OBSAgent.unity"
         };
 
         private string _projectDirectoryName;
@@ -90,7 +90,7 @@ namespace LiveAppCore.Editor.Infrastructure
                     return false;
                 }
 
-                // 스크립트 중간에 플랫폼을 전환하면 도메인 리로드로 빌드 흐름이 끊길 수 있으므로 전환은 수동으로.
+                // 스크립트 중간에 플랫폼을 전환하면 도메인 리로드로 빌드 흐름이 끊길 수 있으므로 전환은 수동으로. @Choi
                 if (EditorUserBuildSettings.activeBuildTarget != Target)
                 {
                     Debug.LogError($"Invalid activeBuildTarget. Expected: {Target}, Actual: {EditorUserBuildSettings.activeBuildTarget}. Build Settings에서 Windows x64로 전환 후 다시 실행하세요.");
