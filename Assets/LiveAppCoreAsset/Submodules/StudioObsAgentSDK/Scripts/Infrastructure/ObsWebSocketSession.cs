@@ -98,7 +98,7 @@ namespace StudioObsAgentSDK.Infrastructure
                 {
                     continue;
                 }
-                if( !string.Equals( response.d.requestId, requestId, StringComparison.Ordinal ) )
+                if( string.Equals( response.d.requestId, requestId, StringComparison.Ordinal ) == false)
                 {
                     continue;
                 }
@@ -197,7 +197,7 @@ namespace StudioObsAgentSDK.Infrastructure
             builder.Append( rpcVersion );
             builder.Append( ",\"eventSubscriptions\":0" );
 
-            if( !string.IsNullOrEmpty( authentication ) )
+            if( string.IsNullOrEmpty( authentication ) == false)
             {
                 builder.Append( ",\"authentication\":\"" );
                 builder.Append( EscapeJson( authentication ) );
@@ -219,7 +219,7 @@ namespace StudioObsAgentSDK.Infrastructure
             builder.Append( EscapeJson( requestId ) );
             builder.Append( "\"" );
 
-            if( !string.IsNullOrWhiteSpace( requestDataJson ) )
+            if( string.IsNullOrWhiteSpace( requestDataJson ) == false)
             {
                 builder.Append( ",\"requestData\":" );
                 builder.Append( requestDataJson );

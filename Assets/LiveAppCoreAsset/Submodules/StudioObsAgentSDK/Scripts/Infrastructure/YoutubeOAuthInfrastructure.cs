@@ -80,7 +80,7 @@ namespace StudioObsAgentSDK.Infrastructure
             }
         }
 
-        private static string BuildAuthorizationUrl(
+        private string BuildAuthorizationUrl(
             string clientId,
             string redirectUri,
             string state,
@@ -189,7 +189,8 @@ namespace StudioObsAgentSDK.Infrastructure
                     throw new InvalidOperationException($"Google OAuth 인증 실패: {error}");
                 }
 
-                if (!query.TryGetValue("state", out string returnedState) || !string.Equals(returnedState, expectedState, StringComparison.Ordinal))
+                if ( query.TryGetValue("state", out string returnedState) == false || 
+                     string.Equals(returnedState, expectedState, StringComparison.Ordinal) == false)
                 {
                     await WriteBrowserResponseAsync(stream, false, "OAuth 보안 검증에 실패했습니다. OBS Agent를 확인하세요.");
                     throw new InvalidOperationException("Google OAuth state 검증에 실패했습니다.");
