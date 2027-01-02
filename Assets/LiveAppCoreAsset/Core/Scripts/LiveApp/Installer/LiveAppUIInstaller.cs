@@ -123,20 +123,29 @@ namespace LiveAppUI.Installer
                 .To<ResourceListModel>()
                 .AsSingle();
 
+#if LIVEAPP_STANDALONE
+            // 같은 프로세스 안의 OBS Agent 를 사용.(StudioObsAgentSDKInstaller 필요) -> 시작 시 Agent 서버를 실행해야 하므로 NonLazy. @Choi
+            Container
+                .Bind( typeof( IObsAgentModel ),
+                       typeof( IDisposable ) )
+                .To<LocalObsAgentModel>()
+                .AsSingle()
+                .NonLazy();
+            Container
+                .Bind<IObsAgentSettingModel>()
+                .To<ObsAgentSettingModel>()
+                .AsSingle();
+#else
+            // 별도 OBS Agent 앱에 HTTP로 접속
             Container
                 .Bind<IObsAgentModel>()
                 .To<ObsAgentModel>()
                 .AsSingle();
-
-            //Container
-            //    .Bind<IObsAgentSettingModel>()
-            //    .To<ObsAgentSettingModel>()
-            //    .AsSingle();
-
             Container
                 .Bind<IObsAgentSettingModel>()
                 .To<InvalidObsAgentSettingModel>()
                 .AsSingle();
+#endif
 
             Container
                 .Bind<IARKitFacialTrackingModel>()

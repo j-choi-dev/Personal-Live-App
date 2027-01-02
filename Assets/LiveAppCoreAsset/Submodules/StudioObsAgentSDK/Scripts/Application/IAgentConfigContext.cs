@@ -40,7 +40,7 @@ namespace StudioObsAgentSDK.Application
         /// </summary>
         /// <param name="setting">사용자 입력값</param>
         /// <returns>처리 결과 (실패 시 사유)</returns>
-        ObsCommandResult ApplySetting( ObsAgentSettingValue setting );
+        ObsCommandResult ApplySetting(ObsAgentSettingValue setting);
 
         /// <summary>
         /// Agent Token 재생성 및 저장 (실행 중인 서버에도 즉시 반영)
@@ -52,6 +52,11 @@ namespace StudioObsAgentSDK.Application
         /// 다른 기기에서 접속할 Agent Endpoint
         /// </summary>
         string GetEndpoint();
+
+        /// <summary>
+        /// 같은 PC 안에서 접속할 Agent Endpoint (Loopback)
+        /// </summary>
+        string GetLocalEndpoint();
 
         /// <summary>
         /// 클립보드 복사용 연결 정보 문자열 (Endpoint + Agent Token)
