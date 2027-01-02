@@ -28,7 +28,7 @@ namespace StudioObsAgentSDK.Infrastructure
             {
                 string url = ApiBase + "liveStreams?part=cdn,status&mine=true&maxResults=50";
 
-                if( !string.IsNullOrWhiteSpace( pageToken ) )
+                if( string.IsNullOrWhiteSpace( pageToken ) == false )
                 {
                     url += "&pageToken=" + Uri.EscapeDataString( pageToken );
                 }
@@ -43,7 +43,7 @@ namespace StudioObsAgentSDK.Infrastructure
                     {
                         string currentKey = item?.cdn?.ingestionInfo?.streamName;
 
-                        if( !string.Equals( currentKey, streamKey, StringComparison.Ordinal ) )
+                        if( string.Equals( currentKey, streamKey, StringComparison.Ordinal ) == false)
                         {
                             continue;
                         }

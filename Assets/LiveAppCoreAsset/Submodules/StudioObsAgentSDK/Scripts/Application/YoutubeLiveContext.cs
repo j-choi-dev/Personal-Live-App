@@ -519,7 +519,7 @@ namespace StudioObsAgentSDK.Application
 
         #endregion
 
-        private static bool TryValidatePrepareRequest(YoutubeLivePrepareRequest request, out string error)
+        private bool TryValidatePrepareRequest(YoutubeLivePrepareRequest request, out string error)
         {
             error = string.Empty;
             if (request == null)

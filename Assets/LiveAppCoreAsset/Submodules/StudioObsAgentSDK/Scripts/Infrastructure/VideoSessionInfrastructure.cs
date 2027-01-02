@@ -129,7 +129,7 @@ namespace StudioObsAgentSDK.Infrastructure
             }
         }
 
-        private static void ValidateSdp( string sdp, string descriptionName )
+        private void ValidateSdp( string sdp, string descriptionName )
         {
             if( string.IsNullOrWhiteSpace( sdp ) )
             {

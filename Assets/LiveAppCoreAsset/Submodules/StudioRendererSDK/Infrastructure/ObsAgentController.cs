@@ -322,8 +322,8 @@ namespace StudioRendererSDK.Infrastructure
                 throw new InvalidOperationException("Endpoint is Invalid Type");
             }
 
-            if (!string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+            if ( string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) == false &&
+                 string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) == false)
             {
                 throw new InvalidOperationException("Endpoint is Not http or https Type");
             }
