@@ -21,6 +21,9 @@ namespace LiveAppUI.Model
     /// </remarks>
     public sealed class LocalObsAgentModel : IObsAgentModel, IDisposable
     {
+        // OBS · 렌더러 모두 같은 PC 에 있으므로 외부 접속을 받지 않음 (Windows 방화벽 확인 창도 뜨지 않음)
+        private const AgentServerScope ServerScope = AgentServerScope.LocalOnly;
+
         private readonly IAgentConfigContext _agentConfigContext;
         private readonly IAgentServerContext _agentServerContext;
         private readonly IObsControlContext _obsControlContext;
@@ -170,7 +173,7 @@ namespace LiveAppUI.Model
                 _onAgentTokenChanged.OnNext( _agentConfigContext.Current.agentToken );
 
                 // 초기화된 설정으로 서버 시작 (같은 PC 에서 Agent exe 가 실행 중이면 포트 충돌로 실패)
-                ObsCommandResult startResult = _agentServerContext.StartOrRestart();
+                ObsCommandResult startResult = _agentServerContext.StartOrRestart( ServerScope );
                 if( startResult.IsSuccess == false )
                 {
                     return false;
@@ -196,7 +199,7 @@ namespace LiveAppUI.Model
 
             // 초기화 시 실패 (포트 충돌 등) 했어도 원인을 해결했을 수 있으므로 한 번 더 시도
             if( _agentServerContext.IsRunning == false
-                && _agentServerContext.StartOrRestart().IsSuccess == false )
+                && _agentServerContext.StartOrRestart( ServerScope ).IsSuccess == false )
             {
                 return false;
             }

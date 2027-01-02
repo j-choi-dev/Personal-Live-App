@@ -338,6 +338,22 @@ namespace StudioObsAgentSDK.Domain
     }
 
     /// <summary>
+    /// Agent HTTP 서버의 접속 허용 범위
+    /// </summary>
+    public enum AgentServerScope
+    {
+        /// <summary>
+        /// LAN 전체에서 수신 (Agent exe : iPhone 등 다른 기기에서 접속)
+        /// </summary>
+        Lan,
+
+        /// <summary>
+        /// 같은 PC (127.0.0.1) 에서만 수신 (본 앱 STANDALONE)
+        /// </summary>
+        LocalOnly
+    }
+
+    /// <summary>
     /// HTTP 서버가 판별한 요청 경로
     /// </summary>
     public enum AgentApiRoute

@@ -1,3 +1,4 @@
+using LiveAppCore.Editor.Domain;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
@@ -7,7 +8,7 @@ namespace LiveAppCore.Editor.View
     public class EditorEnvironmentSettingView
     {
         private const string EnvironmentModePath = "LiveAppTool/Environment/Is Stanalone Mode";
-        private const string EnvironmentSymbol = "LIVEAPP_STANDALONE";
+        private const string EnvironmentSymbol = EditorSymbolConstValue.LiveAppStandalone;
 
         private static NamedBuildTarget CurrentTarget
             => NamedBuildTarget.FromBuildTargetGroup(BuildPipeline.GetBuildTargetGroup(EditorUserBuildSettings.activeBuildTarget));

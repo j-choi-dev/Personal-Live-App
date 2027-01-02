@@ -17,6 +17,9 @@ namespace LiveAppUI.Model
     /// </remarks>
     public class ObsAgentServerModel : IObsAgentServerModel
     {
+        // Agent exe 는 iPhone 등 다른 기기에서 접속하므로 LAN 전체에서 수신
+        private const AgentServerScope ServerScope = AgentServerScope.Lan;
+
         private IAgentConfigContext _agentConfigContext;
         private IAgentServerContext _agentServerContext;
         private IObsControlContext _obsControlContext;
@@ -70,11 +73,11 @@ namespace LiveAppUI.Model
             }
 
             // 2. 초기화된 설정으로 서버 시작
-            return ToResult(_agentServerContext.StartOrRestart());
+            return ToResult(_agentServerContext.StartOrRestart(ServerScope));
         }
 
         public ObsAgentSettingResult RestartServer()
-            => ToResult(_agentServerContext.StartOrRestart());
+            => ToResult(_agentServerContext.StartOrRestart(ServerScope));
 
         public async UniTask<ObsAgentSettingResult> TestObsConnectionAsync()
         {

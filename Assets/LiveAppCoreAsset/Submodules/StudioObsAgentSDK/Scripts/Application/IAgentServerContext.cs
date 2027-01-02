@@ -27,8 +27,9 @@ namespace StudioObsAgentSDK.Application
         /// <summary>
         /// 현재 설정으로 서버 시작 (실행 중이면 정지 후 다시 시작)
         /// </summary>
+        /// <param name="scope">접속 허용 범위 (설정의 allowLanClients 가 false 면 항상 LocalOnly)</param>
         /// <returns>처리 결과</returns>
-        ObsCommandResult StartOrRestart();
+        ObsCommandResult StartOrRestart(AgentServerScope scope);
 
         /// <summary>
         /// 서버 정지

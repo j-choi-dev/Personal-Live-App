@@ -32,8 +32,7 @@ namespace LiveAppCore.Editor.Infrastructure
         // const로 두면 분기문에서 CS0162(도달 불가 코드) 경고가 나므로 static readonly 사용 @Choi
         private static readonly ScriptingImplementation ScriptingBackend = ScriptingImplementation.Mono2x;
 
-        // TODO EditorEnvironmentSettingView / WindowsRomBuilder와 심볼 상수를 한 곳으로 통합할 것
-        private const string EnvironmentSymbol = "LIVEAPP_STANDALONE";
+        private const string EnvironmentSymbol = EditorSymbolConstValue.LiveAppStandalone;
 
         // 본 앱(Personal Live App)과 겹치지 않도록 Agent 전용 이름 사용
         private const string ProductName = "Personal Live App OBS Agent";
@@ -44,7 +43,7 @@ namespace LiveAppCore.Editor.Infrastructure
         private const string BuildInfoFileName = "build_info.json";
 
         // Agent 실행에 필요한 StreamingAssets (StreamingAssets 기준 상대 경로).
-        // 이외의 파일(본 앱용 auth.bin / awsConfig.bin / ResourceInfo.bin 등)은 빌드 결과물에서 삭제한다.
+        // 이외의 파일(본 앱용 auth.bin / awsConfig.bin / ResourceInfo.bin 등)은 빌드 결과물에서 삭제.
         private static readonly string[] RequiredStreamingAssets =
         {
             "Config/youtubeAuth.bin"

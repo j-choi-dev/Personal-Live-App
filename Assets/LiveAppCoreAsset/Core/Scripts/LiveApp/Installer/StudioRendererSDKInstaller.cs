@@ -26,8 +26,7 @@ namespace LiveAppCore.Installer
                 .FromInstance(_obsRenderSource)
                 .AsSingle();
 
-#if LIVEAPP_STANDALONE
-            // 같은 프로세스 안의 OBS Agent 를 사용하므로 HTTP 클라이언트는 바인딩하지 않음.(OBS 제어는 LocalObsAgentModel → StudioObsAgentSDK 의 Context) @Choi
+            // YouTube Stream Key 저장 (STANDALONE / HTTP 공통)
             Container
                 .Bind<IYoutubeStreamKeyDomain>()
                 .To<YoutubeStreamKeyInfrastructure>()
@@ -35,8 +34,10 @@ namespace LiveAppCore.Installer
             Container
                 .BindInterfacesTo<YoutubeStreamKeyContext>()
                 .AsSingle();
-#else
+
+#if !LIVEAPP_STANDALONE
             // 별도 OBS Agent 앱에 HTTP로 접속
+            // (STANDALONE 은 같은 프로세스 안의 OBS Agent 를 사용하므로 바인딩하지 않음. OBS 제어는 LocalObsAgentModel → StudioObsAgentSDK 의 Context) @Choi
             Container
                 .Bind<IObsAgentContext>()
                 .To<ObsAgentContext>()
