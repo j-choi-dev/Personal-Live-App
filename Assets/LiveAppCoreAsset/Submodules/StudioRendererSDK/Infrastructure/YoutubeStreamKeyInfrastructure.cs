@@ -8,13 +8,28 @@ namespace StudioRendererSDK.Infrastructure
     /// </summary>
     public sealed class YoutubeStreamKeyInfrastructure : IYoutubeStreamKeyDomain
     {
-        // 기존 HTTP 클라이언트(ObsAgentController)와 같은 키를 사용하여 저장된 값을 이어서 사용
         private const string StreamKeyPreferenceKey = "YoutubeConfig.StreamKey";
+        // 이전 버전에서 사용하던 키 (오타). 새 키에 값이 없을 때 한 번만 읽어서 옮긴다
+        private const string LegacyStreamKeyPreferenceKey = "YoutubeCOnfig.StreamKey";
 
         public string Load()
-            => PlayerPrefsUtil.GetStringValueByKey( StreamKeyPreferenceKey ) ?? string.Empty;
+        {
+            string streamKey = PlayerPrefsUtil.GetStringValueByKey(StreamKeyPreferenceKey);
+            if (string.IsNullOrEmpty(streamKey) == false)
+            {
+                return streamKey;
+            }
 
-        public void Save( string streamKey )
-            => PlayerPrefsUtil.SetStringValueByKey( StreamKeyPreferenceKey, streamKey ?? string.Empty );
+            string legacyStreamKey = PlayerPrefsUtil.GetStringValueByKey(LegacyStreamKeyPreferenceKey);
+            if (string.IsNullOrEmpty(legacyStreamKey))
+            {
+                return string.Empty;
+            }
+            Save(legacyStreamKey);
+            return legacyStreamKey;
+        }
+
+        public void Save(string streamKey)
+            => PlayerPrefsUtil.SetStringValueByKey(StreamKeyPreferenceKey, streamKey ?? string.Empty);
     }
 }

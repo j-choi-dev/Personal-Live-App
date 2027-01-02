@@ -16,7 +16,6 @@ namespace StudioRendererSDK.Infrastructure
 
         private const string EndpointPreferenceKey = "ObsAgent.Endpoint";
         private const string TokenPreferenceKey = "ObsAgent.Token";
-        private const string StreamKey = "YoutubeCOnfig.StreamKey";
         private int healthTimeoutSeconds = 5;
         private int obsTestTimeoutSeconds = 10;
         private int requestTimeoutSeconds = 15;
@@ -31,8 +30,6 @@ namespace StudioRendererSDK.Infrastructure
         private ReplaySubject<string> _onAgentTokenChanged = new ReplaySubject<string>(1);
         public IObservable<string> OnAgentTokenChanged => _onAgentTokenChanged;
 
-        private ReplaySubject<string> _streamKeyChanged = new ReplaySubject<string>(1);
-        public IObservable<string> OnStreamKeyChanged => _streamKeyChanged;
 
 
         private Subject<bool> _onConnectionChanged = new Subject<bool>();
@@ -294,13 +291,11 @@ namespace StudioRendererSDK.Infrastructure
         {
             var savedEndpoint = PlayerPrefsUtil.GetStringValueByKey(EndpointPreferenceKey);
             var savedToken = PlayerPrefsUtil.GetStringValueByKey(TokenPreferenceKey);
-            var streamingKey = PlayerPrefsUtil.GetStringValueByKey(StreamKey);
-            // Agent Token / Stream Key 값은 로그에 남기지 않음
-            Debug.Log($"LoadSavedSettings :: {savedEndpoint} / Token 저장됨={string.IsNullOrEmpty(savedToken) == false} / Stream Key 저장됨={string.IsNullOrEmpty(streamingKey) == false}");
+            // Agent Token 값은 로그에 남기지 않음 (Stream Key 는 YoutubeStreamKeyContext 에서 관리)
+            Debug.Log($"LoadSavedSettings :: {savedEndpoint} / Token 저장됨={string.IsNullOrEmpty(savedToken) == false}");
 
             _onEndPointChanged.OnNext(savedEndpoint);
             _onAgentTokenChanged.OnNext(savedToken);
-            _streamKeyChanged.OnNext(streamingKey);
         }
         private void SaveSettings(string endpoint, string token)
         {
@@ -384,7 +379,6 @@ namespace StudioRendererSDK.Infrastructure
 
         public async UniTask<bool> PrepareYoutubeLiveProcess(YoutubeLivePrepareRequest request)
         {
-            PlayerPrefsUtil.SetStringValueByKey(StreamKey, request.streamKey);
             return await SendYoutubePostAsync("/api/youtube/live/prepare", JsonUtility.ToJson(request));
         }
 

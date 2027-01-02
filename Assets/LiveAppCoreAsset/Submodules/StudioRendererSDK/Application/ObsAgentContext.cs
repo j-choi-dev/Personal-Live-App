@@ -10,20 +10,19 @@ namespace StudioRendererSDK.Application
         public IObservable<string> OnSystemMessageChanged => _obsAgentControlDomain.OnSystemMessageChanged;
         public IObservable<string> OnEndPointChanged => _obsAgentControlDomain.OnEndPointChanged;
         public IObservable<string> OnAgentTokenChanged => _obsAgentControlDomain.OnAgentTokenChanged;
-        public IObservable<string> OnStreamKeyChanged => _obsAgentControlDomain.OnStreamKeyChanged;
 
         public IObservable<bool> OnAgentConnectionChanged => _obsAgentControlDomain.OnConnectionChanged;
         public IObservable<bool> OnStreamingChanged => _obsAgentControlDomain.OnStreamingChanged;
         public IObservable<bool> OnRecordingChanged => _obsAgentControlDomain.OnRecordingChanged;
 
-        public ObsAgentContext(IObsAgentControlDomain obsAgentControlDomain )
+        public ObsAgentContext(IObsAgentControlDomain obsAgentControlDomain)
         {
             _obsAgentControlDomain = obsAgentControlDomain;
         }
 
-        public async UniTask<bool> AgentConnectProcess( string endPoint, string token )
+        public async UniTask<bool> AgentConnectProcess(string endPoint, string token)
         {
-            return await _obsAgentControlDomain.AgentConnectProcess( endPoint, token );
+            return await _obsAgentControlDomain.AgentConnectProcess(endPoint, token);
         }
 
         public async UniTask<bool> StartRecordingProcess()
@@ -46,9 +45,9 @@ namespace StudioRendererSDK.Application
             return await _obsAgentControlDomain.StopStreamingProcess();
         }
 
-        public async UniTask<bool> PrepareYoutubeLiveProcess( YoutubeLivePrepareRequest request )
+        public async UniTask<bool> PrepareYoutubeLiveProcess(YoutubeLivePrepareRequest request)
         {
-            return await _obsAgentControlDomain.PrepareYoutubeLiveProcess( request );
+            return await _obsAgentControlDomain.PrepareYoutubeLiveProcess(request);
         }
         public async UniTask<bool> StartYoutubeLiveProcess()
         {
